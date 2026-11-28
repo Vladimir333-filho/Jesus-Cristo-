@@ -122,6 +122,11 @@ DECLARE
   v_is_admin boolean := public.is_platform_admin_only();
 BEGIN
   IF TG_OP = 'INSERT' THEN
+    IF NOT v_is_service AND NEW.method = 'facipay' THEN
+      RAISE EXCEPTION 'Pagamentos FaciPay só podem ser criados pelo checkout seguro do servidor'
+        USING ERRCODE = '42501';
+    END IF;
+
     IF NEW.status <> 'pending'
        OR NEW.confirmed_at IS NOT NULL
        OR NEW.confirmed_by IS NOT NULL
