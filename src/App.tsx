@@ -11,6 +11,7 @@ import { BusinessRegistrationPortal } from './components/BusinessRegistrationPor
 import { PaymentsPortal } from './components/PaymentsPortal';
 import { CRMPortal } from './components/CRMPortal';
 import { OpportunitiesPortal } from './components/OpportunitiesPortal';
+import { InvestorsPortal } from './components/InvestorsPortal';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -619,17 +620,7 @@ export default function App() {
         )}
 
         {currentTab === 'investors' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Rede Privada de Investidores</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Perfis de investidores privados por defeito, com verificação obrigatória administrada pela plataforma.
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Lock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Perfis de Investidor Protegidos por RLS</h3>
-              <p className="text-sm text-gray-500">Os perfis de investimento são privados por defeito e requerem autenticação e autorização.</p>
-            </div>
-          </div>
+          <InvestorsPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
         )}
 
         {currentTab === 'events' && (
