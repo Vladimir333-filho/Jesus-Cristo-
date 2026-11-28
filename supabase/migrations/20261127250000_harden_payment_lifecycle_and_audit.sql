@@ -190,6 +190,30 @@ BEGIN
     END IF;
   END IF;
 
+  -- FaciPay provider states are monotonic: PEN may advance once to CON/CAN,
+  -- but a terminal provider result can never be reset or contradicted.
+  IF OLD.provider = 'facipay' THEN
+    IF OLD.provider_status IN ('CON', 'CAN')
+       AND NEW.provider_status IS DISTINCT FROM OLD.provider_status THEN
+      RAISE EXCEPTION 'O estado terminal recebido da FaciPay é imutável'
+        USING ERRCODE = '42501';
+    END IF;
+    IF OLD.provider_status = 'PEN' AND NEW.provider_status IS NULL THEN
+      RAISE EXCEPTION 'O estado de uma transacção FaciPay não pode ser apagado'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  IF NEW.provider = 'facipay' AND NEW.provider_status IS NOT NULL
+     AND (
+       (NEW.provider_status = 'PEN' AND NEW.status <> 'pending')
+       OR (NEW.provider_status = 'CON' AND NEW.status <> 'confirmed')
+       OR (NEW.provider_status = 'CAN' AND NEW.status <> 'rejected')
+     ) THEN
+    RAISE EXCEPTION 'O estado interno do pagamento não corresponde ao estado FaciPay'
+      USING ERRCODE = '23514';
+  END IF;
+
   IF NEW.review_reason IS DISTINCT FROM OLD.review_reason THEN
     IF NOT v_is_admin OR NEW.status IS NOT DISTINCT FROM OLD.status THEN
       RAISE EXCEPTION 'O motivo só pode ser registado por um administrador durante uma transição de estado'
