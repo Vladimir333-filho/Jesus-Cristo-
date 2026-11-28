@@ -12,6 +12,7 @@ import { PaymentsPortal } from './components/PaymentsPortal';
 import { CRMPortal } from './components/CRMPortal';
 import { OpportunitiesPortal } from './components/OpportunitiesPortal';
 import { InvestorsPortal } from './components/InvestorsPortal';
+import { EventsPortal } from './components/EventsPortal';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -624,17 +625,7 @@ export default function App() {
         )}
 
         {currentTab === 'events' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Eventos, Talentos & Delegações Comerciais</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Gestão de missões empresariais, agendas, delegações e perfis profissionais verificados.
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Nenhum evento agendado</h3>
-              <p className="text-sm text-gray-500">Consulte mais tarde para verificar os próximos roteiros de delegações comerciais.</p>
-            </div>
-          </div>
+          <EventsPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
         )}
 
         {currentTab === 'dashboard' && (
