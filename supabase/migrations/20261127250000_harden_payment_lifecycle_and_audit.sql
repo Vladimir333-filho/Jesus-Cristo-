@@ -114,11 +114,13 @@ CREATE TRIGGER payment_audit_no_truncate
 CREATE OR REPLACE FUNCTION public.guard_payment_integrity()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path TO ''
 AS $function$
 DECLARE
-  v_is_service boolean := COALESCE(current_setting('request.jwt.claim.role', true), '') IN ('service_role', 'supabase_admin');
+  -- This trigger must run as the caller so current_user reflects the database
+  -- role actually executing the INSERT/UPDATE, not a caller-controlled JWT GUC.
+  v_is_service boolean := current_user = 'service_role';
   v_is_admin boolean := public.is_platform_admin_only();
 BEGIN
   IF TG_OP = 'INSERT' THEN
