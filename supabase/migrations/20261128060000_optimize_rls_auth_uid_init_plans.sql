@@ -6,7 +6,8 @@
 --   * Only public policies containing auth.uid() without an existing scalar
 --     SELECT wrapper are touched.
 --   * Every target must be assigned only to authenticated.
---   * Exactly 70 targets are expected from the reviewed production catalogue.
+--   * 69 targets are expected after P10 has already optimized
+--     investment_interest_insert and P11 adds its owner policy pre-wrapped.
 --   * Any schema drift aborts the migration rather than applying a partial rewrite.
 --   * No policies are dropped or recreated; policy names and grants are preserved.
 
@@ -92,9 +93,9 @@ BEGIN
     );
   END LOOP;
 
-  IF v_target_count <> 70 THEN
+  IF v_target_count <> 69 THEN
     RAISE EXCEPTION
-      'RLS optimization aborted: expected 70 direct auth.uid() policies, found %',
+      'RLS optimization aborted: expected 69 direct auth.uid() policies after P10/P11, found %',
       v_target_count;
   END IF;
 
