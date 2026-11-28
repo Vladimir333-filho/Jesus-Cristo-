@@ -34,7 +34,7 @@ BEGIN
     RAISE EXCEPTION 'P10 regression: INSERT policy must be scoped to authenticated';
   END IF;
 
-  v_check := regexp_replace(coalesce(v_policy.with_check, ''), '\\s+', ' ', 'g');
+  v_check := regexp_replace(coalesce(v_policy.with_check, ''), '\s+', ' ', 'g');
 
   IF position('o.investor_profile_id = investment_interest_requests.investor_profile_id' IN v_check) = 0 THEN
     RAISE EXCEPTION 'P10 regression: policy does not bind request to opportunity investor_profile_id';
