@@ -10,6 +10,7 @@ import { HeroCinematic } from './components/HeroCinematic';
 import { BusinessRegistrationPortal } from './components/BusinessRegistrationPortal';
 import { PaymentsPortal } from './components/PaymentsPortal';
 import { CRMPortal } from './components/CRMPortal';
+import { OpportunitiesPortal } from './components/OpportunitiesPortal';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -614,17 +615,7 @@ export default function App() {
         )}
 
         {currentTab === 'opportunities' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Oportunidades Comerciais & Connect Africa</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Módulo conectado às tabelas <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">business_opportunities</code> e <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">opportunity_participants</code>.
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Sem oportunidades publicadas no momento</h3>
-              <p className="text-sm text-gray-500">As oportunidades transfronteiriças aparecerão aqui quando forem criadas por empresas verificadas.</p>
-            </div>
-          </div>
+          <OpportunitiesPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
         )}
 
         {currentTab === 'investors' && (
