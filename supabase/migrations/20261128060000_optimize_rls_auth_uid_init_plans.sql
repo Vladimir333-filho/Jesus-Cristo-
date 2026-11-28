@@ -3,7 +3,8 @@
 -- commands, USING predicates and WITH CHECK predicates semantically.
 --
 -- Guardrails:
---   * Only policies in public that still call auth.uid() directly are touched.
+--   * Only public policies containing auth.uid() without an existing scalar
+--     SELECT wrapper are touched.
 --   * Every target must be assigned only to authenticated.
 --   * Exactly 70 targets are expected from the reviewed production catalogue.
 --   * Any schema drift aborts the migration rather than applying a partial rewrite.
@@ -21,17 +22,19 @@ DECLARE
   v_check_clause text;
 BEGIN
   FOR v_policy IN
-    SELECT schemaname, tablename, policyname, roles, qual, with_check
+    SELECT
+      schemaname,
+      tablename,
+      policyname,
+      roles,
+      qual,
+      with_check
     FROM pg_policies
     WHERE schemaname = 'public'
-      AND (
-        coalesce(qual, '') ~* 'auth\\.uid\\s*\\(\\s*\\)'
-        OR coalesce(with_check, '') ~* 'auth\\.uid\\s*\\(\\s*\\)'
-      )
-      AND (
-        coalesce(qual, '') !~* '\\(\\s*SELECT\\s+auth\\.uid\\s*\\('
-        OR coalesce(with_check, '') !~* '\\(\\s*SELECT\\s+auth\\.uid\\s*\\('
-      )
+      AND (coalesce(qual, '') || ' ' || coalesce(with_check, ''))
+          ~* 'auth\.uid\s*\(\s*\)'
+      AND (coalesce(qual, '') || ' ' || coalesce(with_check, ''))
+          !~* '\(\s*SELECT\s+auth\.uid\s*\('
     ORDER BY tablename, policyname
   LOOP
     v_target_count := v_target_count + 1;
@@ -46,7 +49,7 @@ BEGIN
       WHEN v_policy.qual IS NULL THEN NULL
       ELSE regexp_replace(
         v_policy.qual,
-        'auth\\.uid\\s*\\(\\s*\\)',
+        'auth\.uid\s*\(\s*\)',
         '(select auth.uid())',
         'gi'
       )
@@ -56,7 +59,7 @@ BEGIN
       WHEN v_policy.with_check IS NULL THEN NULL
       ELSE regexp_replace(
         v_policy.with_check,
-        'auth\\.uid\\s*\\(\\s*\\)',
+        'auth\.uid\s*\(\s*\)',
         '(select auth.uid())',
         'gi'
       )
@@ -99,14 +102,10 @@ BEGIN
     SELECT 1
     FROM pg_policies
     WHERE schemaname = 'public'
-      AND (
-        coalesce(qual, '') ~* 'auth\\.uid\\s*\\(\\s*\\)'
-        OR coalesce(with_check, '') ~* 'auth\\.uid\\s*\\(\\s*\\)'
-      )
-      AND (
-        coalesce(qual, '') !~* '\\(\\s*SELECT\\s+auth\\.uid\\s*\\('
-        OR coalesce(with_check, '') !~* '\\(\\s*SELECT\\s+auth\\.uid\\s*\\('
-      )
+      AND (coalesce(qual, '') || ' ' || coalesce(with_check, ''))
+          ~* 'auth\.uid\s*\(\s*\)'
+      AND (coalesce(qual, '') || ' ' || coalesce(with_check, ''))
+          !~* '\(\s*SELECT\s+auth\.uid\s*\('
   ) THEN
     RAISE EXCEPTION 'RLS optimization aborted: direct auth.uid() calls remain';
   END IF;
