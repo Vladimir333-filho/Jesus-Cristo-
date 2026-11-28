@@ -1777,7 +1777,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         {permissions.canMutateVerification && (
                           <div className="flex flex-wrap items-center gap-2">
                             <button
-                              onClick={() => handleAdminBusinessTransition(business, 'pending', 'pending')}
+                              onClick={() => handleAdminBusinessTransition(business, 'pending', 'under_review')}
                               className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors"
                             >
                               Marcar Em Análise
