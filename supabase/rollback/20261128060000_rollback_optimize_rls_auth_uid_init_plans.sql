@@ -103,15 +103,15 @@ BEGIN
     END IF;
 
     IF (coalesce(v_policy.qual, '') || ' ' || coalesce(v_policy.with_check, ''))
-       !~* '\\(\\s*SELECT\\s+auth\\.uid\\s*\\(\\s*\\)\\s*\\)' THEN
+       !~* '\(\s*SELECT\s+auth\.uid\s*\(\s*\)\s*\)' THEN
       RAISE EXCEPTION 'P15 rollback blocked: expected scalar auth.uid wrapper missing on %.%',
         v_policy.tablename, v_policy.policyname;
     END IF;
 
     v_using := CASE WHEN v_policy.qual IS NULL THEN NULL ELSE
-      regexp_replace(v_policy.qual, '\\(\\s*SELECT\\s+auth\\.uid\\s*\\(\\s*\\)\\s*\\)', 'auth.uid()', 'gi') END;
+      regexp_replace(v_policy.qual, '\(\s*SELECT\s+auth\.uid\s*\(\s*\)\s*\)', 'auth.uid()', 'gi') END;
     v_check := CASE WHEN v_policy.with_check IS NULL THEN NULL ELSE
-      regexp_replace(v_policy.with_check, '\\(\\s*SELECT\\s+auth\\.uid\\s*\\(\\s*\\)\\s*\\)', 'auth.uid()', 'gi') END;
+      regexp_replace(v_policy.with_check, '\(\s*SELECT\s+auth\.uid\s*\(\s*\)\s*\)', 'auth.uid()', 'gi') END;
 
     v_using_clause := CASE WHEN v_using IS NULL THEN '' ELSE format(' USING (%s)', v_using) END;
     v_check_clause := CASE WHEN v_check IS NULL THEN '' ELSE format(' WITH CHECK (%s)', v_check) END;
