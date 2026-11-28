@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { HeroCinematic } from './components/HeroCinematic';
 import { BusinessRegistrationPortal } from './components/BusinessRegistrationPortal';
 import { PaymentsPortal } from './components/PaymentsPortal';
+import { CRMPortal } from './components/CRMPortal';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -606,6 +607,10 @@ export default function App() {
             lang={lang}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
+        )}
+
+        {currentTab === 'crm' && (
+          <CRMPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
         )}
 
         {currentTab === 'opportunities' && (
