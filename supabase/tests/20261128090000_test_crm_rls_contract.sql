@@ -62,6 +62,26 @@ BEGIN
     RAISE EXCEPTION 'CRM RLS regression: lead updates must remain owner scoped';
   END IF;
 
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='business_customers'
+      AND t.tgname='guard_business_customer_integrity' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'CRM customer identity guard trigger is missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='business_catalog_items'
+      AND t.tgname='guard_business_catalog_governance' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'CRM catalog governance guard trigger is missing';
+  END IF;
   RAISE NOTICE 'CRM RLS contract checks passed.';
 END
 $test$;
