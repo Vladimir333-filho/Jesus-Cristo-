@@ -63,7 +63,11 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF NOT public.is_platform_admin_only()
+  -- Trusted database migrations/service-role jobs may have no end-user JWT.
+  -- In that context RLS is bypassed by the trusted role; still enforce the
+  -- profile/user relationship below. Authenticated requests remain owner/admin scoped.
+  IF (SELECT auth.uid()) IS NOT NULL
+     AND NOT public.is_platform_admin_only()
      AND NEW.user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
     RAISE EXCEPTION 'A user may only manage their own private talent data'
       USING ERRCODE = '42501';
@@ -115,7 +119,7 @@ SET contact_email = NULL,
 WHERE contact_email IS NOT NULL OR cv_path IS NOT NULL;
 
 -- Remove broad table-level access, then grant only public/profile-safe columns.
-REVOKE SELECT, INSERT, UPDATE ON TABLE public.talent_profiles FROM authenticated;
+REVOKE SELECT, INSERT, UPDATE ON TABLE public.talent_profiles FROM PUBLIC, anon, authenticated;
 REVOKE SELECT (contact_email, cv_path),
        INSERT (contact_email, cv_path),
        UPDATE (contact_email, cv_path)
