@@ -28,7 +28,7 @@ type TalentSkill = {
 const SAFE_PROFILE_FIELDS = 'id,user_id,country_code,full_name,professional_title,biography,years_experience,languages,availability,visibility,verification_status,created_at,updated_at';
 const countries = [
   ['AO','Angola'],['CD','RDC'],['ZM','Zâmbia'],['NA','Namíbia'],['ZA','África do Sul'],
-  ['MZ','Moçambique'],['NG','Nigéria'],['KE','Quénia'],['GH','Gana'],['CM','Camarões'],['PT','Portugal']
+  ['MZ','Moçambique'],['NG','Nigéria'],['KE','Quénia'],['GH','Gana'],['CM','Camarões']
 ];
 
 export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=>void}> = ({userId,lang,onOpenAuth}) => {
