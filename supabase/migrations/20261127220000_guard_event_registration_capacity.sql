@@ -51,4 +51,9 @@ drop trigger if exists event_registration_insert_guard on public.event_registrat
 create trigger event_registration_insert_guard
 before insert on public.event_registrations
 for each row execute function public.guard_event_registration_insert();
+
+-- Trigger functions are invoked by PostgreSQL, not exposed as client RPCs.
+-- Remove the default PUBLIC EXECUTE grant from this SECURITY DEFINER function.
+revoke all on function public.guard_event_registration_insert() from public, anon, authenticated;
+
 commit;
