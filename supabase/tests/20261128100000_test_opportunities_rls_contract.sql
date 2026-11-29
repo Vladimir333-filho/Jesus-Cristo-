@@ -59,6 +59,15 @@ BEGIN
     RAISE EXCEPTION 'Participant transition guard trigger is missing';
   END IF;
 
+
+  SELECT count(*) INTO v_trigger_count
+  FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+  JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relname='business_opportunities'
+    AND t.tgname='business_opportunity_insert_guard' AND NOT t.tgisinternal;
+  IF v_trigger_count<>1 THEN
+    RAISE EXCEPTION 'Opportunity insert guard must force new records to draft';
+  END IF;
   RAISE NOTICE 'Commercial opportunities RLS/workflow checks passed.';
 END
 $test$;
