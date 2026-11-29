@@ -25,6 +25,7 @@ type TalentSkill = {
   years_experience: number | null;
 };
 
+const TALENT_WRITES_ENABLED = (import.meta.env as Record<string,string|undefined>).VITE_TALENT_WRITE_ENABLED === 'true';
 const SAFE_PROFILE_FIELDS = 'id,user_id,country_code,full_name,professional_title,biography,years_experience,languages,availability,visibility,verification_status,created_at,updated_at';
 const countries = [
   ['AO','Angola'],['CD','RDC'],['ZM','Zâmbia'],['NA','Namíbia'],['ZA','África do Sul'],
@@ -125,6 +126,7 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
   const saveProfile = async (e:React.FormEvent) => {
     e.preventDefault();
     if (!userId) { onOpenAuth(); return; }
+    if (!TALENT_WRITES_ENABLED) { fail(pt?'Edição desactivada neste Preview para proteger os dados reais.':'Editing is disabled in this Preview to protect live data.'); return; }
     const years = Number(experience);
     const langs = languages.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
     if (name.trim().length<2 || title.trim().length<2 || bio.trim().length<30 || bio.trim().length>3000 || !Number.isInteger(years) || years<0 || years>60 || !langs.length) {
@@ -147,7 +149,7 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
 
   const savePrivateEmail = async (e:React.FormEvent) => {
     e.preventDefault();
-    if (!mine || !privateReady) return;
+    if (!mine || !privateReady || !TALENT_WRITES_ENABLED) return;
     const email = privateEmail.trim();
     if (email && !/^\\S+@\\S+\\.\\S+$/.test(email)) { fail(pt?'Indique um email válido.':'Enter a valid email.'); return; }
     setBusy(true);
@@ -161,6 +163,7 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
 
   const addSkill = async (e:React.FormEvent) => {
     e.preventDefault();
+    if (!TALENT_WRITES_ENABLED) { fail(pt?'A gestão de competências está desactivada neste Preview.':'Skill editing is disabled in this Preview.'); return; }
     if (!mine) { fail(pt?'Guarde primeiro o seu perfil.':'Save your profile first.'); return; }
     if (skillName.trim().length<2 || skillName.trim().length>100) { fail(pt?'A competência deve ter entre 2 e 100 caracteres.':'Skill must be 2–100 characters.'); return; }
     const years = skillYears.trim()?Number(skillYears):null;
@@ -177,6 +180,7 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
   };
 
   const removeSkill = async (skill:TalentSkill) => {
+    if (!TALENT_WRITES_ENABLED) return;
     const result = await supabase.from('talent_skills').delete().eq('id',skill.id).eq('talent_profile_id',mine?.id || '');
     if (result.error) { fail(result.error.message); return; }
     ok(pt?'Competência removida.':'Skill removed.');
@@ -200,9 +204,15 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
           {mine && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{mine.verification_status}</span>}
         </div>
         {!userId ? <div className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
-          <p>{pt?'Inicie sessão para criar e gerir o seu perfil profissional.':'Sign in to create and manage your professional profile.'}</p>
+          <p>{pt?'Inicie sessão para consultar e gerir o seu perfil profissional.':'Sign in to view and manage your professional profile.'}</p>
           <button onClick={onOpenAuth} className="mt-3 rounded-xl bg-[#0F4C5C] px-4 py-2 text-sm font-semibold text-white">{pt?'Entrar / Registar':'Sign in / Register'}</button>
-        </div> : loading ? <p className="py-8 text-center text-sm text-gray-500">{pt?'A carregar perfil...':'Loading profile...'}</p> : <>
+        </div> : loading ? <p className="py-8 text-center text-sm text-gray-500">{pt?'A carregar perfil...':'Loading profile...'}</p> : !TALENT_WRITES_ENABLED ? <div className="space-y-4">
+          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{pt?'Modo Preview: criação e edição estão bloqueadas para não alterar a base de dados real. Serão activadas após a preparação de um ambiente de testes isolado.':'Preview mode: profile creation and editing are locked to avoid changing the live database. They will be enabled after an isolated test environment is prepared.'}</p>
+          {mine ? <div className="space-y-2 rounded-xl bg-gray-50 p-4">
+            <h3 className="font-bold text-[#0A192F]">{mine.full_name}</h3><p className="text-sm text-[#0F4C5C]">{mine.professional_title}</p><p className="text-sm text-gray-600">{mine.biography}</p><p className="text-xs text-gray-500">{mine.country_code} · {mine.years_experience} {pt?'anos de experiência':'years experience'} · {mine.availability} · {mine.visibility}</p>
+            <div className="flex flex-wrap gap-2">{skills.filter(s=>s.talent_profile_id===mine.id).map(s=><span key={s.id} className="rounded-full bg-white px-3 py-1 text-xs text-gray-700">{s.skill_name} · {skillLabel(s.proficiency)}</span>)}</div>
+          </div> : <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">{pt?'Ainda não existe um perfil profissional associado a esta conta.':'There is no professional profile associated with this account yet.'}</p>}
+        </div> : <>
           <form onSubmit={saveProfile} className="space-y-3">
             <input className="w-full rounded-xl border p-3 text-sm" required minLength={2} maxLength={160} placeholder={pt?'Nome completo':'Full name'} value={name} onChange={e=>setName(e.target.value)}/>
             <input className="w-full rounded-xl border p-3 text-sm" required minLength={2} maxLength={160} placeholder={pt?'Título profissional':'Professional title'} value={title} onChange={e=>setTitle(e.target.value)}/>
@@ -222,16 +232,16 @@ export const TalentPortal: React.FC<{userId:string;lang:'pt'|'en';onOpenAuth:()=
           </form>
           {mine && <div className="border-t pt-4 space-y-3">
             <h3 className="font-semibold text-[#0A192F]">{pt?'Competências':'Skills'}</h3>
-            <form onSubmit={addSkill} className="grid grid-cols-2 gap-2">
+            {TALENT_WRITES_ENABLED && <form onSubmit={addSkill} className="grid grid-cols-2 gap-2">
               <input className="col-span-2 w-full rounded-xl border p-3 text-sm" required minLength={2} maxLength={100} placeholder={pt?'Nova competência':'New skill'} value={skillName} onChange={e=>setSkillName(e.target.value)}/>
               <select className="w-full rounded-xl border p-3 text-sm" value={skillLevel} onChange={e=>setSkillLevel(e.target.value as TalentSkill['proficiency'])}>
                 <option value="beginner">{pt?'Iniciante':'Beginner'}</option><option value="intermediate">{pt?'Intermédio':'Intermediate'}</option><option value="advanced">{pt?'Avançado':'Advanced'}</option><option value="expert">{pt?'Especialista':'Expert'}</option>
               </select>
               <input className="w-full rounded-xl border p-3 text-sm" type="number" min="0" max="60" step="0.5" placeholder={pt?'Anos (opcional)':'Years (optional)'} value={skillYears} onChange={e=>setSkillYears(e.target.value)}/>
               <button disabled={busy} className="col-span-2 rounded-xl border border-[#0F4C5C] px-4 py-2.5 text-sm font-semibold text-[#0F4C5C] disabled:opacity-50">{pt?'Adicionar competência':'Add skill'}</button>
-            </form>
-            <div className="flex flex-wrap gap-2">{skills.filter(s=>s.talent_profile_id===mine.id).map(s=><span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs text-gray-700">{s.skill_name} · {skillLabel(s.proficiency)}<button type="button" onClick={()=>void removeSkill(s)} aria-label={pt?'Remover competência':'Remove skill'} className="font-bold text-red-600">×</button></span>)}</div>
-            {privateReady ? <form onSubmit={savePrivateEmail} className="border-t pt-3 space-y-2">
+            </form>}
+            <div className="flex flex-wrap gap-2">{skills.filter(s=>s.talent_profile_id===mine.id).map(s=><span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs text-gray-700">{s.skill_name} · {skillLabel(s.proficiency)}{TALENT_WRITES_ENABLED&&<button type="button" onClick={()=>void removeSkill(s)} aria-label={pt?'Remover competência':'Remove skill'} className="font-bold text-red-600">×</button>}</span>)}</div>
+            {privateReady && TALENT_WRITES_ENABLED ? <form onSubmit={savePrivateEmail} className="border-t pt-3 space-y-2">
               <h3 className="font-semibold text-[#0A192F]">{pt?'Contacto privado':'Private contact'}</h3>
               <input className="w-full rounded-xl border p-3 text-sm" type="email" placeholder={pt?'Email de contacto privado':'Private contact email'} value={privateEmail} onChange={e=>setPrivateEmail(e.target.value)}/>
               <p className="text-xs text-gray-500">{pt?'Este contacto não aparece no directório público.':'This contact is not shown in the public directory.'}</p>
