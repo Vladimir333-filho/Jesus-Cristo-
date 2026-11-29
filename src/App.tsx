@@ -13,6 +13,7 @@ import { CRMPortal } from './components/CRMPortal';
 import { OpportunitiesPortal } from './components/OpportunitiesPortal';
 import { InvestorsPortal } from './components/InvestorsPortal';
 import { EventsPortal } from './components/EventsPortal';
+import { TalentPortal } from './components/TalentPortal';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -626,6 +627,10 @@ export default function App() {
 
         {currentTab === 'events' && (
           <EventsPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
+        )}
+
+        {currentTab === 'talent' && (
+          <TalentPortal userId={user?.id || ''} lang={lang} onOpenAuth={() => setAuthModalOpen(true)} />
         )}
 
         {currentTab === 'dashboard' && (
