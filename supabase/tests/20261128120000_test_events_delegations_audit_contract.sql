@@ -68,5 +68,29 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Audit SECURITY DEFINER function must use an empty search_path';
   END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='event_registrations'
+      AND t.tgname='event_registration_insert_guard' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Atomic event registration capacity guard trigger is missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    WHERE p.oid='public.guard_event_registration_insert()'::regprocedure
+      AND p.prosecdef
+      AND 'search_path=""'=ANY(COALESCE(p.proconfig,ARRAY[]::text[]))
+  ) THEN
+    RAISE EXCEPTION 'Event registration trigger must be SECURITY DEFINER with empty search_path';
+  END IF;
+
+  IF has_function_privilege('anon','public.guard_event_registration_insert()','EXECUTE')
+     OR has_function_privilege('authenticated','public.guard_event_registration_insert()','EXECUTE') THEN
+    RAISE EXCEPTION 'Event registration SECURITY DEFINER trigger must not be directly executable by client roles';
+  END IF;
 END;
-$$;
+$;
