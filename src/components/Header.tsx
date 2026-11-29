@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, Menu, X, Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, LogIn, FileCheck2, CreditCard, Users } from 'lucide-react';
+import { Globe, Menu, X, Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, LogIn, FileCheck2, CreditCard, Users, Award } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface HeaderProps {
@@ -32,6 +32,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'opportunities', labelPt: 'Oportunidades', labelEn: 'Opportunities', icon: Briefcase },
     { id: 'investors', labelPt: 'Investidores', labelEn: 'Investors', icon: TrendingUp },
     { id: 'events', labelPt: 'Eventos', labelEn: 'Events', icon: Calendar },
+    { id: 'talent', labelPt: 'Talentos', labelEn: 'Talent', icon: Award },
     { id: 'dashboard', labelPt: 'Painel', labelEn: 'Dashboard', icon: ShieldCheck },
   ];
 
