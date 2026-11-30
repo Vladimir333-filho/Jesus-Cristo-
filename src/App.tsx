@@ -18,6 +18,7 @@ import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
 import { Business, Country } from './types';
+import { HCaptchaWidget } from './components/HCaptchaWidget';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -47,6 +48,8 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'recovery'>('signin');
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   // Real data state from Supabase (strict allowlist of public fields)
   const [verifiedBusinesses, setVerifiedBusinesses] = useState<Business[]>([]);
@@ -209,6 +212,10 @@ export default function App() {
         setAuthMessage(lang === 'pt' ? 'Sessão iniciada com sucesso!' : 'Logged in successfully!');
         setAuthModalOpen(false);
       } else {
+        if (!captchaToken) {
+          setAuthMessage(lang === 'pt' ? 'Conclua a verificação de segurança antes de criar a conta.' : 'Complete the security check before creating your account.');
+          return;
+        }
         const trimmedName = fullNameInput.trim();
         if (trimmedName.length < 2) {
           setAuthMessage(
@@ -226,6 +233,7 @@ export default function App() {
           email: emailInput.trim(),
           password: passwordInput,
           options: {
+            captchaToken,
             data: {
               full_name: trimmedName,
               country: countryName,
@@ -235,6 +243,8 @@ export default function App() {
             },
           },
         });
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
         if (error) throw error;
 
         if (data.session?.user) {
@@ -258,6 +268,10 @@ export default function App() {
         setAuthModalOpen(false);
       }
     } catch (err: any) {
+      if (authMode === 'signup') {
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
+      }
       setAuthMessage(err.message || (lang === 'pt' ? 'Erro na autenticação' : 'Authentication error'));
     }
   };
@@ -845,9 +859,27 @@ export default function App() {
               </div>
               )}
 
+              {authMode === 'signup' && (
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                  <p className="mb-3 text-xs font-semibold text-gray-700">
+                    {lang === 'pt' ? 'Verificação de segurança' : 'Security verification'}
+                  </p>
+                  <HCaptchaWidget
+                    siteKey={import.meta.env.VITE_HCAPTCHA_SITE_KEY || ''}
+                    resetKey={captchaResetKey}
+                    onVerify={setCaptchaToken}
+                    onExpire={() => setCaptchaToken('')}
+                    onError={() => {
+                      setCaptchaToken('');
+                      setAuthMessage(lang === 'pt' ? 'Não foi possível carregar a verificação. Actualize a página e tente novamente.' : 'The security check could not load. Refresh the page and try again.');
+                    }}
+                  />
+                </div>
+              )}
+
               <button
                 type="submit"
-                disabled={!supabaseConfigStatus.configured}
+                disabled={!supabaseConfigStatus.configured || (authMode === 'signup' && !captchaToken)}
                 className="w-full bg-[#0A192F] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#0F4C5C] transition-colors disabled:opacity-50"
               >
                 {authMode === 'signin'
