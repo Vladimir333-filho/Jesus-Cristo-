@@ -246,6 +246,7 @@ export default function App() {
           password: passwordInput,
           options: {
             captchaToken,
+            emailRedirectTo: `${window.location.origin}/`,
             data: {
               full_name: trimmedName,
               country: countryName,
@@ -267,17 +268,25 @@ export default function App() {
             countryCode: signupCountryCode,
             phone: phoneInput.trim() || undefined,
           });
+          setAuthMessage(
+            lang === 'pt'
+              ? 'Conta criada e sessão iniciada com sucesso.'
+              : 'Account created and signed in successfully.'
+          );
+          setAuthModalOpen(false);
+        } else {
+          // No session is returned when email confirmation is required.
+          // Keep the modal open and never imply that an email was delivered.
+          setAuthMessage(
+            lang === 'pt'
+              ? 'Pedido de registo processado. A confirmação por email poderá ser necessária antes de entrar. Verifique a caixa de entrada e o spam. Se não receber a mensagem, contacte o suporte para confirmar a configuração do envio de emails.'
+              : 'Registration request processed. Email confirmation may be required before you can sign in. Check your inbox and spam folder. If no message arrives, contact support to verify the email delivery configuration.'
+          );
+          setAuthModalOpen(true);
         }
-
-        setAuthMessage(
-          lang === 'pt'
-            ? 'Registo efectuado com os seus dados reais! Verifique o seu email se aplicável.'
-            : 'Registration complete! Please verify your email if required.'
-        );
         setFullNameInput('');
         setPhoneInput('');
         setPasswordInput('');
-        setAuthModalOpen(false);
       }
     } catch (err: any) {
       if (authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) {
