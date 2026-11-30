@@ -36,8 +36,14 @@ function loadHCaptcha(): Promise<void> {
 
     const existingScript = document.querySelector<HTMLScriptElement>('script[data-hcaptcha-script="true"]');
     if (existingScript) {
+      if (existingScript.dataset.loaded === 'true' && window.hcaptcha) {
+        resolve();
+        return;
+      }
       existingScript.addEventListener('load', () => resolve(), { once: true });
       existingScript.addEventListener('error', () => reject(new Error('hCaptcha script failed to load')), { once: true });
+      // Close the race where the API becomes available between the first check and listener registration.
+      if (window.hcaptcha) resolve();
       return;
     }
 
@@ -46,7 +52,10 @@ function loadHCaptcha(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.dataset.hcaptchaScript = 'true';
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.loaded = 'true';
+      resolve();
+    };
     script.onerror = () => reject(new Error('hCaptcha script failed to load'));
     document.head.appendChild(script);
   });
