@@ -162,6 +162,12 @@ export default function App() {
       return;
     }
 
+    const captchaRequired = authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery);
+    if (captchaRequired && !captchaToken) {
+      setAuthMessage(lang === 'pt' ? 'Conclua a verificação de segurança antes de continuar.' : 'Complete the security check before continuing.');
+      return;
+    }
+
     try {
       if (authMode === 'recovery' && isPasswordRecovery) {
         if (passwordInput.length < 8) {
@@ -196,7 +202,10 @@ export default function App() {
       } else if (authMode === 'recovery') {
         const { error } = await supabase.auth.resetPasswordForEmail(emailInput.trim(), {
           redirectTo: `${window.location.origin}/`,
+          captchaToken,
         });
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
         if (error) throw error;
         setAuthMessage(
           lang === 'pt'
@@ -207,7 +216,10 @@ export default function App() {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailInput.trim(),
           password: passwordInput,
+          options: { captchaToken },
         });
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
         if (error) throw error;
         setAuthMessage(lang === 'pt' ? 'Sessão iniciada com sucesso!' : 'Logged in successfully!');
         setAuthModalOpen(false);
@@ -268,7 +280,7 @@ export default function App() {
         setAuthModalOpen(false);
       }
     } catch (err: any) {
-      if (authMode === 'signup') {
+      if (authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) {
         setCaptchaToken('');
         setCaptchaResetKey((current) => current + 1);
       }
@@ -859,7 +871,7 @@ export default function App() {
               </div>
               )}
 
-              {authMode === 'signup' && (
+              {(authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) && (
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
                   <p className="mb-3 text-xs font-semibold text-gray-700">
                     {lang === 'pt' ? 'Verificação de segurança' : 'Security verification'}
@@ -879,7 +891,7 @@ export default function App() {
 
               <button
                 type="submit"
-                disabled={!supabaseConfigStatus.configured || (authMode === 'signup' && !captchaToken)}
+                disabled={!supabaseConfigStatus.configured || ((authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) && !captchaToken)}
                 className="w-full bg-[#0A192F] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#0F4C5C] transition-colors disabled:opacity-50"
               >
                 {authMode === 'signin'
@@ -898,6 +910,8 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setAuthMessage('');
+                    setCaptchaToken('');
+                    setCaptchaResetKey((current) => current + 1);
                     setAuthMode('recovery');
                   }}
                   className="text-xs font-semibold text-[#0F4C5C] hover:underline"
@@ -911,6 +925,8 @@ export default function App() {
                   onClick={() => {
                     setAuthMessage('');
                     setPasswordInput('');
+                    setCaptchaToken('');
+                    setCaptchaResetKey((current) => current + 1);
                     setIsPasswordRecovery(false);
                     setAuthMode(authMode === 'signup' || authMode === 'recovery' ? 'signin' : 'signup');
                   }}
