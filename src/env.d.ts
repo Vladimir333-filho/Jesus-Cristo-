@@ -6,6 +6,7 @@ declare global {
     readonly VITE_SUPABASE_ANON_KEY?: string;
     readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
     readonly VITE_FACIPAY_PUBLISHABLE_KEY?: string;
+    readonly VITE_HCAPTCHA_SITE_KEY?: string;
   }
 
   interface ImportMeta {
