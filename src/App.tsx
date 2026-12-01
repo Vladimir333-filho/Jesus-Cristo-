@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HeroCinematic } from './components/HeroCinematic';
@@ -50,6 +50,8 @@ export default function App() {
   const [authMessage, setAuthMessage] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const authSubmitInFlightRef = useRef(false);
 
   // Real data state from Supabase (strict allowlist of public fields)
   const [verifiedBusinesses, setVerifiedBusinesses] = useState<Business[]>([]);
@@ -150,6 +152,9 @@ export default function App() {
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Lock synchronously: React state alone does not prevent two rapid submits
+    // from reusing the same one-time hCaptcha token.
+    if (authSubmitInFlightRef.current) return;
     setAuthMessage('');
 
     if (!supabaseConfigStatus.configured) {
@@ -167,6 +172,9 @@ export default function App() {
       setAuthMessage(lang === 'pt' ? 'Conclua a verificação de segurança antes de continuar.' : 'Complete the security check before continuing.');
       return;
     }
+
+    authSubmitInFlightRef.current = true;
+    setIsAuthSubmitting(true);
 
     try {
       if (authMode === 'recovery' && isPasswordRecovery) {
@@ -294,6 +302,9 @@ export default function App() {
         setCaptchaResetKey((current) => current + 1);
       }
       setAuthMessage(err.message || (lang === 'pt' ? 'Erro na autenticação' : 'Authentication error'));
+    } finally {
+      authSubmitInFlightRef.current = false;
+      setIsAuthSubmitting(false);
     }
   };
 
@@ -900,7 +911,7 @@ export default function App() {
 
               <button
                 type="submit"
-                disabled={!supabaseConfigStatus.configured || ((authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) && !captchaToken)}
+                disabled={isAuthSubmitting || !supabaseConfigStatus.configured || ((authMode === 'signup' || authMode === 'signin' || (authMode === 'recovery' && !isPasswordRecovery)) && !captchaToken)}
                 className="w-full bg-[#0A192F] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#0F4C5C] transition-colors disabled:opacity-50"
               >
                 {authMode === 'signin'
