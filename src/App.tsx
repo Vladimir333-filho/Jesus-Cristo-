@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HeroCinematic } from './components/HeroCinematic';
@@ -15,6 +15,7 @@ import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
 import { Business, Country } from './types';
+import { HCaptchaWidget } from './components/HCaptchaWidget';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -43,6 +44,10 @@ export default function App() {
   const [activeCountries, setActiveCountries] = useState<Country[]>([]);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [authMessage, setAuthMessage] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const authSubmitInFlightRef = useRef(false);
 
   // Real data state from Supabase (strict allowlist of public fields)
   const [verifiedBusinesses, setVerifiedBusinesses] = useState<Business[]>([]);
@@ -122,7 +127,15 @@ export default function App() {
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (authSubmitInFlightRef.current) return;
     setAuthMessage('');
+
+    if (!captchaToken) {
+      setAuthMessage(lang === 'pt' ? 'Conclua a verificação de segurança antes de continuar.' : 'Complete the security check before continuing.');
+      return;
+    }
+    authSubmitInFlightRef.current = true;
+    setIsAuthSubmitting(true);
 
     if (!supabaseConfigStatus.configured) {
       setAuthMessage(
@@ -139,7 +152,10 @@ export default function App() {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailInput.trim(),
           password: passwordInput,
+          options: { captchaToken },
         });
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
         if (error) throw error;
         setAuthMessage(lang === 'pt' ? 'Sessão iniciada com sucesso!' : 'Logged in successfully!');
         setAuthModalOpen(false);
@@ -161,6 +177,7 @@ export default function App() {
           email: emailInput.trim(),
           password: passwordInput,
           options: {
+            captchaToken,
             data: {
               full_name: trimmedName,
               country: countryName,
@@ -170,6 +187,8 @@ export default function App() {
             },
           },
         });
+        setCaptchaToken('');
+        setCaptchaResetKey((current) => current + 1);
         if (error) throw error;
 
         if (data.session?.user) {
@@ -193,7 +212,12 @@ export default function App() {
         setAuthModalOpen(false);
       }
     } catch (err: any) {
+      setCaptchaToken('');
+      setCaptchaResetKey((current) => current + 1);
       setAuthMessage(err.message || (lang === 'pt' ? 'Erro na autenticação' : 'Authentication error'));
+    } finally {
+      authSubmitInFlightRef.current = false;
+      setIsAuthSubmitting(false);
     }
   };
 
@@ -782,14 +806,28 @@ export default function App() {
                 </div>
               </div>
 
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                <p className="mb-3 text-xs font-semibold text-gray-700">
+                  {lang === 'pt' ? 'Verificação de segurança' : 'Security verification'}
+                </p>
+                <HCaptchaWidget
+                  siteKey={import.meta.env.VITE_HCAPTCHA_SITE_KEY || ''}
+                  resetKey={captchaResetKey}
+                  onVerify={setCaptchaToken}
+                  onExpire={() => setCaptchaToken('')}
+                  onError={() => {
+                    setCaptchaToken('');
+                    setAuthMessage(lang === 'pt' ? 'Não foi possível carregar a verificação. Actualize a página e tente novamente.' : 'The security check could not load. Refresh the page and try again.');
+                  }}
+                />
+              </div>
+
               <button
                 type="submit"
-                disabled={!supabaseConfigStatus.configured}
+                disabled={!supabaseConfigStatus.configured || isAuthSubmitting || !captchaToken}
                 className="w-full bg-[#08234A] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#123B66] transition-colors disabled:opacity-50"
               >
-                {authMode === 'signin'
-                  ? lang === 'pt' ? 'Entrar no Sistema' : 'Sign In'
-                  : lang === 'pt' ? 'Criar Registo' : 'Create Account'}
+                {isAuthSubmitting ? (lang === 'pt' ? 'A processar...' : 'Processing...') : authMode === 'signin' ? (lang === 'pt' ? 'Entrar no Sistema' : 'Sign In') : (lang === 'pt' ? 'Criar Registo' : 'Create Account')}
               </button>
             </form>
 
