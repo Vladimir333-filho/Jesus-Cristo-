@@ -12,7 +12,7 @@ import { CRMPortal } from './components/CRMPortal';
 import { CustomerMessagesPortal } from './components/CustomerMessagesPortal';
 import { BusinessPublicProfile } from './components/BusinessPublicProfile';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
-import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
+import { fetchActiveCountries, getBusinessSectorLabel, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
 import { Business, Country } from './types';
 import { HCaptchaWidget } from './components/HCaptchaWidget';
