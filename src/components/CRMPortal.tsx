@@ -92,7 +92,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     setLeads((leadRes.data || []) as Lead[]);
     setCatalog((catalogRes.data || []) as CatalogItem[]);
     const conversationRows = (conversationsRes.data || []) as Conversation[];
-    setConversations(conversationRows);\n    const requestRows = (requestsRes.data || []) as ServiceRequest[];\n    setServiceRequests(requestRows);\n    setRequestResponses((current) => ({ ...Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])), ...current }));
+    setConversations(conversationRows);\n    const requestRows = (requestsRes.data || []) as ServiceRequest[];\n    setServiceRequests(requestRows);\n    setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
     setActiveConversationId((current) => conversationRows.some((c) => c.id === current) ? current : (conversationRows[0]?.id || ''));
     setLoading(false);
   }, []);
