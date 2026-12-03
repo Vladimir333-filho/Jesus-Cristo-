@@ -31,6 +31,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationStatus, setConversationStatus] = useState<'open' | 'archived' | 'blocked' | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +53,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       const [profileRes, ownerRes, conversationRes] = await Promise.all([
         supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle(),
         supabase.from('businesses').select('id').eq('id', business.id).eq('owner_id', userId).maybeSingle(),
-        supabase.from('conversations').select('id').eq('business_id', business.id).eq('customer_id', userId).maybeSingle(),
+        supabase.from('conversations').select('id,status').eq('business_id', business.id).eq('customer_id', userId).maybeSingle(),
       ]);
       if (!active) return;
       if (!profileRes.error && profileRes.data) {
@@ -60,7 +61,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
         setProfileName(profileRes.data.full_name || '');
       }
       setIsOwner(Boolean(ownerRes.data?.id));
-      if (!conversationRes.error && conversationRes.data?.id) setConversationId(conversationRes.data.id);
+      if (!conversationRes.error && conversationRes.data?.id) { setConversationId(conversationRes.data.id); setConversationStatus(conversationRes.data.status); }
     };
     void loadProfile();
     return () => { active = false; };
@@ -90,6 +91,9 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
           .eq('business_id', business.id).eq('customer_id', userId).maybeSingle();
         if (lookupError) throw lookupError;
         activeConversationId = existing?.id || null;
+      }
+      if (conversationStatus === 'blocked' || conversationStatus === 'archived') {
+        throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada. Peça à empresa para a reabrir no seu painel.' : 'This conversation is archived or blocked. Ask the business to reopen it in its workspace.');
       }
       if (!activeConversationId) {
         const { data: created, error: createError } = await supabase
@@ -126,6 +130,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       }).eq('id', activeConversationId);
 
       setConversationId(activeConversationId);
+      setConversationStatus('open');
       setMessage('');
       setNotice(pt ? 'Mensagem enviada à empresa. Pode continuar a conversa nesta plataforma.' : 'Message sent to the business. You can continue the conversation on this platform.');
     } catch (sendError: any) {
@@ -188,6 +193,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie uma mensagem privada. A conversa ficará disponível para si e para a empresa na plataforma.' : 'Send a private message. The conversation will be available to you and the business on the platform.'}</p>
               {error && <div role="alert" className="mb-3 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">{error}</div>}
               {notice && <div role="status" className="mb-3 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">{notice}</div>}
+              {conversationStatus && conversationStatus !== 'open' && <p className="mb-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'A conversa está arquivada ou bloqueada. A empresa precisa de a reabrir para receber novas mensagens.' : 'This conversation is archived or blocked. The business must reopen it to receive new messages.'}</p>}
               {!userId ? <button onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar mensagem' : 'Sign in to send a message'}</button> :
                 profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'O envio de mensagens está reservado às contas com perfil Cliente. A sua conta actual não tem esse papel.' : 'Messaging is reserved for accounts with the Customer role. Your current account does not have that role.'}</p> :
                 <form onSubmit={sendMessage} className="space-y-3">
