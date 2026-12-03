@@ -182,7 +182,6 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     });
     setSaving(false);
     if (sendError) { setError(sendError.message); return; }
-    await supabase.from('conversations').update({ last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', activeConversationId);
     setReplyText('');
     setNotice(pt ? 'Resposta enviada.' : 'Reply sent.');
     await loadMessages(activeConversationId);
