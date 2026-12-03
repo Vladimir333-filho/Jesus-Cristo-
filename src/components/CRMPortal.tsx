@@ -378,4 +378,3 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     </div>}
   </section>;
 };
-};
