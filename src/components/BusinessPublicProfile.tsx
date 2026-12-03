@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BadgeCheck, Building2, Globe, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Building2, Globe, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { Business, BusinessCatalogItem } from '../types';
 
@@ -25,7 +25,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [profileRole, setProfileRole] = useState<string | null>(null);
   const [profileName, setProfileName] = useState('');
-  const [profilePhone, setProfilePhone] = useState('');
   const [isOwner, setIsOwner] = useState(false);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
@@ -51,7 +50,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
 
       if (!userId) return;
       const [profileRes, ownerRes, conversationRes] = await Promise.all([
-        supabase.from('profiles').select('role,full_name,phone').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle(),
         supabase.from('businesses').select('id').eq('id', business.id).eq('owner_id', userId).maybeSingle(),
         supabase.from('conversations').select('id').eq('business_id', business.id).eq('customer_id', userId).maybeSingle(),
       ]);
@@ -59,7 +58,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       if (!profileRes.error && profileRes.data) {
         setProfileRole(profileRes.data.role || null);
         setProfileName(profileRes.data.full_name || '');
-        setProfilePhone(profileRes.data.phone || '');
       }
       setIsOwner(Boolean(ownerRes.data?.id));
       if (!conversationRes.error && conversationRes.data?.id) setConversationId(conversationRes.data.id);
@@ -67,11 +65,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
     void loadProfile();
     return () => { active = false; };
   }, [business.id, userId, pt]);
-
-  const openWhatsApp = () => {
-    const digits = (business.whatsapp || business.phone || '').replace(/\\D/g, '');
-    if (digits) window.open(`https://wa.me/${digits}`, '_blank', 'noopener,noreferrer');
-  };
 
   const sendMessage = async (event: React.FormEvent) => {
     event.preventDefault();
