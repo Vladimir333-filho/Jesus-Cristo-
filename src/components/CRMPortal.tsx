@@ -218,22 +218,24 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   const reopenConversation = async (conversationId: string) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('conversations')
+    const { data: updatedConversation, error: updateError } = await supabase.from('conversations')
       .update({ status: 'open', updated_at: new Date().toISOString() })
-      .eq('id', conversationId).eq('business_id', businessId);
+      .eq('id', conversationId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedConversation) { setError(pt ? 'Não foi possível reabrir esta conversa.' : 'This conversation could not be reopened.'); return; }
     setNotice(pt ? 'Conversa reaberta. Já pode responder ao cliente.' : 'Conversation reopened. You can now reply to the customer.');
     await loadCRM(businessId);
   };
 
   const archiveConversation = async (conversationId: string) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('conversations')
+    const { data: updatedConversation, error: updateError } = await supabase.from('conversations')
       .update({ status: 'archived', updated_at: new Date().toISOString() })
-      .eq('id', conversationId).eq('business_id', businessId);
+      .eq('id', conversationId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedConversation) { setError(pt ? 'Não foi possível arquivar esta conversa.' : 'This conversation could not be archived.'); return; }
     setReplyText('');
     setNotice(pt ? 'Conversa arquivada. Pode reabri-la quando necessário.' : 'Conversation archived. You can reopen it when needed.');
     await loadCRM(businessId);
@@ -277,43 +279,47 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       setError(pt ? 'Indique um orçamento válido em Kz.' : 'Enter a valid quote amount in AOA.');
       setSaving(false); return;
     }
-    const { error: updateError } = await supabase.from('customer_service_requests').update({
+    const { data: updatedRequest, error: updateError } = await supabase.from('customer_service_requests').update({
       status,
       business_response: (requestResponses[requestId] || '').trim() || null,
       quoted_amount_aoa: quoteValue,
       updated_at: new Date().toISOString()
-    }).eq('id', requestId).eq('business_id', businessId);
+    }).eq('id', requestId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedRequest) { setError(pt ? 'Não foi possível actualizar o pedido. Verifique as permissões da empresa.' : 'The request was not updated. Check the business permissions.'); return; }
     setNotice(pt ? 'Pedido e resposta actualizados.' : 'Request and response updated.');
     await loadCRM(businessId);
   };
 
   const updateCustomer = async (customerId: string, changes: Partial<Pick<Customer, 'status' | 'segment'>>) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('business_customers').update(changes)
-      .eq('id', customerId).eq('business_id', businessId);
+    const { data: updatedCustomer, error: updateError } = await supabase.from('business_customers').update(changes)
+      .eq('id', customerId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedCustomer) { setError(pt ? 'Não foi possível actualizar este cliente.' : 'This customer could not be updated.'); return; }
     setNotice(pt ? 'Dados do cliente actualizados.' : 'Customer details updated.');
     await loadCRM(businessId);
   };
 
   const updateCatalogAvailability = async (itemId: string, availability: CatalogItem['availability']) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('business_catalog_items').update({ availability, updated_at: new Date().toISOString() })
-      .eq('id', itemId).eq('business_id', businessId);
+    const { data: updatedItem, error: updateError } = await supabase.from('business_catalog_items').update({ availability, updated_at: new Date().toISOString() })
+      .eq('id', itemId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedItem) { setError(pt ? 'Não foi possível actualizar este item do catálogo.' : 'This catalogue item could not be updated.'); return; }
     setNotice(pt ? 'Disponibilidade do catálogo actualizada.' : 'Catalogue availability updated.');
     await loadCRM(businessId);
   };
 
   const updateLead = async (leadId: string, status: Lead['status']) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('leads').update({ status }).eq('id', leadId).eq('business_id', businessId);
+    const { data: updatedLead, error: updateError } = await supabase.from('leads').update({ status }).eq('id', leadId).eq('business_id', businessId).select('id').maybeSingle();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
+    if (!updatedLead) { setError(pt ? 'Não foi possível actualizar este contacto.' : 'This lead could not be updated.'); return; }
     setNotice(pt ? 'Estado do contacto actualizado.' : 'Lead status updated.');
     await loadCRM(businessId);
   };
