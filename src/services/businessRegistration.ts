@@ -187,7 +187,17 @@ export async function fetchCurrentUserPermissions(userId: string): Promise<UserP
       .eq('status', 'active'),
   ]);
 
+  if (profileRes.error) {
+    throw new Error(`Não foi possível carregar o perfil e as permissões da conta: ${profileRes.error.message}`);
+  }
+  if (assignRes.error) {
+    throw new Error(`Não foi possível carregar as atribuições de supervisão: ${assignRes.error.message}`);
+  }
+
   const profile = (profileRes.data as Profile) || null;
+  if (!profile) {
+    throw new Error('Perfil da conta não encontrado. Actualize o perfil antes de abrir a consola de verificação.');
+  }
   const assignments = (assignRes.data as ConnectManagerAssignment[]) || [];
   const role = profile?.role;
 
