@@ -189,7 +189,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         setAuditLogs(logs);
       }
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao carregar dados de registo.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao carregar dados de registo.' : 'Error loading registration data.') });
     } finally {
       setLoading(false);
     }
@@ -451,11 +451,11 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         type: 'success',
         text:
           decision === 'approved'
-            ? 'Documento aprovado e registado na trilha de auditoria.'
-            : 'Documento rejeitado e registado na trilha de auditoria.',
+            ? (lang === 'pt' ? 'Documento aprovado e registado na trilha de auditoria.' : 'Document approved and recorded in the audit trail.')
+            : (lang === 'pt' ? 'Documento rejeitado e registado na trilha de auditoria.' : 'Document rejected and recorded in the audit trail.'),
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao rever documento.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao rever documento.' : 'Error reviewing document.') });
     }
   };
 
@@ -497,7 +497,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       const logs = await fetchAuditLogs(permissions, nextCountry);
       setAuditLogs(logs);
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao consultar auditoria.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao consultar auditoria.' : 'Error loading audit log.') });
     }
   };
 
@@ -1473,10 +1473,10 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                       }`}
                                     >
                                       {doc.status === 'approved'
-                                        ? 'Aprovado'
+                                        ? (lang === 'pt' ? 'Aprovado' : 'Approved')
                                         : doc.status === 'rejected'
-                                        ? 'Rejeitado'
-                                        : 'Pendente'}
+                                        ? (lang === 'pt' ? 'Rejeitado' : 'Rejected')
+                                        : (lang === 'pt' ? 'Pendente' : 'Pending')}
                                     </span>
                                   </td>
                                   <td className="py-3 px-4 text-gray-500 font-mono tabular-nums">
@@ -1554,7 +1554,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       <span className="font-semibold text-[#123B66]">{n.event_type}</span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">
-                        {new Date(n.created_at).toLocaleString('pt-PT')}
+                        {new Date(n.created_at).toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-GB')}
                       </span>
                       {!n.read_at && (
                         <>
@@ -1692,7 +1692,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                             <span>{business.category}</span>
                             <span aria-hidden="true">·</span>
                             <span className="font-mono tabular-nums">
-                              {new Date(business.created_at).toLocaleDateString('pt-PT')}
+                              {new Date(business.created_at).toLocaleDateString(lang === 'pt' ? 'pt-PT' : 'en-GB')}
                             </span>
                           </div>
                           <h3 className="text-lg font-serif font-bold text-[#08234A]">{business.name}</h3>
