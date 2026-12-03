@@ -42,6 +42,7 @@ import {
   adminTransitionBusinessState,
   createSignedDocumentLink,
   fetchActiveCountries,
+  getBusinessSectorLabel,
   fetchAuditLogs,
   fetchBusinessesForGovernance,
   fetchCurrentUserPermissions,
@@ -919,7 +920,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 >
                   {BUSINESS_SECTORS.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {getBusinessSectorLabel(s, lang)}
                     </option>
                   ))}
                 </select>
@@ -1276,7 +1277,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       <div>
                         <h3 className="text-xl font-serif font-bold text-[#08234A]">{business.name}</h3>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-1">
-                          <span>{business.category}</span>
+                          <span>{getBusinessSectorLabel(business.category, lang)}</span>
                           <span aria-hidden="true">·</span>
                           <span>
                             {business.province}, {business.country_code}
