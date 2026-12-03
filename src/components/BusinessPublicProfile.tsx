@@ -158,18 +158,17 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
     setSending(true); setError(''); setNotice('');
     try {
       let activeConversationId = conversationId;
+      let activeConversationStatus = conversationStatus;
       if (!activeConversationId) {
         const { data: existing, error: lookupError } = await supabase
           .from('conversations').select('id,status')
           .eq('business_id', business.id).eq('customer_id', userId).maybeSingle();
         if (lookupError) throw lookupError;
         activeConversationId = existing?.id || null;
-        if (existing?.status) setConversationStatus(existing.status);
-        if (existing?.status) {
-          if (existing.status !== 'open') throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada. Peça à empresa para a reabrir no seu painel.' : 'This conversation is archived or blocked. Ask the business to reopen it in its workspace.');
-        }
+        activeConversationStatus = existing?.status || null;
+        if (activeConversationStatus) setConversationStatus(activeConversationStatus);
       }
-      if (conversationStatus === 'blocked' || conversationStatus === 'archived') {
+      if (activeConversationStatus && activeConversationStatus !== 'open') {
         throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada. Peça à empresa para a reabrir no seu painel.' : 'This conversation is archived or blocked. Ask the business to reopen it in its workspace.');
       }
       if (!activeConversationId) {
@@ -251,10 +250,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
             {business.languages?.length > 0 && <section>
               <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Idiomas de atendimento' : 'Service languages'}</h2>
               <div className="flex flex-wrap gap-2">{business.languages.map((language, index) => <span key={index} className="rounded-full bg-gray-100 px-3 py-1.5 text-xs text-gray-700">{language}</span>)}</div>
-            </section>}
-            {business.gallery_urls?.length > 0 && <section>
-              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Galeria da empresa' : 'Business gallery'}</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{business.gallery_urls.filter(Boolean).map((imageUrl, index) => <img key={index} src={imageUrl} alt={`${business.name} ${index + 1}`} loading="lazy" className="w-full h-36 sm:h-44 rounded-xl object-cover border border-gray-200" />)}</div>
             </section>}
             <section>
               <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Produtos e serviços' : 'Products and services'}</h2>
