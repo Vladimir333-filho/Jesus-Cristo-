@@ -64,7 +64,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   const loadCRM = useCallback(async (id: string) => {
     if (!id) { setCustomers([]); setLeads([]); setCatalog([]); setConversations([]); setActiveConversationId(''); return; }
     setLoading(true); setError('');
-    const [customerRes, leadRes, catalogRes] = await Promise.all([
+    const [customerRes, leadRes, catalogRes, conversationsRes] = await Promise.all([
       supabase.from('business_customers').select('id,business_id,full_name,company_name,email,phone,country,status,segment,created_at').eq('business_id', id).order('created_at', { ascending: false }),
       supabase.from('leads').select('id,business_id,contact_name,contact_email,contact_phone,country,subject,message,source,status,priority,follow_up_at,created_at').eq('business_id', id).order('created_at', { ascending: false }),
       supabase.from('business_catalog_items').select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,created_at').eq('business_id', id).order('created_at', { ascending: false }),
