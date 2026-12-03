@@ -208,7 +208,6 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
     {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div>}
     {profileRole !== 'customer' && <>
-    {profileRole !== 'customer' && <>
     <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm mb-6">
       <label className="block text-xs font-bold uppercase text-gray-500 mb-2">{pt ? 'Empresa em gestão' : 'Business workspace'}</label>
       <select className={inputClass} value={businessId} onChange={(e) => setBusinessId(e.target.value)} disabled={loading || businesses.length === 0}>
