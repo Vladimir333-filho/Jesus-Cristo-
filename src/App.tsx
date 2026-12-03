@@ -244,7 +244,7 @@ export default function App() {
             <div className="max-w-7xl mx-auto flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                <strong>Configuração Supabase pendente:</strong> {supabaseConfigStatus.reason}
+                <strong>{lang === 'pt' ? 'Configuração Supabase pendente:' : 'Supabase configuration pending:'}</strong> {supabaseConfigStatus.reason}
               </span>
             </div>
           </div>
@@ -316,7 +316,7 @@ export default function App() {
                         </h3>
                         <p className="text-xs font-medium text-gray-500 mt-1">{b.category}</p>
                         <p className="text-sm text-gray-600 mt-3 line-clamp-3 leading-relaxed">
-                          {b.description || 'Sem descrição detalhada fornecida.'}
+                          {b.description || (lang === 'pt' ? 'Sem descrição detalhada fornecida.' : 'No detailed description provided.')}
                         </p>
                       </div>
 
@@ -580,7 +580,7 @@ export default function App() {
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Oportunidades Comerciais & Connect Africa' : 'Business Opportunities & Connect Africa'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Módulo conectado às tabelas <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">business_opportunities</code> e <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">opportunity_participants</code>.
+              {lang === 'pt' ? 'Módulo conectado às tabelas' : 'Module connected to tables'} <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">business_opportunities</code> {lang === 'pt' ? 'e' : 'and'} <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">opportunity_participants</code>.
             </p>
             <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
               <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
@@ -812,6 +812,7 @@ export default function App() {
                 </p>
                 <HCaptchaWidget
                   siteKey={import.meta.env.VITE_HCAPTCHA_SITE_KEY || ''}
+                  lang={lang}
                   resetKey={captchaResetKey}
                   onVerify={setCaptchaToken}
                   onExpire={() => setCaptchaToken('')}
