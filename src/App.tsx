@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { HeroCinematic } from './components/HeroCinematic';
 import { BusinessRegistrationPortal } from './components/BusinessRegistrationPortal';
 import { CRMPortal } from './components/CRMPortal';
+import { CustomerMessagesPortal } from './components/CustomerMessagesPortal';
 import { BusinessPublicProfile } from './components/BusinessPublicProfile';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
@@ -193,6 +194,8 @@ export default function App() {
       setContactFeedback(lang === 'pt'
         ? 'Mensagem enviada. A empresa poderá responder através do seu painel de comunicação.'
         : 'Message sent. The business can reply from its communication workspace.');
+      setSelectedBusiness(null);
+      setCurrentTab('customer_messages');
     } catch (error: any) {
       setContactFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar a mensagem.' : 'Could not send the message.'));
     } finally {
@@ -609,6 +612,10 @@ export default function App() {
               </div>
             )}
           </div>
+        )}
+
+        {currentTab === 'customer_messages' && (
+          <CustomerMessagesPortal userId={user?.id || ''} lang={lang} />
         )}
 
         {currentTab === 'crm' && (
