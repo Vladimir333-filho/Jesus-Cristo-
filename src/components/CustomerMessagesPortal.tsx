@@ -1,0 +1,103 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+
+type Conversation = { id: string; business_id: string; customer_id: string; subject: string; status: string; customer_name: string | null; last_message_at: string; created_at: string };
+type Message = { id: string; conversation_id: string; sender_id: string; body: string; read_at: string | null; created_at: string };
+type BusinessLabel = { id: string; name: string };
+
+const fieldClass = 'w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20';
+
+export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en' }> = ({ userId, lang }) => {
+  const pt = lang === 'pt';
+  const [role, setRole] = useState('');
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [businessNames, setBusinessNames] = useState<Record<string, string>>({});
+  const [activeId, setActiveId] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [reply, setReply] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const loadConversations = useCallback(async () => {
+    if (!userId) { setLoading(false); return; }
+    setLoading(true); setError('');
+    const [profileRes, conversationRes] = await Promise.all([
+      supabase.from('profiles').select('role').eq('id', userId).maybeSingle(),
+      supabase.from('conversations').select('id,business_id,customer_id,subject,status,customer_name,last_message_at,created_at').eq('customer_id', userId).order('last_message_at', { ascending: false })
+    ]);
+    if (profileRes.error || conversationRes.error) {
+      setError((profileRes.error || conversationRes.error)?.message || (pt ? 'Falha ao carregar mensagens.' : 'Could not load messages.'));
+      setLoading(false); return;
+    }
+    setRole(profileRes.data?.role || '');
+    const rows = (conversationRes.data || []) as Conversation[];
+    setConversations(rows);
+    setActiveId(current => rows.some(row => row.id === current) ? current : (rows[0]?.id || ''));
+    const ids = Array.from(new Set(rows.map(row => row.business_id)));
+    if (ids.length) {
+      const { data } = await supabase.from('businesses').select('id,name').in('id', ids);
+      const map: Record<string,string> = {};
+      ((data || []) as BusinessLabel[]).forEach(b => { map[b.id] = b.name; });
+      setBusinessNames(map);
+    } else setBusinessNames({});
+    setLoading(false);
+  }, [userId, pt]);
+
+  const loadMessages = useCallback(async (conversationId: string) => {
+    if (!conversationId) { setMessages([]); return; }
+    const { data, error: messageError } = await supabase.from('conversation_messages')
+      .select('id,conversation_id,sender_id,body,read_at,created_at')
+      .eq('conversation_id', conversationId).order('created_at', { ascending: true });
+    if (messageError) { setError(messageError.message); return; }
+    const rows = (data || []) as Message[];
+    setMessages(rows);
+    const unreadIds = rows.filter(row => row.sender_id !== userId && !row.read_at).map(row => row.id);
+    if (unreadIds.length) {
+      const { error: readError } = await supabase.from('conversation_messages').update({ read_at: new Date().toISOString() }).in('id', unreadIds);
+      if (readError) setError(readError.message);
+    }
+  }, [userId]);
+
+  useEffect(() => { void loadConversations(); }, [loadConversations]);
+  useEffect(() => { void loadMessages(activeId); }, [activeId, loadMessages]);
+
+  const sendReply = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!activeId || !reply.trim()) return;
+    setSending(true); setError(''); setNotice('');
+    const { error: sendError } = await supabase.from('conversation_messages').insert({ conversation_id: activeId, sender_id: userId, body: reply.trim() });
+    setSending(false);
+    if (sendError) { setError(sendError.message); return; }
+    setReply('');
+    setNotice(pt ? 'Mensagem enviada.' : 'Message sent.');
+    await loadMessages(activeId);
+    await loadConversations();
+  };
+
+  if (!userId) return <section className="max-w-6xl mx-auto px-4 py-16 text-center"><h1 className="text-2xl font-serif font-bold text-[#0A192F]">{pt ? 'As minhas mensagens' : 'My messages'}</h1><p className="text-sm text-gray-600 mt-2">{pt ? 'Inicie sessão para consultar as suas conversas.' : 'Sign in to view your conversations.'}</p></section>;
+  if (loading) return <section className="max-w-6xl mx-auto px-4 py-16 text-center text-sm text-gray-500">{pt ? 'A carregar conversas…' : 'Loading conversations…'}</section>;
+  if (role !== 'customer') return <section className="max-w-6xl mx-auto px-4 py-16"><div className="rounded-2xl border border-amber-200 bg-amber-50 p-6"><h1 className="text-xl font-bold text-[#0A192F]">{pt ? 'Mensagens de clientes' : 'Customer messages'}</h1><p className="text-sm text-gray-700 mt-2">{pt ? 'Esta caixa é destinada a contas Cliente. Se representa uma empresa, abra o CRM Empresarial e utilize o separador Mensagens para responder aos contactos recebidos.' : 'This inbox is for Customer accounts. If you represent a business, open Business CRM and use the Messages tab to reply to incoming contacts.'}</p></div></section>;
+
+  return <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="mb-7"><p className="text-xs font-bold uppercase tracking-widest text-[#B18B22]">Angola Connect Africa Business</p><h1 className="text-3xl font-serif font-bold text-[#0A192F] mt-1">{pt ? 'As minhas mensagens' : 'My messages'}</h1><p className="text-sm text-gray-500 mt-2">{pt ? 'Comunicação privada com empresas verificadas.' : 'Private communication with verified businesses.'}</p></div>
+    {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+    {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div>}
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-5">
+      <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+        <div className="p-4 border-b border-gray-100 font-bold text-[#0A192F]">{pt ? 'Conversas' : 'Conversations'} ({conversations.length})</div>
+        {conversations.length === 0 ? <p className="p-6 text-sm text-gray-500">{pt ? 'Ainda não iniciou nenhuma conversa. Visite o Directório e contacte uma empresa verificada.' : 'No conversations yet. Visit the Directory and contact a verified business.'}</p> : conversations.map(c => <button type="button" key={c.id} onClick={() => setActiveId(c.id)} className={activeId===c.id ? 'w-full text-left p-4 border-b border-gray-100 bg-[#D4AF37]/10' : 'w-full text-left p-4 border-b border-gray-100 hover:bg-gray-50'}><p className="font-semibold text-sm text-[#0A192F]">{businessNames[c.business_id] || (pt ? 'Empresa' : 'Business')}</p><p className="text-xs text-gray-600 mt-1">{c.subject}</p><p className="text-[10px] text-gray-400 mt-2">{new Date(c.last_message_at || c.created_at).toLocaleString()}</p></button>)}
+      </aside>
+      <div className="rounded-2xl border border-gray-200 bg-white min-h-[430px] flex flex-col">
+        {!activeId ? <div className="m-auto p-8 text-center text-sm text-gray-500">{pt ? 'Seleccione uma conversa para consultar as mensagens.' : 'Select a conversation to view messages.'}</div> : <>
+          <div className="p-4 border-b border-gray-100"><h2 className="font-bold text-[#0A192F]">{businessNames[conversations.find(c=>c.id===activeId)?.business_id || ''] || (pt ? 'Empresa' : 'Business')}</h2><p className="text-xs text-gray-500 mt-1">{conversations.find(c=>c.id===activeId)?.subject}</p></div>
+          <div className="flex-1 p-4 space-y-3 max-h-[480px] overflow-y-auto">
+            {messages.length===0 ? <p className="text-sm text-gray-500">{pt ? 'Ainda sem mensagens.' : 'No messages yet.'}</p> : messages.map(m=><div key={m.id} className={m.sender_id===userId?'ml-auto max-w-[85%] rounded-2xl bg-[#0A192F] text-white p-3':'mr-auto max-w-[85%] rounded-2xl bg-gray-100 text-gray-800 p-3'}><p className="text-sm whitespace-pre-wrap">{m.body}</p><p className="text-[10px] opacity-60 mt-2">{new Date(m.created_at).toLocaleString()}</p></div>)}
+          </div>
+          <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex gap-2"><textarea className={fieldClass+' resize-y'} rows={2} required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)} placeholder={pt ? 'Escreva uma mensagem…' : 'Write a message…'} /><button type="submit" disabled={sending||!reply.trim()} className="rounded-xl bg-[#0A192F] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{sending ? (pt?'A enviar…':'Sending…') : (pt?'Enviar':'Send')}</button></form>
+        </>}
+      </div>
+    </div>
+  </section>;
+};
