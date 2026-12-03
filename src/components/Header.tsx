@@ -107,7 +107,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() => supabase.auth.signOut()}
                   className="text-xs font-semibold text-gray-300 hover:text-red-400 bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg border border-gray-700 transition-colors"
-                  title="Terminar Sessão"
+                  title={lang === 'pt' ? 'Terminar Sessão' : 'Sign out'}
                 >
                   Sair
                 </button>
@@ -173,7 +173,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-2 px-3 py-2 rounded border border-gray-700 text-sm text-gray-300"
             >
               <Globe className="w-4 h-4 text-[#D4AF37]" />
-              Idioma: {lang.toUpperCase()}
+              {lang === 'pt' ? 'Language' : 'Language'}: {lang.toUpperCase()}
             </button>
 
             {user ? (
