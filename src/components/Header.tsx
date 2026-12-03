@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <button
                 onClick={onOpenAuth}
-                className="flex items-center gap-2 bg-gradient-to-r from-[#F2A900] to-amber-600 text-[#08234A] px-4 py-2 rounded-lg text-sm font-bold shadow-lg hover:brightness-110 transition-all"
+                className="flex items-center gap-2 bg-gradient-to-r from-[#F2A900] to-[#C88700] text-[#08234A] px-4 py-2 rounded-lg text-sm font-bold shadow-lg hover:brightness-110 transition-all"
               >
                 <LogIn className="w-4 h-4" />
                 {lang === 'pt' ? 'Entrar / Registar' : 'Sign In'}
