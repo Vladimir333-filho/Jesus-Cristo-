@@ -1,5 +1,5 @@
 import React from 'react';
-import { Handshake, TrendingUp, Globe2, Diamond, Shield, Mail, Phone, MapPin } from 'lucide-react';
+import { Handshake, TrendingUp, Globe2, Diamond, Shield, Mail, MapPin } from 'lucide-react';
 
 interface FooterProps {
   lang: 'pt' | 'en';
@@ -65,6 +65,8 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               <li><button type="button" onClick={() => onNavigate('opportunities')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</button></li>
               <li><button type="button" onClick={() => onNavigate('investors')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</button></li>
               <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('crm')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Área Empresarial / CRM' : 'Business Workspace / CRM'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('customer_messages')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Mensagens e Pedidos' : 'Messages & Requests'}</button></li>
             </ul>
           </div>
 
@@ -80,10 +82,6 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D4AF37]" />
                 <a href="mailto:contacto@angolaconnect.africa" className="hover:text-[#D4AF37] transition-colors">contacto@angolaconnect.africa</a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#D4AF37]" />
-                <span>+244 920 000 000</span>
               </li>
             </ul>
           </div>
