@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="text-xs font-semibold text-gray-300 hover:text-red-400 bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg border border-gray-700 transition-colors"
                   title={lang === 'pt' ? 'Terminar Sessão' : 'Sign out'}
                 >
-                  Sair
+                  {lang === 'pt' ? 'Sair' : 'Sign out'}
                 </button>
               </div>
             ) : (
@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="text-xs font-semibold text-red-300 border border-red-500/40 px-4 py-2 rounded"
               >
-                Sair
+                {lang === 'pt' ? 'Sair' : 'Sign out'}
               </button>
             ) : (
               <button
@@ -195,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="bg-[#D4AF37] text-[#0A192F] px-4 py-2 rounded text-sm font-bold"
               >
-                Entrar
+                {lang === 'pt' ? 'Entrar' : 'Sign in'}
               </button>
             )}
           </div>
