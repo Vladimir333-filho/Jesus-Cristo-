@@ -7,25 +7,37 @@ type PublicCatalogItem = Pick<BusinessCatalogItem,
   'id' | 'business_id' | 'item_type' | 'name' | 'description' | 'category' |
   'price_aoa' | 'price_mode' | 'availability' | 'image_url'
 >;
+type PublicRoute = { id: string; title: string; description: string; province: string | null; duration_days: number | null; price_aoa: number | null };
 
 interface BusinessPublicProfileProps {
   business: Business;
   userId: string;
+  userEmail?: string;
   lang: 'pt' | 'en';
   onClose: () => void;
   onOpenAuth: () => void;
   onOpenCRM: () => void;
+  onOpenMessages: () => void;
 }
 
 export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
-  business, userId, lang, onClose, onOpenAuth, onOpenCRM,
+  business, userId, userEmail = '', lang, onClose, onOpenAuth, onOpenCRM, onOpenMessages,
 }) => {
   const pt = lang === 'pt';
   const [catalog, setCatalog] = useState<PublicCatalogItem[]>([]);
+  const [routes, setRoutes] = useState<PublicRoute[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [profileRole, setProfileRole] = useState<string | null>(null);
   const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
   const [isOwner, setIsOwner] = useState(false);
+  const [requestType, setRequestType] = useState<'inquiry' | 'booking' | 'purchase'>('inquiry');
+  const [requestItemId, setRequestItemId] = useState('');
+  const [requestQuantity, setRequestQuantity] = useState(1);
+  const [requestMessage, setRequestMessage] = useState('');
+  const [requestBusy, setRequestBusy] = useState(false);
+  const [requestFeedback, setRequestFeedback] = useState('');
+  const [requestSuccess, setRequestSuccess] = useState(false);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState('');
@@ -37,21 +49,29 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
     let active = true;
     const loadProfile = async () => {
       setLoadingCatalog(true);
-      const { data, error: catalogError } = await supabase
-        .from('business_catalog_items')
-        .select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
-        .eq('business_id', business.id)
-        .neq('availability', 'unavailable')
-        .order('is_featured', { ascending: false })
-        .order('display_order', { ascending: true });
+      const [catalogResult, routesResult] = await Promise.all([
+        supabase.from('business_catalog_items')
+          .select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
+          .eq('business_id', business.id).neq('availability', 'unavailable')
+          .order('is_featured', { ascending: false }).order('display_order', { ascending: true }),
+        supabase.from('itinerary_businesses')
+          .select('itineraries(id,title,description,province,duration_days,price_aoa,status)')
+          .eq('business_id', business.id).order('day_number', { ascending: true }),
+      ]);
       if (!active) return;
-      if (catalogError) setError(pt ? 'Não foi possível carregar o catálogo público.' : 'Could not load the public catalogue.');
-      setCatalog((data || []) as PublicCatalogItem[]);
+      if (catalogResult.error) setError(pt ? 'Não foi possível carregar o catálogo público.' : 'Could not load the public catalogue.');
+      setCatalog((catalogResult.data || []) as PublicCatalogItem[]);
+      if (routesResult.error) {
+        setError(pt ? 'Não foi possível carregar os roteiros publicados.' : 'Could not load published itineraries.');
+        setRoutes([]);
+      } else {
+        setRoutes((routesResult.data || []).map((row: any) => row.itineraries).filter((route: any) => route && route.status === 'published') as PublicRoute[]);
+      }
       setLoadingCatalog(false);
 
       if (!userId) return;
       const [profileRes, ownerRes, conversationRes] = await Promise.all([
-        supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('role,full_name,phone').eq('id', userId).maybeSingle(),
         supabase.from('businesses').select('id').eq('id', business.id).eq('owner_id', userId).maybeSingle(),
         supabase.from('conversations').select('id,status').eq('business_id', business.id).eq('customer_id', userId).maybeSingle(),
       ]);
@@ -59,6 +79,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       if (!profileRes.error && profileRes.data) {
         setProfileRole(profileRes.data.role || null);
         setProfileName(profileRes.data.full_name || '');
+        setProfilePhone(profileRes.data.phone || '');
       }
       setIsOwner(Boolean(ownerRes.data?.id));
       if (!conversationRes.error && conversationRes.data?.id) { setConversationId(conversationRes.data.id); setConversationStatus(conversationRes.data.status); }
@@ -66,6 +87,58 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
     void loadProfile();
     return () => { active = false; };
   }, [business.id, userId, pt]);
+
+  const submitServiceRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!userId) { onOpenAuth(); return; }
+    if (profileRole !== 'customer') {
+      setRequestSuccess(false);
+      setRequestFeedback(pt ? 'Apenas contas Cliente podem enviar pedidos comerciais.' : 'Only Customer accounts can submit business requests.');
+      return;
+    }
+    const body = requestMessage.trim();
+    if (body.length < 3 || body.length > 4000) {
+      setRequestSuccess(false);
+      setRequestFeedback(pt ? 'Escreva uma mensagem entre 3 e 4.000 caracteres.' : 'Enter a message between 3 and 4,000 characters.');
+      return;
+    }
+    const item = catalog.find((entry) => entry.id === requestItemId);
+    if (requestItemId && !item) {
+      setRequestSuccess(false);
+      setRequestFeedback(pt ? 'O produto ou serviço seleccionado já não está disponível.' : 'The selected product or service is no longer available.');
+      return;
+    }
+    setRequestBusy(true); setRequestFeedback(''); setRequestSuccess(false);
+    try {
+      const { data: profile, error: profileError } = await supabase.from('profiles')
+        .select('role,full_name,phone').eq('id', userId).maybeSingle();
+      if (profileError) throw profileError;
+      if (profile?.role !== 'customer') throw new Error(pt ? 'A sua conta não tem o perfil Cliente necessário.' : 'Your account does not have the required Customer role.');
+      const { error: requestError } = await supabase.from('customer_service_requests').insert({
+        customer_id: userId,
+        business_id: business.id,
+        catalog_item_id: item?.id || null,
+        request_type: requestType,
+        item_name_snapshot: item?.name || null,
+        quantity: Math.max(1, Math.min(10000, Number(requestQuantity) || 1)),
+        customer_message: body,
+        customer_name_snapshot: profile.full_name || profileName || null,
+        customer_phone_snapshot: profile.phone || profilePhone || null,
+        customer_email_snapshot: userEmail || null,
+      });
+      if (requestError) throw requestError;
+      setRequestMessage('');
+      setRequestItemId('');
+      setRequestQuantity(1);
+      setRequestSuccess(true);
+      setRequestFeedback(pt ? 'Pedido enviado. A empresa poderá responder no seu painel e a resposta ficará disponível nas suas mensagens.' : 'Request sent. The business can respond from its workspace and the reply will appear in your messages.');
+    } catch (requestError: any) {
+      setRequestSuccess(false);
+      setRequestFeedback(requestError?.message || (pt ? 'Não foi possível enviar o pedido.' : 'Could not submit the request.'));
+    } finally {
+      setRequestBusy(false);
+    }
+  };
 
   const sendMessage = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -87,10 +160,14 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       let activeConversationId = conversationId;
       if (!activeConversationId) {
         const { data: existing, error: lookupError } = await supabase
-          .from('conversations').select('id')
+          .from('conversations').select('id,status')
           .eq('business_id', business.id).eq('customer_id', userId).maybeSingle();
         if (lookupError) throw lookupError;
         activeConversationId = existing?.id || null;
+        if (existing?.status) setConversationStatus(existing.status);
+        if (existing?.status) {
+          if (existing.status !== 'open') throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada. Peça à empresa para a reabrir no seu painel.' : 'This conversation is archived or blocked. Ask the business to reopen it in its workspace.');
+        }
       }
       if (conversationStatus === 'blocked' || conversationStatus === 'archived') {
         throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada. Peça à empresa para a reabrir no seu painel.' : 'This conversation is archived or blocked. Ask the business to reopen it in its workspace.');
@@ -109,9 +186,10 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
         if (createError) {
           if (createError.code === '23505') {
             const { data: raced, error: raceError } = await supabase
-              .from('conversations').select('id')
+              .from('conversations').select('id,status')
               .eq('business_id', business.id).eq('customer_id', userId).single();
             if (raceError) throw raceError;
+            if (raced.status !== 'open') throw new Error(pt ? 'Esta conversa está arquivada ou bloqueada.' : 'This conversation is archived or blocked.');
             activeConversationId = raced.id;
           } else throw createError;
         } else activeConversationId = created.id;
@@ -123,11 +201,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
         body,
       });
       if (messageError) throw messageError;
-
-      await supabase.from('conversations').update({
-        last_message_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      }).eq('id', activeConversationId);
 
       setConversationId(activeConversationId);
       setConversationStatus('open');
@@ -176,6 +249,14 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
             </section>
 
             {business.gallery_urls?.length > 0 && <section><h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Galeria da empresa' : 'Business gallery'}</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{business.gallery_urls.map((url,index)=><img key={`${business.id}-gallery-${index}`} src={url} alt={`${business.name} ${index+1}`} loading="lazy" className="w-full h-32 sm:h-40 rounded-xl object-cover border border-gray-200" />)}</div></section>}
+            {business.languages?.length > 0 && <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Idiomas de atendimento' : 'Service languages'}</h2>
+              <div className="flex flex-wrap gap-2">{business.languages.map((language, index) => <span key={index} className="rounded-full bg-gray-100 px-3 py-1.5 text-xs text-gray-700">{language}</span>)}</div>
+            </section>}
+            {business.gallery_urls?.length > 0 && <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Galeria da empresa' : 'Business gallery'}</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{business.gallery_urls.filter(Boolean).map((imageUrl, index) => <img key={index} src={imageUrl} alt={`${business.name} ${index + 1}`} loading="lazy" className="w-full h-36 sm:h-44 rounded-xl object-cover border border-gray-200" />)}</div>
+            </section>}
             <section>
               <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Produtos e serviços' : 'Products and services'}</h2>
               {business.services?.length > 0 && <div className="flex flex-wrap gap-2 mb-4">{business.services.map((service,index)=><span key={index} className="rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] px-3 py-1.5 text-xs font-semibold">{service}</span>)}</div>}
@@ -190,13 +271,41 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
                   </div></article>)}</div>}
             </section>
 
+            <section className="rounded-2xl border border-[#D4AF37]/40 bg-white p-5 sm:p-6">
+              <div className="flex items-center gap-2 mb-2"><Building2 className="w-5 h-5 text-[#B18B22]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Pedir informação, reserva ou compra' : 'Request information, booking or purchase'}</h2></div>
+              <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie um pedido comercial associado a um produto, serviço ou à empresa. A empresa poderá responder e apresentar um orçamento.' : 'Send a business request for a product, service or the business in general. The business can reply and provide a quote.'}</p>
+              {requestFeedback && <div role="status" className={requestSuccess ? 'mb-3 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800' : 'mb-3 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700'}>{requestFeedback}
+                {requestSuccess && <button type="button" onClick={onOpenMessages} className="block mt-2 font-bold underline">{pt ? 'Ver os meus pedidos e respostas' : 'View my requests and replies'}</button>}
+              </div>}
+              {isOwner ? <p className="rounded-xl bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">{pt ? 'Esta é a sua empresa. Utilize o painel empresarial para gerir pedidos recebidos.' : 'This is your business. Use the business workspace to manage incoming requests.'}</p>
+                : !userId ? <button type="button" onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar pedido' : 'Sign in to submit a request'}</button>
+                : profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'Os pedidos comerciais estão disponíveis para contas Cliente.' : 'Business requests are available to Customer accounts.'}</p>
+                : <form onSubmit={submitServiceRequest} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <select value={requestType} onChange={(event)=>setRequestType(event.target.value as 'inquiry'|'booking'|'purchase')} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                      <option value="inquiry">{pt ? 'Pedido de informação' : 'Information request'}</option>
+                      <option value="booking">{pt ? 'Pedido de reserva' : 'Booking request'}</option>
+                      <option value="purchase">{pt ? 'Pedido de compra' : 'Purchase request'}</option>
+                    </select>
+                    <select value={requestItemId} onChange={(event)=>setRequestItemId(event.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                      <option value="">{pt ? 'Empresa / pedido geral' : 'Business / general request'}</option>
+                      {catalog.map((item)=><option key={item.id} value={item.id}>{item.item_type==='product'?(pt?'Produto':'Product'):(pt?'Serviço':'Service')} · {item.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="sm:w-40"><label className="block text-xs font-semibold text-gray-600 mb-1">{pt ? 'Quantidade' : 'Quantity'}</label><input type="number" min={1} max={10000} step={1} value={requestQuantity} onChange={(event)=>setRequestQuantity(Math.max(1,Math.min(10000,Number(event.target.value)||1)))} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" /></div>
+                  <textarea value={requestMessage} onChange={(event)=>setRequestMessage(event.target.value)} required minLength={3} maxLength={4000} rows={4} placeholder={pt ? 'Descreva o que pretende, quantidades, datas ou condições…' : 'Describe what you need, quantities, dates or requirements…'} className="w-full rounded-xl border border-gray-300 p-3 text-sm" />
+                  <div className="flex justify-end"><button type="submit" disabled={requestBusy || requestMessage.trim().length<3} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold disabled:opacity-50">{requestBusy ? (pt?'A enviar…':'Sending…') : (pt?'Enviar pedido comercial':'Submit business request')}</button></div>
+                </form>}
+            </section>
+
             <section className="rounded-2xl bg-[#F7F9FB] border border-gray-200 p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-2"><MessageCircle className="w-5 h-5 text-[#0F4C5C]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Falar com esta empresa' : 'Contact this business'}</h2></div>
               <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie uma mensagem privada. A conversa ficará disponível para si e para a empresa na plataforma.' : 'Send a private message. The conversation will be available to you and the business on the platform.'}</p>
               {error && <div role="alert" className="mb-3 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">{error}</div>}
               {notice && <div role="status" className="mb-3 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">{notice}</div>}
               {conversationStatus && conversationStatus !== 'open' && <p className="mb-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'A conversa está arquivada ou bloqueada. A empresa precisa de a reabrir para receber novas mensagens.' : 'This conversation is archived or blocked. The business must reopen it to receive new messages.'}</p>}
-              {!userId ? <button onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar mensagem' : 'Sign in to send a message'}</button> :
+              {isOwner ? <p className="rounded-xl bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">{pt ? 'Esta é a sua empresa. Utilize o painel empresarial para responder às mensagens recebidas.' : 'This is your business. Use the business workspace to reply to incoming messages.'}</p>
+                : !userId ? <button onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar mensagem' : 'Sign in to send a message'}</button> :
                 profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'O envio de mensagens está reservado às contas com perfil Cliente. A sua conta actual não tem esse papel.' : 'Messaging is reserved for accounts with the Customer role. Your current account does not have that role.'}</p> :
                 <form id="business-contact-form" onSubmit={sendMessage} className="space-y-3">
                   <textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={4000} rows={4} required minLength={2} placeholder={pt ? 'Escreva a sua mensagem para a empresa…' : 'Write your message to the business…'} className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20" />
