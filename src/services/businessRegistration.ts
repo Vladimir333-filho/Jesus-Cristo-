@@ -45,6 +45,27 @@ export const ANGOLA_PROVINCES = [
   'Cuando',
 ];
 
+
+const BUSINESS_SECTOR_LABELS_EN: Record<string, string> = {
+  'Agricultura & Agro-indústria': 'Agriculture & Agribusiness',
+  'Comércio Geral & Distribuição': 'General Trade & Distribution',
+  'Construção Civil & Imobiliário': 'Construction & Real Estate',
+  'Consultoria & Serviços Corporativos': 'Consulting & Corporate Services',
+  'Energia, Petróleo & Gás': 'Energy, Oil & Gas',
+  'Indústria Transformadora': 'Manufacturing',
+  'Logística, Transportes & Portos': 'Logistics, Transport & Ports',
+  'Mineração & Recursos Minerais': 'Mining & Mineral Resources',
+  'Saúde & Farmacêutica': 'Healthcare & Pharmaceuticals',
+  'Tecnologia & Telecomunicações': 'Technology & Telecommunications',
+  'Turismo, Hotelaria & Restauração': 'Tourism, Hospitality & Restaurants',
+  'Finanças, Banca & Seguros': 'Finance, Banking & Insurance',
+};
+
+export function getBusinessSectorLabel(sector: string, lang: 'pt' | 'en'): string {
+  if (lang === 'pt') return sector;
+  return BUSINESS_SECTOR_LABELS_EN[sector] || sector;
+}
+
 export const BUSINESS_SECTORS = [
   'Agricultura & Agro-indústria',
   'Comércio Geral & Distribuição',
