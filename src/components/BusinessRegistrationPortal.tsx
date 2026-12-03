@@ -1330,7 +1330,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           <span className="font-mono font-semibold">{privateData?.nif || '—'}</span>
                         </p>
                         <p>
-                          <span className="text-gray-500">Alvará / Licença:</span>{' '}
+                          <span className="text-gray-500">{lang === 'pt' ? 'Alvará / Licença:' : 'Commercial License:'}</span>{' '}
                           <span className="font-mono font-semibold">{privateData?.license_number || '—'}</span>
                         </p>
                         <p>
@@ -1764,7 +1764,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       {permissions.canMutateVerification ? (
                         <div className="pt-3 border-t border-gray-100">
                           <p className="text-xs font-semibold text-gray-500 mb-2">
-                            Documentos Submetidos ({documents.length}):
+                            {lang === 'pt' ? 'Documentos Submetidos' : 'Submitted Documents'} ({documents.length}):
                           </p>
                           {documents.length === 0 ? (
                             <p className="text-xs text-gray-400">{lang === 'pt' ? 'Nenhum documento submetido.' : 'No documents submitted.'}</p>
@@ -1787,7 +1787,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                           : 'text-amber-700'
                                       }`}
                                     >
-                                      {doc.status}
+                                      {lang === 'pt' ? (doc.status === 'approved' ? 'Aprovado' : doc.status === 'rejected' ? 'Rejeitado' : 'Pendente') : (doc.status === 'approved' ? 'Approved' : doc.status === 'rejected' ? 'Rejected' : 'Pending')}
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-2">
@@ -1795,19 +1795,19 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                       onClick={() => handlePreviewSignedDocument(doc)}
                                       className="text-[#123B66] font-semibold hover:underline"
                                     >
-                                      Ver Documento
+                                      {lang === 'pt' ? 'Ver Documento' : 'View Document'}
                                     </button>
                                     <button
                                       onClick={() => handleAdminDocDecision(doc, 'approved', business.country_code)}
                                       className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200"
                                     >
-                                      Aprovar Doc
+                                      {lang === 'pt' ? 'Aprovar Doc' : 'Approve Doc'}
                                     </button>
                                     <button
                                       onClick={() => handleAdminDocDecision(doc, 'rejected', business.country_code)}
                                       className="px-2.5 py-1 rounded bg-red-100 text-red-800 font-semibold hover:bg-red-200"
                                     >
-                                      Rejeitar Doc
+                                      {lang === 'pt' ? 'Rejeitar Doc' : 'Reject Doc'}
                                     </button>
                                   </div>
                                 </div>
@@ -1852,8 +1852,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 >
                   <option value="ALL">
                     {permissions.isStrictAdmin
-                      ? 'Todos os Países'
-                      : `Meus Países (${permissions.assignedCountries.join(', ')})`}
+                      ? (lang === 'pt' ? 'Todos os Países' : 'All Countries')
+                      : (lang === 'pt' ? `Meus Países (${permissions.assignedCountries.join(', ')})` : `My Countries (${permissions.assignedCountries.join(', ')})`)}
                   </option>
                   {permissions.isStrictAdmin ? (
                     <>
