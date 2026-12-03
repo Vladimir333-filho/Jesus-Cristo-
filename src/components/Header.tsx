@@ -33,6 +33,10 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }, [setLang]);
 
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const changeLanguage = () => {
     const nextLanguage = lang === 'pt' ? 'en' : 'pt';
     try {
