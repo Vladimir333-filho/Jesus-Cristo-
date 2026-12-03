@@ -32,6 +32,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [businessId, setBusinessId] = useState('');
   const [profileRole, setProfileRole] = useState<string | null>(null);
+  const [businessNames, setBusinessNames] = useState<Record<string, string>>({});
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
@@ -83,6 +84,15 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
         if (conversationError) setError(conversationError.message);
         const rows = (customerConversations || []) as Conversation[];
         setConversations(rows);
+        const businessIds = Array.from(new Set(rows.map((conversation) => conversation.business_id)));
+        if (businessIds.length) {
+          const { data: publicBusinesses, error: businessNamesError } = await supabase.from('businesses')
+            .select('id,name').in('id', businessIds);
+          if (businessNamesError) setError(businessNamesError.message);
+          setBusinessNames(Object.fromEntries((publicBusinesses || []).map((business: { id: string; name: string }) => [business.id, business.name])));
+        } else {
+          setBusinessNames({});
+        }
         setActiveConversationId((current) => rows.some((conversation) => conversation.id === current) ? current : (rows[0]?.id || ''));
       } else {
         setConversations([]); setActiveConversationId('');
@@ -242,12 +252,12 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
         <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
           <div className="p-4 border-b border-gray-100"><h3 className="font-bold text-[#0A192F]">{pt?'Caixa de entrada':'Inbox'}</h3><p className="text-xs text-gray-500 mt-1">{conversations.length} {pt?'conversas':'conversations'}</p></div>
           {conversations.length===0 ? <p className="p-6 text-sm text-gray-500">{pt?'Ainda não recebeu mensagens. As mensagens enviadas pelo perfil público aparecerão aqui.':'No messages yet. Messages sent from the public profile will appear here.'}</p> : conversations.map((conversation)=><button key={conversation.id} type="button" onClick={()=>setActiveConversationId(conversation.id)} className={activeConversationId===conversation.id?'w-full text-left p-4 border-b border-gray-100 bg-[#D4AF37]/10':'w-full text-left p-4 border-b border-gray-100 hover:bg-gray-50'}>
-            <p className="font-semibold text-sm text-[#0A192F]">{conversation.customer_name || (pt?'Cliente':'Customer')}</p><p className="text-xs text-gray-600 mt-1">{conversation.subject}</p><p className="text-[10px] text-gray-400 mt-2">{new Date(conversation.last_message_at || conversation.created_at).toLocaleString()}</p>
+            <p className="font-semibold text-sm text-[#0A192F]">{profileRole === 'customer' ? (businessNames[conversation.business_id] || (pt?'Empresa':'Business')) : (conversation.customer_name || (pt?'Cliente':'Customer'))}</p><p className="text-xs text-gray-600 mt-1">{conversation.subject}</p><p className="text-[10px] text-gray-400 mt-2">{new Date(conversation.last_message_at || conversation.created_at).toLocaleString()}</p>
           </button>)}
         </aside>
         <div className="rounded-2xl border border-gray-200 bg-white min-h-[420px] flex flex-col">
           {!activeConversationId ? <div className="m-auto p-8 text-center text-sm text-gray-500">{pt?'Seleccione uma conversa para responder.':'Select a conversation to reply.'}</div> : <>
-            <div className="p-4 border-b border-gray-100"><h3 className="font-bold text-[#0A192F]">{conversations.find(c=>c.id===activeConversationId)?.subject || (pt?'Conversa':'Conversation')}</h3><p className="text-xs text-gray-500 mt-1">{conversations.find(c=>c.id===activeConversationId)?.customer_name || (pt?'Cliente':'Customer')}</p></div>
+            <div className="p-4 border-b border-gray-100"><h3 className="font-bold text-[#0A192F]">{conversations.find(c=>c.id===activeConversationId)?.subject || (pt?'Conversa':'Conversation')}</h3><p className="text-xs text-gray-500 mt-1">{profileRole === 'customer' ? (businessNames[conversations.find(c=>c.id===activeConversationId)?.business_id || ''] || (pt?'Empresa':'Business')) : (conversations.find(c=>c.id===activeConversationId)?.customer_name || (pt?'Cliente':'Customer'))}</p></div>
             <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[460px]">
               {chatLoading ? <p className="text-sm text-gray-500">{pt?'A carregar mensagens…':'Loading messages…'}</p> : chatMessages.length===0 ? <p className="text-sm text-gray-500">{pt?'Ainda sem mensagens nesta conversa.':'No messages in this conversation yet.'}</p> : chatMessages.map((message)=><div key={message.id} className={message.sender_id===userId?'ml-auto max-w-[85%] rounded-2xl bg-[#0A192F] text-white p-3':'mr-auto max-w-[85%] rounded-2xl bg-gray-100 text-gray-800 p-3'}><p className="text-sm whitespace-pre-wrap">{message.body}</p><p className="text-[10px] opacity-60 mt-2">{new Date(message.created_at).toLocaleString()}</p></div>)}
             </div>
