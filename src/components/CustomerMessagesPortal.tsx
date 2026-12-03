@@ -78,7 +78,6 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
     if (sendError) { setError(sendError.message); return; }
     setReply('');
     setNotice(pt ? 'Mensagem enviada.' : 'Message sent.');
-    await supabase.from('conversations').update({ last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', activeId);
     await loadMessages(activeId);
     await loadConversations();
   };
