@@ -39,6 +39,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
   const [requestResponses, setRequestResponses] = useState<Record<string, string>>({});
+  const [requestQuotes, setRequestQuotes] = useState<Record<string, string>>({});
   const [activeConversationId, setActiveConversationId] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [replyText, setReplyText] = useState('');
@@ -118,6 +119,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     const requestRows = (requestsRes.data || []) as ServiceRequest[];
     setServiceRequests(requestRows);
     setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
+    setRequestQuotes(Object.fromEntries(requestRows.map((request) => [request.id, request.quoted_amount_aoa == null ? '' : String(request.quoted_amount_aoa)])));
     setActiveConversationId((current) => conversationRows.some((c) => c.id === current) ? current : (conversationRows[0]?.id || ''));
     setLoading(false);
   }, [profileRole, userId]);
@@ -197,7 +199,18 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   const updateServiceRequest = async (requestId: string, status: ServiceRequest['status']) => {
     setSaving(true); setError(''); setNotice('');
-    const { error: updateError } = await supabase.from('customer_service_requests').update({ status, business_response: (requestResponses[requestId] || '').trim() || null, updated_at: new Date().toISOString() }).eq('id', requestId).eq('business_id', businessId);
+    const rawQuote = (requestQuotes[requestId] || '').trim();
+    const quoteValue = rawQuote === '' ? null : Number(rawQuote);
+    if (quoteValue !== null && (!Number.isFinite(quoteValue) || quoteValue < 0)) {
+      setError(pt ? 'Indique um orçamento válido em Kz.' : 'Enter a valid quote amount in AOA.');
+      setSaving(false); return;
+    }
+    const { error: updateError } = await supabase.from('customer_service_requests').update({
+      status,
+      business_response: (requestResponses[requestId] || '').trim() || null,
+      quoted_amount_aoa: quoteValue,
+      updated_at: new Date().toISOString()
+    }).eq('id', requestId).eq('business_id', businessId);
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
     setNotice(pt ? 'Pedido e resposta actualizados.' : 'Request and response updated.');
@@ -245,6 +258,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
             <p className="text-sm text-gray-700 whitespace-pre-wrap">{request.customer_message}</p>
             <div className="flex flex-wrap gap-3 text-xs text-gray-500">{request.customer_email_snapshot && <span>{request.customer_email_snapshot}</span>}{request.customer_phone_snapshot && <span>{request.customer_phone_snapshot}</span>}{request.quantity>1 && <span>{pt?'Quantidade':'Quantity'}: {request.quantity}</span>}</div>
             <textarea className={inputClass} rows={3} maxLength={4000} value={requestResponses[request.id] ?? request.business_response ?? ''} onChange={(e)=>setRequestResponses((current)=>({...current,[request.id]:e.target.value}))} placeholder={pt?'Escreva a resposta que o cliente poderá consultar…':'Write a response the customer can view…'} />
+            <label className="block text-xs font-semibold text-gray-600">{pt?'Orçamento em Kz (opcional)':'Quote in AOA (optional)'}<input type="number" min="0" step="0.01" value={requestQuotes[request.id] ?? ''} onChange={(e)=>setRequestQuotes((current)=>({...current,[request.id]:e.target.value}))} className={inputClass+' mt-1'} placeholder="0.00" /></label>
             <div className="flex flex-wrap items-center justify-between gap-3"><select className="rounded-lg border border-gray-200 px-3 py-2 text-sm" value={request.status} onChange={(e)=>setServiceRequests((current)=>current.map((item)=>item.id===request.id?{...item,status:e.target.value as ServiceRequest['status']}:item))}><option value="pending">{pt?'Pendente':'Pending'}</option><option value="confirmed">{pt?'Confirmado':'Confirmed'}</option><option value="rejected">{pt?'Recusado':'Rejected'}</option><option value="cancelled">{pt?'Cancelado':'Cancelled'}</option><option value="completed">{pt?'Concluído':'Completed'}</option></select><button type="button" className={buttonClass} disabled={saving} onClick={()=>void updateServiceRequest(request.id,request.status)}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Guardar resposta':'Save response')}</button></div>
           </article>)}
       </div>}
