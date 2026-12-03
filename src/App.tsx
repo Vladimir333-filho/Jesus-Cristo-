@@ -314,7 +314,7 @@ export default function App() {
                         <h3 className="text-xl font-bold font-serif text-[#08234A] group-hover:text-[#123B66] transition-colors">
                           {b.name}
                         </h3>
-                        <p className="text-xs font-medium text-gray-500 mt-1">{b.category}</p>
+                        <p className="text-xs font-medium text-gray-500 mt-1">{getBusinessSectorLabel(b.category, lang)}</p>
                         <p className="text-sm text-gray-600 mt-3 line-clamp-3 leading-relaxed">
                           {b.description || (lang === 'pt' ? 'Sem descrição detalhada fornecida.' : 'No detailed description provided.')}
                         </p>
@@ -438,7 +438,7 @@ export default function App() {
                   >
                     <option value="ALL">{lang === 'pt' ? 'Todos os Sectores' : 'All Sectors'}</option>
                     {availableCategories.map((cat) => (
-                      <option key={cat} value={cat}>{cat}</option>
+                      <option key={cat} value={cat}>{getBusinessSectorLabel(cat, lang)}</option>
                     ))}
                   </select>
                 </div>
@@ -514,7 +514,7 @@ export default function App() {
                           <h3 className="text-lg font-bold font-serif text-[#08234A] group-hover:text-[#123B66] transition-colors line-clamp-1">
                             {b.name}
                           </h3>
-                          <p className="text-xs font-medium text-gray-500">{b.category}</p>
+                          <p className="text-xs font-medium text-gray-500">{getBusinessSectorLabel(b.category, lang)}</p>
                         </div>
                       </div>
 
