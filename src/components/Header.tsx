@@ -36,13 +36,13 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#0A192F]/95 backdrop-blur-md border-b border-[#D4AF37]/30 text-white shadow-xl">
+    <header className="sticky top-0 z-50 bg-[#08234A]/95 backdrop-blur-md border-b border-[#F2A900]/30 text-white shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
           {/* Logo Brand */}
           <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setCurrentTab('home')}>
-            <div className="h-12 w-auto bg-white/10 p-1 rounded-lg border border-[#D4AF37]/40 flex items-center justify-center overflow-hidden">
+            <div className="h-12 w-auto bg-white/10 p-1 rounded-lg border border-[#F2A900]/40 flex items-center justify-center overflow-hidden">
               <img 
                 src="/logo.png" 
                 alt="Angola Connect Africa Business" 
@@ -53,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </div>
             <div className="hidden xl:block whitespace-nowrap">
-              <span className="text-lg font-bold tracking-wide font-serif text-white">ANGOLA <span className="text-[#D4AF37]">CONNECT</span></span>
+              <span className="text-lg font-bold tracking-wide font-serif text-white">ANGOLA <span className="text-[#F2A900]">CONNECT</span></span>
               <p className="text-[10px] text-gray-300 tracking-widest uppercase">Africa Business Network</p>
             </div>
           </div>
@@ -69,14 +69,14 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => setCurrentTab(item.id)}
                   className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-[#D4AF37] text-[#0A192F] shadow-md font-semibold'
-                      : 'text-gray-200 hover:bg-white/10 hover:text-[#D4AF37]'
+                      ? 'bg-[#F2A900] text-[#08234A] shadow-md font-semibold'
+                      : 'text-gray-200 hover:bg-white/10 hover:text-[#F2A900]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{lang === 'pt' ? item.labelPt : item.labelEn}</span>
                   {item.id === 'registration' && unreadNotificationsCount > 0 && (
-                    <span className="font-mono tabular-nums text-[10px] font-bold px-1 rounded bg-[#0F4C5C] text-white">
+                    <span className="font-mono tabular-nums text-[10px] font-bold px-1 rounded bg-[#123B66] text-white">
                       {unreadNotificationsCount}
                     </span>
                   )}
@@ -89,17 +89,17 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="hidden sm:flex items-center gap-4">
             <button
               onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-600 bg-white/5 text-xs font-semibold text-gray-300 hover:border-[#D4AF37] hover:text-[#D4AF37] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-600 bg-white/5 text-xs font-semibold text-gray-300 hover:border-[#F2A900] hover:text-[#F2A900] transition-colors"
               title="Mudar Idioma / Change Language"
             >
-              <Globe className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <Globe className="w-3.5 h-3.5 text-[#F2A900]" />
               {lang.toUpperCase()}
             </button>
 
             {user ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-[#D4AF37]/30">
-                  <div className="w-7 h-7 rounded-full bg-[#D4AF37] text-[#0A192F] font-bold flex items-center justify-center text-xs">
+                <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-[#F2A900]/30">
+                  <div className="w-7 h-7 rounded-full bg-[#F2A900] text-[#08234A] font-bold flex items-center justify-center text-xs">
                     {user.email?.[0]?.toUpperCase() || 'U'}
                   </div>
                   <span className="text-xs font-medium text-gray-200 max-w-[120px] truncate">
@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <button
                 onClick={onOpenAuth}
-                className="flex items-center gap-2 bg-gradient-to-r from-[#D4AF37] to-amber-600 text-[#0A192F] px-4 py-2 rounded-lg text-sm font-bold shadow-lg hover:brightness-110 transition-all"
+                className="flex items-center gap-2 bg-gradient-to-r from-[#F2A900] to-amber-600 text-[#08234A] px-4 py-2 rounded-lg text-sm font-bold shadow-lg hover:brightness-110 transition-all"
               >
                 <LogIn className="w-4 h-4" />
                 {lang === 'pt' ? 'Entrar / Registar' : 'Sign In'}
@@ -141,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#0A192F] border-b border-gray-800 px-4 pt-2 pb-6 space-y-2">
+        <div className="lg:hidden bg-[#08234A] border-b border-gray-800 px-4 pt-2 pb-6 space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -153,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                 }}
                 className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-base font-medium ${
-                  isActive ? 'bg-[#D4AF37] text-[#0A192F]' : 'text-gray-200 hover:bg-white/10'
+                  isActive ? 'bg-[#F2A900] text-[#08234A]' : 'text-gray-200 hover:bg-white/10'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -161,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {lang === 'pt' ? item.labelPt : item.labelEn}
                 </span>
                 {item.id === 'registration' && unreadNotificationsCount > 0 && (
-                  <span className="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded bg-[#0F4C5C] text-white">
+                  <span className="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded bg-[#123B66] text-white">
                     {unreadNotificationsCount}
                   </span>
                 )}
@@ -174,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
               className="flex items-center gap-2 px-3 py-2 rounded border border-gray-700 text-sm text-gray-300"
             >
-              <Globe className="w-4 h-4 text-[#D4AF37]" />
+              <Globe className="w-4 h-4 text-[#F2A900]" />
               {lang === 'pt' ? 'Language' : 'Language'}: {lang.toUpperCase()}
             </button>
 
@@ -194,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenAuth();
                   setMobileMenuOpen(false);
                 }}
-                className="bg-[#D4AF37] text-[#0A192F] px-4 py-2 rounded text-sm font-bold"
+                className="bg-[#F2A900] text-[#08234A] px-4 py-2 rounded text-sm font-bold"
               >
                 {lang === 'pt' ? 'Entrar' : 'Sign in'}
               </button>
