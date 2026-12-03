@@ -200,6 +200,11 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   useEffect(() => { void loadMessages(activeConversationId); }, [activeConversationId, loadMessages]);
 
+  const refreshInbox = async () => {
+    await loadCRM(businessId);
+    if (activeConversationId) await loadMessages(activeConversationId);
+  };
+
   const sendReply = async (event: React.FormEvent) => {
     event.preventDefault();
     const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId);
@@ -404,7 +409,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
       {section==='messages' && <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-5">
         <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-          <div className="p-4 border-b border-gray-100"><h3 className="font-bold text-[#08234A]">{pt?'Caixa de entrada':'Inbox'}</h3><p className="text-xs text-gray-500 mt-1">{conversations.length} {pt?'conversas':'conversations'}</p></div>
+          <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-2"><div><h3 className="font-bold text-[#08234A]">{pt?'Caixa de entrada':'Inbox'}</h3><p className="text-xs text-gray-500 mt-1">{conversations.length} {pt?'conversas':'conversations'}</p></div><button type="button" disabled={loading||chatLoading||saving} onClick={()=>void refreshInbox()} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#08234A] disabled:opacity-50">{pt?'Actualizar':'Refresh'}</button></div>
           {conversations.length===0 ? <p className="p-6 text-sm text-gray-500">{pt?'Ainda não recebeu mensagens. As mensagens enviadas pelo perfil público aparecerão aqui.':'No messages yet. Messages sent from the public profile will appear here.'}</p> : conversations.map((conversation)=><button key={conversation.id} type="button" onClick={()=>setActiveConversationId(conversation.id)} className={activeConversationId===conversation.id?'w-full text-left p-4 border-b border-gray-100 bg-[#F2A900]/10':'w-full text-left p-4 border-b border-gray-100 hover:bg-gray-50'}>
             <p className="font-semibold text-sm text-[#08234A]">{isCustomer ? (businessNames[conversation.business_id] || (pt?'Empresa':'Business')) : (conversation.customer_name || (pt?'Cliente':'Customer'))}</p><p className="text-xs text-gray-600 mt-1">{conversation.subject}</p><p className="text-[10px] text-gray-400 mt-2">{new Date(conversation.last_message_at || conversation.created_at).toLocaleString(dateLocale)}</p>
           </button>)}
