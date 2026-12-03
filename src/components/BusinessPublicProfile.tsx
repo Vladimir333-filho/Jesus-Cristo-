@@ -1,0 +1,228 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, BadgeCheck, Building2, Globe, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { Business, BusinessCatalogItem } from '../types';
+
+type PublicCatalogItem = Pick<BusinessCatalogItem,
+  'id' | 'business_id' | 'item_type' | 'name' | 'description' | 'category' |
+  'price_aoa' | 'price_mode' | 'availability' | 'image_url'
+>;
+
+interface BusinessPublicProfileProps {
+  business: Business;
+  userId: string;
+  lang: 'pt' | 'en';
+  onClose: () => void;
+  onOpenAuth: () => void;
+  onOpenCRM: () => void;
+}
+
+export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
+  business, userId, lang, onClose, onOpenAuth, onOpenCRM,
+}) => {
+  const pt = lang === 'pt';
+  const [catalog, setCatalog] = useState<PublicCatalogItem[]>([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [profileRole, setProfileRole] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
+  const [isOwner, setIsOwner] = useState(false);
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [conversationId, setConversationId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadProfile = async () => {
+      setLoadingCatalog(true);
+      const { data, error: catalogError } = await supabase
+        .from('business_catalog_items')
+        .select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
+        .eq('business_id', business.id)
+        .neq('availability', 'unavailable')
+        .order('is_featured', { ascending: false })
+        .order('display_order', { ascending: true });
+      if (!active) return;
+      if (catalogError) setError(pt ? 'Não foi possível carregar o catálogo público.' : 'Could not load the public catalogue.');
+      setCatalog((data || []) as PublicCatalogItem[]);
+      setLoadingCatalog(false);
+
+      if (!userId) return;
+      const [profileRes, ownerRes, conversationRes] = await Promise.all([
+        supabase.from('profiles').select('role,full_name,phone').eq('id', userId).maybeSingle(),
+        supabase.from('businesses').select('id').eq('id', business.id).eq('owner_id', userId).maybeSingle(),
+        supabase.from('conversations').select('id').eq('business_id', business.id).eq('customer_id', userId).maybeSingle(),
+      ]);
+      if (!active) return;
+      if (!profileRes.error && profileRes.data) {
+        setProfileRole(profileRes.data.role || null);
+        setProfileName(profileRes.data.full_name || '');
+        setProfilePhone(profileRes.data.phone || '');
+      }
+      setIsOwner(Boolean(ownerRes.data?.id));
+      if (!conversationRes.error && conversationRes.data?.id) setConversationId(conversationRes.data.id);
+    };
+    void loadProfile();
+    return () => { active = false; };
+  }, [business.id, userId, pt]);
+
+  const openWhatsApp = () => {
+    const digits = (business.whatsapp || business.phone || '').replace(/\\D/g, '');
+    if (digits) window.open(`https://wa.me/${digits}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const sendMessage = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const body = message.trim();
+    if (!userId) { onOpenAuth(); return; }
+    if (profileRole !== 'customer') {
+      setError(pt
+        ? 'A comunicação interna está disponível para contas com perfil Cliente. A sua conta não tem esse perfil.'
+        : 'In-platform messaging is available to Customer accounts. Your account does not have that role.');
+      return;
+    }
+    if (body.length < 2 || body.length > 4000) {
+      setError(pt ? 'Escreva uma mensagem entre 2 e 4.000 caracteres.' : 'Enter a message between 2 and 4,000 characters.');
+      return;
+    }
+
+    setSending(true); setError(''); setNotice('');
+    try {
+      let activeConversationId = conversationId;
+      if (!activeConversationId) {
+        const { data: existing, error: lookupError } = await supabase
+          .from('conversations').select('id')
+          .eq('business_id', business.id).eq('customer_id', userId).maybeSingle();
+        if (lookupError) throw lookupError;
+        activeConversationId = existing?.id || null;
+      }
+      if (!activeConversationId) {
+        const { data: created, error: createError } = await supabase
+          .from('conversations')
+          .insert({
+            business_id: business.id,
+            customer_id: userId,
+            customer_name: profileName || null,
+            subject: (body.slice(0, 150) || (pt ? 'Contacto comercial' : 'Business enquiry')),
+            status: 'open',
+          })
+          .select('id').single();
+        if (createError) {
+          if (createError.code === '23505') {
+            const { data: raced, error: raceError } = await supabase
+              .from('conversations').select('id')
+              .eq('business_id', business.id).eq('customer_id', userId).single();
+            if (raceError) throw raceError;
+            activeConversationId = raced.id;
+          } else throw createError;
+        } else activeConversationId = created.id;
+      }
+
+      const { error: messageError } = await supabase.from('conversation_messages').insert({
+        conversation_id: activeConversationId,
+        sender_id: userId,
+        body,
+      });
+      if (messageError) throw messageError;
+
+      await supabase.from('conversations').update({
+        last_message_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }).eq('id', activeConversationId);
+
+      setConversationId(activeConversationId);
+      setMessage('');
+      setNotice(pt ? 'Mensagem enviada à empresa. Pode continuar a conversa nesta plataforma.' : 'Message sent to the business. You can continue the conversation on this platform.');
+    } catch (sendError: any) {
+      setError(sendError?.message || (pt ? 'Não foi possível enviar a mensagem.' : 'Could not send the message.'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <main className="fixed inset-0 z-[60] bg-[#F4F7FA] overflow-y-auto">
+      <div className="max-w-7xl mx-auto min-h-screen bg-white shadow-xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#0A192F] text-white px-4 sm:px-8 py-4">
+          <button onClick={onClose} className="inline-flex items-center gap-2 text-sm font-semibold hover:text-[#D4AF37]">
+            <ArrowLeft className="w-4 h-4" /> {pt ? 'Voltar ao directório' : 'Back to directory'}
+          </button>
+          {isOwner && <button onClick={onOpenCRM} className="rounded-lg bg-[#D4AF37] text-[#0A192F] px-4 py-2 text-xs font-bold">{pt ? 'Gerir a minha empresa' : 'Manage my business'}</button>}
+        </div>
+
+        <section className="relative min-h-[230px] bg-gradient-to-r from-[#0A192F] to-[#0F4C5C]">
+          {business.cover_url && <img src={business.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover opacity-35" />}
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-10 py-10 flex flex-col sm:flex-row items-start sm:items-end gap-5">
+            <div className="w-24 h-24 rounded-2xl bg-white border-4 border-white shadow-xl overflow-hidden flex items-center justify-center text-3xl font-bold text-[#0F4C5C]">
+              {business.logo_url ? <img src={business.logo_url} alt={business.name} className="w-full h-full object-cover" /> : business.name.slice(0,1)}
+            </div>
+            <div className="text-white">
+              <div className="flex flex-wrap gap-2 mb-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-[11px] font-bold"><BadgeCheck className="w-3.5 h-3.5" /> {pt ? 'Empresa verificada' : 'Verified business'}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold"><MapPin className="w-3 h-3" /> {[business.municipality,business.province,business.country_code].filter(Boolean).join(', ')}</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-serif font-bold">{business.name}</h1>
+              <p className="text-sm text-[#D4AF37] font-semibold mt-1">{business.category}{business.subcategory ? ` · ${business.subcategory}` : ''}</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="max-w-6xl mx-auto px-5 sm:px-10 py-9 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8">
+          <div className="space-y-8">
+            <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Sobre a empresa' : 'About the business'}</h2>
+              <p className="text-sm text-gray-700 leading-7 whitespace-pre-wrap">{business.description || (pt ? 'A empresa ainda não publicou uma descrição institucional.' : 'The business has not published an institutional description yet.')}</p>
+              {business.address && <p className="mt-3 text-sm text-gray-500"><MapPin className="inline w-4 h-4 mr-1" />{business.address}</p>}
+            </section>
+
+            <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Produtos e serviços' : 'Products and services'}</h2>
+              {business.services?.length > 0 && <div className="flex flex-wrap gap-2 mb-4">{business.services.map((service,index)=><span key={index} className="rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] px-3 py-1.5 text-xs font-semibold">{service}</span>)}</div>}
+              {loadingCatalog ? <p className="text-sm text-gray-500">{pt ? 'A carregar catálogo…' : 'Loading catalogue…'}</p> :
+                catalog.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-sm text-gray-500">{pt ? 'A empresa ainda não publicou produtos ou serviços no catálogo.' : 'The business has not published products or services in its catalogue yet.'}</p> :
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{catalog.map(item=><article key={item.id} className="rounded-2xl border border-gray-200 overflow-hidden">
+                  {item.image_url && <img src={item.image_url} alt={item.name} className="w-full h-36 object-cover" />}
+                  <div className="p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{item.item_type==='product'?(pt?'Produto':'Product'):(pt?'Serviço':'Service')}</p><h3 className="font-bold text-[#0A192F] mt-1">{item.name}</h3><p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
+                    {item.price_aoa !== null && item.price_aoa !== undefined && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(item.price_aoa).toLocaleString('pt-AO')} Kz</p>}
+                    {item.price_mode==='quote' && <p className="text-xs text-gray-500 mt-2">{pt?'Preço sob consulta':'Price on request'}</p>}
+                  </div></article>)}</div>}
+            </section>
+
+            <section className="rounded-2xl bg-[#F7F9FB] border border-gray-200 p-5 sm:p-6">
+              <div className="flex items-center gap-2 mb-2"><MessageCircle className="w-5 h-5 text-[#0F4C5C]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Falar com esta empresa' : 'Contact this business'}</h2></div>
+              <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie uma mensagem privada. A conversa ficará disponível para si e para a empresa na plataforma.' : 'Send a private message. The conversation will be available to you and the business on the platform.'}</p>
+              {error && <div role="alert" className="mb-3 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">{error}</div>}
+              {notice && <div role="status" className="mb-3 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">{notice}</div>}
+              {!userId ? <button onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar mensagem' : 'Sign in to send a message'}</button> :
+                profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'O envio de mensagens está reservado às contas com perfil Cliente. A sua conta actual não tem esse papel.' : 'Messaging is reserved for accounts with the Customer role. Your current account does not have that role.'}</p> :
+                <form onSubmit={sendMessage} className="space-y-3">
+                  <textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={4000} rows={4} required minLength={2} placeholder={pt ? 'Escreva a sua mensagem para a empresa…' : 'Write your message to the business…'} className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20" />
+                  <div className="flex justify-between items-center gap-3"><span className="text-[11px] text-gray-400">{message.length}/4000</span><button disabled={sending || message.trim().length<2} className="inline-flex items-center gap-2 rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold disabled:opacity-50"><Send className="w-4 h-4" />{sending?(pt?'A enviar…':'Sending…'):(pt?'Enviar mensagem':'Send message')}</button></div>
+                </form>}
+            </section>
+          </div>
+
+          <aside className="space-y-5">
+            <section className="rounded-2xl border border-gray-200 p-5">
+              <h2 className="font-bold text-[#0A192F] mb-4">{pt ? 'Contactos da empresa' : 'Business contacts'}</h2>
+              <div className="space-y-3 text-sm">
+                {business.phone && <a href={`tel:${business.phone}`} className="flex items-center gap-3 text-gray-700 hover:text-[#0F4C5C]"><Phone className="w-4 h-4" />{business.phone}</a>}
+                {business.whatsapp && <a href={`https://wa.me/${business.whatsapp.replace(/\\D/g,'')}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-emerald-700 hover:underline"><MessageCircle className="w-4 h-4" />WhatsApp</a>}
+                {business.email && <a href={`mailto:${business.email}`} className="flex items-center gap-3 text-gray-700 hover:text-[#0F4C5C] break-all"><Mail className="w-4 h-4" />{business.email}</a>}
+                {business.website && <a href={business.website.startsWith('http')?business.website:`https://${business.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-gray-700 hover:text-[#0F4C5C] break-all"><Globe className="w-4 h-4" />{business.website}</a>}
+                {!business.phone && !business.whatsapp && !business.email && !business.website && <p className="text-xs text-gray-500">{pt ? 'A empresa ainda não divulgou contactos públicos.' : 'The business has not published public contact details.'}</p>}
+              </div>
+            </section>
+            <section className="rounded-2xl bg-[#0A192F] text-white p-5">
+              <div className="flex items-center gap-2 mb-2"><ShieldCheck className="w-5 h-5 text-[#D4AF37]" /><h3 className="font-bold">{pt ? 'Empresa verificada' : 'Verified business'}</h3></div>
+              <p className="text-xs text-gray-300 leading-6">{pt ? 'Esta empresa está aprovada e verificada no directório Angola Connect Africa Business.' : 'This business is approved and verified in the Angola Connect Africa Business directory.'}</p>
+            </section>
+            {isOwner && <button onClick={onOpenCRM} className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] text-[#0A192F] p-4 font-bold text-sm"><Building2 className="w-4 h-4" />{pt ? 'Abrir painel empresarial' : 'Open business workspace'}</button>}
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+};
