@@ -329,7 +329,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         try {
           await uploadBusinessPhoto(savedBundle.business.id, initialLogoFile, 'logo');
         } catch (photoErr: any) {
-          warnings.push(photoErr?.message || 'Falha ao carregar logótipo.');
+          warnings.push(photoErr?.message || (lang === 'pt' ? 'Falha ao carregar logótipo.' : 'Failed to upload logo.'));
         }
       }
 
@@ -337,7 +337,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         try {
           await submitPrivateDocument(savedBundle.business.id, initialDocType, initialDocFile);
         } catch (docErr: any) {
-          warnings.push(docErr?.message || 'Falha ao enviar documento.');
+          warnings.push(docErr?.message || (lang === 'pt' ? 'Falha ao enviar documento.' : 'Failed to upload document.'));
         }
       }
 
@@ -349,7 +349,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         type: warnings.length > 0 ? 'error' : 'success',
         text:
           warnings.length > 0
-            ? `${editingBusinessId ? 'Registo actualizado' : 'Empresa registada'} com estado pendente, mas com avisos nos anexos: ${warnings.join(' | ')}`
+            ? (lang === 'pt' ? `${editingBusinessId ? 'Registo actualizado' : 'Empresa registada'} com estado pendente, mas com avisos nos anexos: ${warnings.join(' | ')}` : `${editingBusinessId ? 'Registration updated' : 'Business registered'} with pending status, but there were attachment warnings: ${warnings.join(' | ')}`)
             : editingBusinessId
             ? lang === 'pt'
               ? 'Registo empresarial actualizado com sucesso. Aguarda validação administrativa.'
@@ -361,7 +361,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     } catch (err: any) {
       setFeedback({
         type: 'error',
-        text: err?.message || 'Erro ao submeter o registo empresarial.',
+        text: err?.message || (lang === 'pt' ? 'Erro ao submeter o registo empresarial.' : 'Error submitting business registration.'),
       });
     } finally {
       setSubmittingForm(false);
@@ -384,7 +384,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             : 'Document securely submitted to private bucket business-documents (status: pending).',
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao enviar documento.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao enviar documento.' : 'Error uploading document.') });
     } finally {
       setUploadingForId(null);
     }
@@ -405,7 +405,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             : `${kind === 'logo' ? 'Logo' : 'Cover image'} updated successfully.`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao carregar fotografia.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao carregar fotografia.' : 'Error uploading image.') });
     } finally {
       setUploadingForId(null);
     }
@@ -422,7 +422,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     } catch (err: any) {
       setFeedback({
         type: 'error',
-        text: err?.message || 'Não foi possível gerar link assinado para este documento.',
+        text: err?.message || (lang === 'pt' ? 'Não foi possível gerar link assinado para este documento.' : 'Could not generate a signed link for this document.'),
       });
     }
   };
@@ -437,7 +437,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         return updated;
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro ao marcar notificação.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro ao marcar notificação.' : 'Error marking notification as read.') });
     }
   };
 
@@ -483,11 +483,11 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       setFeedback({
         type: 'success',
         text: published
-          ? `Empresa "${business.name}" aprovada e verificada! Publicação automática no Directório Empresarial concluída.`
-          : `Estado da empresa "${business.name}" actualizado para ${nextStatus} / ${nextVerification}.`,
+          ? (lang === 'pt' ? `Empresa "${business.name}" aprovada e verificada! Publicação automática no Directório Empresarial concluída.` : `Business "${business.name}" approved and verified! Automatic publication in the Business Directory is complete.`)
+          : (lang === 'pt' ? `Estado da empresa "${business.name}" actualizado para ${nextStatus} / ${nextVerification}.` : `Business "${business.name}" status updated to ${nextStatus} / ${nextVerification}.`),
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Erro na transição de verificação.' });
+      setFeedback({ type: 'error', text: err?.message || (lang === 'pt' ? 'Erro na transição de verificação.' : 'Error changing verification status.') });
     }
   };
 
@@ -686,7 +686,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <div className="mb-6 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs flex items-start gap-3">
           <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold">Configuração Supabase Pendente</p>
+            <p className="font-bold">{lang === 'pt' ? 'Configuração Supabase Pendente' : 'Supabase Configuration Pending'}</p>
             <p className="mt-0.5">{supabaseConfigStatus.reason}</p>
           </div>
         </div>
@@ -846,13 +846,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       ))
                     ) : (
                       <>
-                        <option value="ZA">África do Sul (ZA)</option>
-                        <option value="NA">Namíbia (NA)</option>
-                        <option value="CD">República Democrática do Congo (CD)</option>
-                        <option value="MZ">Moçambique (MZ)</option>
+                        <option value="ZA">{lang === 'pt' ? 'África do Sul' : 'South Africa'} (ZA)</option>
+                        <option value="NA">{lang === 'pt' ? 'Namíbia' : 'Namibia'} (NA)</option>
+                        <option value="CD">{lang === 'pt' ? 'República Democrática do Congo' : 'Democratic Republic of the Congo'} (CD)</option>
+                        <option value="MZ">{lang === 'pt' ? 'Moçambique' : 'Mozambique'} (MZ)</option>
                         <option value="PT">Portugal (PT)</option>
                         <option value="BR">Brasil (BR)</option>
-                        <option value="AE">Emirados Árabes Unidos (AE)</option>
+                        <option value="AE">{lang === 'pt' ? 'Emirados Árabes Unidos' : 'United Arab Emirates'} (AE)</option>
                       </>
                     )}
                   </select>
@@ -933,7 +933,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   type="text"
                   value={subcategory}
                   onChange={(e) => setSubcategory(e.target.value)}
-                  placeholder="Ex: Transporte Marítimo e Despacho Aduaneiro"
+                  placeholder={lang === 'pt' ? 'Ex: Transporte Marítimo e Despacho Aduaneiro' : 'E.g. Maritime Transport and Customs Clearance'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
@@ -947,7 +947,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Rua, Edifício, Zona Industrial ou Distrito Comercial"
+                placeholder={lang === 'pt' ? 'Rua, Edifício, Zona Industrial ou Distrito Comercial' : 'Street, building, industrial zone or commercial district'}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
               />
             </div>
@@ -962,7 +962,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Descreva a actividade principal, capacidade operacional e mercado-alvo..."
+                  placeholder={lang === 'pt' ? 'Descreva a actividade principal, capacidade operacional e mercado-alvo...' : 'Describe the main activity, operational capacity and target market...'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
@@ -990,7 +990,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   type="text"
                   value={servicesInput}
                   onChange={(e) => setServicesInput(e.target.value)}
-                  placeholder="Importação, Logística Portuária, Consultoria Fiscal"
+                  placeholder={lang === 'pt' ? 'Importação, Logística Portuária, Consultoria Fiscal' : 'Import, Port Logistics, Tax Consulting'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
@@ -1096,7 +1096,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {scope === 'national'
-                    ? 'NIF (Número de Identificação Fiscal) *'
+                    ? (lang === 'pt' ? 'NIF (Número de Identificação Fiscal) *' : 'Tax Identification Number (TIN) *')
                     : lang === 'pt'
                     ? 'Identificador Fiscal Internacional (Tax ID / VAT) *'
                     : 'International Tax Registration ID *'}
@@ -1114,7 +1114,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {scope === 'national'
-                    ? 'Número de Alvará / Licença Comercial *'
+                    ? (lang === 'pt' ? 'Número de Alvará / Licença Comercial *' : 'Commercial License Number *')
                     : lang === 'pt'
                     ? 'Registo Comercial / Licença Operacional *'
                     : 'Commercial Registry / Operating License *'}
