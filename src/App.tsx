@@ -317,10 +317,10 @@ export default function App() {
                   "Conectando Mercados. Criando Oportunidades."
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#D4AF37] font-semibold uppercase tracking-wider">
-                  <span>• Parcerias Estratégicas</span>
-                  <span>• Negócios Transfronteiriços</span>
-                  <span>• África Conectada</span>
-                  <span>• Crescimento Sustentável</span>
+                  <span>• {lang === 'pt' ? 'Parcerias Estratégicas' : 'Strategic Partnerships'}</span>
+                  <span>• {lang === 'pt' ? 'Negócios Transfronteiriços' : 'Cross-border Business'}</span>
+                  <span>• {lang === 'pt' ? 'África Conectada' : 'Connected Africa'}</span>
+                  <span>• {lang === 'pt' ? 'Crescimento Sustentável' : 'Sustainable Growth'}</span>
                 </div>
               </div>
             </section>
@@ -537,42 +537,42 @@ export default function App() {
 
         {currentTab === 'opportunities' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Oportunidades Comerciais & Connect Africa</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Oportunidades Comerciais & Connect Africa' : 'Business Opportunities & Connect Africa'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
               Módulo conectado às tabelas <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">business_opportunities</code> e <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">opportunity_participants</code>.
             </p>
             <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
               <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Sem oportunidades publicadas no momento</h3>
-              <p className="text-sm text-gray-500">As oportunidades transfronteiriças aparecerão aqui quando forem criadas por empresas verificadas.</p>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Sem oportunidades publicadas no momento' : 'No opportunities published yet'}</h3>
+              <p className="text-sm text-gray-500">{lang === 'pt' ? 'As oportunidades transfronteiriças aparecerão aqui quando forem criadas por empresas verificadas.' : 'Cross-border opportunities will appear here when created by verified businesses.'}</p>
             </div>
           </div>
         )}
 
         {currentTab === 'investors' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Rede Privada de Investidores</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Rede Privada de Investidores' : 'Private Investor Network'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Perfis de investidores privados por defeito, com verificação obrigatória administrada pela plataforma.
+              {lang === 'pt' ? 'Perfis de investidores privados por defeito, com verificação obrigatória administrada pela plataforma.' : 'Investor profiles are private by default and require platform verification.'}
             </p>
             <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
               <Lock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Perfis de Investidor Protegidos por RLS</h3>
-              <p className="text-sm text-gray-500">Os perfis de investimento são privados por defeito e requerem autenticação e autorização.</p>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Perfis de Investidor Protegidos por RLS' : 'Investor Profiles Protected by RLS'}</h3>
+              <p className="text-sm text-gray-500">{lang === 'pt' ? 'Os perfis de investimento são privados por defeito e requerem autenticação e autorização.' : 'Investment profiles are private by default and require authentication and authorisation.'}</p>
             </div>
           </div>
         )}
 
         {currentTab === 'events' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">Eventos, Talentos & Delegações Comerciais</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Eventos, Talentos & Delegações Comerciais' : 'Events, Talent & Business Delegations'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Gestão de missões empresariais, agendas, delegações e perfis profissionais verificados.
+              {lang === 'pt' ? 'Gestão de missões empresariais, agendas, delegações e perfis profissionais verificados.' : 'Management of business missions, schedules, delegations and verified professional profiles.'}
             </p>
             <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
               <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Nenhum evento agendado</h3>
-              <p className="text-sm text-gray-500">Consulte mais tarde para verificar os próximos roteiros de delegações comerciais.</p>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Nenhum evento agendado' : 'No events scheduled'}</h3>
+              <p className="text-sm text-gray-500">{lang === 'pt' ? 'Consulte mais tarde para verificar os próximos roteiros de delegações comerciais.' : 'Check back later for upcoming business delegation itineraries.'}</p>
             </div>
           </div>
         )}
@@ -583,42 +583,42 @@ export default function App() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-800">
                 <div>
                   <span className="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">Painel Executivo Empresarial</span>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">Gestão de Negócio & CRM</h2>
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM'}</h2>
                 </div>
                 {user ? (
                   <span className="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-                    Sessão Activa: {user.email}
+                    {lang === 'pt' ? 'Sessão Activa' : 'Active Session'}: {user.email}
                   </span>
                 ) : (
                   <button
                     onClick={() => setAuthModalOpen(true)}
                     className="bg-[#D4AF37] text-[#0A192F] px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:brightness-110 transition-all"
                   >
-                    Iniciar Sessão no Painel
+                    {lang === 'pt' ? 'Iniciar Sessão no Painel' : 'Sign in to Dashboard'}
                   </button>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">Leads Comerciais</p>
+                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Leads Comerciais' : 'Sales Leads'}</p>
+                  <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
+                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'A aguardar dados reais' : 'Waiting for real data'}</p>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Clientes Activos' : 'Active Customers'}</p>
                   <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
                   <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">Clientes Activos</p>
+                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Encomendas / Pedidos' : 'Orders / Requests'}</p>
                   <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
                   <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">Encomendas / Pedidos</p>
-                  <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
-                  <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">Documentos Legais</p>
+                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Documentos Legais' : 'Legal Documents'}</p>
                   <p className="text-3xl font-bold text-emerald-400 mt-2">Seguro</p>
-                  <p className="text-xs text-gray-400 mt-1">Bucket privado RLS</p>
+                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'Bucket privado RLS' : 'Private RLS storage'}</p>
                 </div>
               </div>
 
