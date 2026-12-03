@@ -59,6 +59,12 @@ export default function App() {
   const [contactMessage, setContactMessage] = useState('');
   const [contactBusy, setContactBusy] = useState(false);
   const [contactFeedback, setContactFeedback] = useState('');
+  const [requestType, setRequestType] = useState<'inquiry' | 'booking' | 'purchase'>('inquiry');
+  const [requestItemId, setRequestItemId] = useState('');
+  const [requestQuantity, setRequestQuantity] = useState(1);
+  const [requestMessage, setRequestMessage] = useState('');
+  const [requestBusy, setRequestBusy] = useState(false);
+  const [requestFeedback, setRequestFeedback] = useState('');
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 
   // Derived filter options
@@ -156,6 +162,7 @@ export default function App() {
     setContactFeedback('');
     setContactSubject('');
     setContactMessage('');
+    setRequestType('inquiry'); setRequestItemId(''); setRequestQuantity(1); setRequestMessage(''); setRequestFeedback('');
     void loadPublicCatalog();
     return () => { cancelled = true; };
   }, [selectedBusiness?.id]);
@@ -209,6 +216,45 @@ export default function App() {
       setContactFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar a mensagem.' : 'Could not send the message.'));
     } finally {
       setContactBusy(false);
+    }
+  };
+
+  const handleSubmitServiceRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedBusiness || requestMessage.trim().length < 3) return;
+    if (!user?.id) {
+      setRequestFeedback(lang === 'pt' ? 'Inicie sessão com uma conta Cliente para enviar um pedido.' : 'Sign in with a Customer account to submit a request.');
+      setAuthMode('signin'); setAuthModalOpen(true); return;
+    }
+    setRequestBusy(true); setRequestFeedback('');
+    try {
+      const { data: profile, error: profileError } = await supabase.from('profiles')
+        .select('role,full_name,phone').eq('id', user.id).maybeSingle();
+      if (profileError) throw profileError;
+      if (profile?.role !== 'customer') {
+        setRequestFeedback(lang === 'pt' ? 'Apenas contas Cliente podem enviar pedidos comerciais.' : 'Only Customer accounts can submit business requests.');
+        return;
+      }
+      const item = publicCatalog.find((entry) => entry.id === requestItemId);
+      const { error: requestError } = await supabase.from('customer_service_requests').insert({
+        customer_id: user.id,
+        business_id: selectedBusiness.id,
+        catalog_item_id: item?.id || null,
+        request_type: requestType,
+        item_name_snapshot: item?.name || null,
+        quantity: Math.max(1, Math.min(10000, Number(requestQuantity) || 1)),
+        customer_message: requestMessage.trim(),
+        customer_name_snapshot: profile.full_name,
+        customer_phone_snapshot: profile.phone || null,
+        customer_email_snapshot: user.email || null
+      });
+      if (requestError) throw requestError;
+      setRequestMessage(''); setRequestItemId(''); setRequestQuantity(1);
+      setSelectedBusiness(null); setCurrentTab('customer_messages');
+    } catch (error: any) {
+      setRequestFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar o pedido.' : 'Could not submit the request.'));
+    } finally {
+      setRequestBusy(false);
     }
   };
 
