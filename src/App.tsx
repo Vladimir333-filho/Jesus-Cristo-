@@ -50,6 +50,12 @@ export default function App() {
   const [selectedProvince, setSelectedProvince] = useState<string>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
+  const [publicCatalog, setPublicCatalog] = useState<any[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [contactSubject, setContactSubject] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactBusy, setContactBusy] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState('');
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 
   // Derived filter options
@@ -111,6 +117,85 @@ export default function App() {
       setVerifiedBusinesses([]);
     } finally {
       setLoadingBusinesses(false);
+    }
+  };
+
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadPublicCatalog = async () => {
+      if (!selectedBusiness?.id) { setPublicCatalog([]); return; }
+      setCatalogLoading(true);
+      const { data, error } = await supabase
+        .from('business_catalog_items')
+        .select('id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
+        .eq('business_id', selectedBusiness.id)
+        .neq('availability', 'unavailable')
+        .order('is_featured', { ascending: false })
+        .order('display_order', { ascending: true });
+      if (cancelled) return;
+      if (error) {
+        console.warn('Public catalog could not be loaded:', error.message);
+        setPublicCatalog([]);
+      } else {
+        setPublicCatalog(data || []);
+      }
+      setCatalogLoading(false);
+    };
+    setContactFeedback('');
+    setContactSubject('');
+    setContactMessage('');
+    void loadPublicCatalog();
+    return () => { cancelled = true; };
+  }, [selectedBusiness?.id]);
+
+  const handleContactBusiness = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedBusiness || !contactMessage.trim() || contactMessage.trim().length < 3) return;
+    if (!user?.id) {
+      setContactFeedback(lang === 'pt' ? 'Inicie sessão com uma conta de cliente para enviar uma mensagem.' : 'Sign in with a customer account to send a message.');
+      setAuthMode('signin');
+      setAuthModalOpen(true);
+      return;
+    }
+    setContactBusy(true);
+    setContactFeedback('');
+    try {
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (profileError) throw profileError;
+      if (profile?.role !== 'customer') {
+        setContactFeedback(lang === 'pt'
+          ? 'O contacto interno está disponível para contas Cliente. Entre com uma conta Cliente para iniciar a conversa.'
+          : 'Internal contact is available to Customer accounts. Sign in with a Customer account to start a conversation.');
+        return;
+      }
+      const { data: conversation, error: conversationError } = await supabase
+        .from('conversations')
+        .insert({
+          business_id: selectedBusiness.id,
+          customer_id: user.id,
+          subject: contactSubject.trim() || (lang === 'pt' ? 'Pedido de informação' : 'Information request'),
+          status: 'open'
+        })
+        .select('id')
+        .single();
+      if (conversationError || !conversation) throw conversationError || new Error('Conversation could not be created.');
+      const { error: messageError } = await supabase.from('conversation_messages').insert({
+        conversation_id: conversation.id,
+        sender_id: user.id,
+        body: contactMessage.trim()
+      });
+      if (messageError) throw messageError;
+      setContactMessage('');
+      setContactSubject('');
+      setContactFeedback(lang === 'pt'
+        ? 'Mensagem enviada. A empresa poderá responder através do seu painel de comunicação.'
+        : 'Message sent. The business can reply from its communication workspace.');
+    } catch (error: any) {
+      setContactFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar a mensagem.' : 'Could not send the message.'));
+    } finally {
+      setContactBusy(false);
     }
   };
 
@@ -928,6 +1013,46 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* Public product and service catalogue */}
+            <section className="mt-10 border-t border-gray-100 pt-8">
+              <div className="flex items-end justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-lg font-serif font-bold text-[#0A192F]">{lang === 'pt' ? 'Produtos e serviços' : 'Products and services'}</h3>
+                  <p className="text-xs text-gray-500 mt-1">{lang === 'pt' ? 'Catálogo público disponibilizado pela empresa.' : 'Public catalogue published by this business.'}</p>
+                </div>
+                <span className="text-xs text-gray-400">{publicCatalog.length}</span>
+              </div>
+              {catalogLoading ? <p className="text-sm text-gray-500">{lang === 'pt' ? 'A carregar catálogo…' : 'Loading catalogue…'}</p>
+                : publicCatalog.length === 0 ? <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-500">{lang === 'pt' ? 'Esta empresa ainda não publicou produtos ou serviços no catálogo.' : 'This business has not published products or services yet.'}</div>
+                : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {publicCatalog.map((item) => <article key={item.id} className="rounded-2xl border border-gray-200 overflow-hidden bg-white">
+                    {item.image_url && <img src={item.image_url} alt={item.name} className="w-full h-36 object-cover" />}
+                    <div className="p-4">
+                      <span className="text-[10px] uppercase tracking-wider text-[#B18B22] font-bold">{item.item_type === 'product' ? (lang === 'pt' ? 'Produto' : 'Product') : (lang === 'pt' ? 'Serviço' : 'Service')}</span>
+                      <h4 className="font-bold text-[#0A192F] mt-1">{item.name}</h4>
+                      <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
+                      {item.price_aoa != null && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(item.price_aoa).toLocaleString()} Kz {item.price_mode === 'from' ? (lang === 'pt' ? 'desde' : 'from') : ''}</p>}
+                      {item.price_mode === 'quote' && <p className="text-xs font-semibold text-gray-500 mt-3">{lang === 'pt' ? 'Preço sob consulta' : 'Price on request'}</p>}
+                    </div>
+                  </article>)}
+                </div>}
+            </section>
+
+            {/* Internal business contact: RLS requires role=customer */}
+            <section className="mt-10 border-t border-gray-100 pt-8">
+              <h3 className="text-lg font-serif font-bold text-[#0A192F]">{lang === 'pt' ? 'Contactar esta empresa' : 'Contact this business'}</h3>
+              <p className="text-xs text-gray-500 mt-1 mb-4">{lang === 'pt' ? 'Envie uma mensagem privada. A conversa ficará disponível para si e para a empresa no painel de comunicação.' : 'Send a private message. The conversation will be available to you and the business in the communication workspace.'}</p>
+              {contactFeedback && <div role="status" className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{contactFeedback}</div>}
+              <form onSubmit={handleContactBusiness} className="rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-5 space-y-3">
+                <input value={contactSubject} onChange={(e) => setContactSubject(e.target.value)} maxLength={160} placeholder={lang === 'pt' ? 'Assunto (opcional)' : 'Subject (optional)'} className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm" />
+                <textarea value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} required minLength={3} maxLength={5000} rows={4} placeholder={lang === 'pt' ? 'Escreva a sua mensagem para a empresa…' : 'Write your message to the business…'} className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm" />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[11px] text-gray-500">{lang === 'pt' ? 'Apenas contas Cliente autenticadas podem iniciar conversas internas.' : 'Only authenticated Customer accounts can start internal conversations.'}</span>
+                  <button type="submit" disabled={contactBusy || contactMessage.trim().length < 3} className="rounded-xl bg-[#0A192F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0F4C5C] disabled:opacity-50">{contactBusy ? (lang === 'pt' ? 'A enviar…' : 'Sending…') : (lang === 'pt' ? 'Enviar mensagem' : 'Send message')}</button>
+                </div>
+              </form>
+            </section>
 
             <div className="mt-8 pt-4 border-t border-gray-100 flex justify-end">
               <button
