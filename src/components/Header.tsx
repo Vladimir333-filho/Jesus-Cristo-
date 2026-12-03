@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Globe, Menu, X, Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, LogIn, FileCheck2, Users, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -22,6 +22,26 @@ export const Header: React.FC<HeaderProps> = ({
   unreadNotificationsCount = 0,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Restore the selected language before the browser paints the page.
+  useLayoutEffect(() => {
+    try {
+      const savedLanguage = window.localStorage.getItem('acab-language');
+      if (savedLanguage === 'pt' || savedLanguage === 'en') setLang(savedLanguage);
+    } catch {
+      // Storage may be unavailable in restricted browsing contexts.
+    }
+  }, [setLang]);
+
+  const changeLanguage = () => {
+    const nextLanguage = lang === 'pt' ? 'en' : 'pt';
+    try {
+      window.localStorage.setItem('acab-language', nextLanguage);
+    } catch {
+      // The language still changes for the current session.
+    }
+    setLang(nextLanguage);
+  };
 
   const navItems = [
     { id: 'home', labelPt: 'Início', labelEn: 'Home', icon: Globe },
@@ -88,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Actions & Language & User */}
           <div className="hidden sm:flex items-center gap-4">
             <button
-              onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
+              onClick={changeLanguage}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-600 bg-white/5 text-xs font-semibold text-gray-300 hover:border-[#F2A900] hover:text-[#F2A900] transition-colors"
               title="Mudar Idioma / Change Language"
             >
@@ -171,7 +191,7 @@ export const Header: React.FC<HeaderProps> = ({
           
           <div className="pt-4 border-t border-gray-800 flex items-center justify-between">
             <button
-              onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
+              onClick={changeLanguage}
               className="flex items-center gap-2 px-3 py-2 rounded border border-gray-700 text-sm text-gray-300"
             >
               <Globe className="w-4 h-4 text-[#F2A900]" />
