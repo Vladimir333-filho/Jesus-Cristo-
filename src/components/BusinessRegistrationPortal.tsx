@@ -1638,11 +1638,11 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
 
                 <div className="flex flex-wrap gap-1.5 bg-gray-100 p-1 rounded-lg text-xs">
                   {[
-                    { id: 'all', label: 'Todas' },
-                    { id: 'pending', label: 'Pendentes' },
-                    { id: 'in_review', label: 'Em Análise' },
-                    { id: 'approved', label: 'Aprovadas' },
-                    { id: 'rejected', label: 'Rejeitadas' },
+                    { id: 'all', label: lang === 'pt' ? 'Todas' : 'All' },
+                    { id: 'pending', label: lang === 'pt' ? 'Pendentes' : 'Pending' },
+                    { id: 'in_review', label: lang === 'pt' ? 'Em Análise' : 'In Review' },
+                    { id: 'approved', label: lang === 'pt' ? 'Aprovadas' : 'Approved' },
+                    { id: 'rejected', label: lang === 'pt' ? 'Rejeitadas' : 'Rejected' },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -1705,25 +1705,25 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                               onClick={() => handleAdminBusinessTransition(business, 'pending', 'pending')}
                               className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors"
                             >
-                              Marcar Em Análise
+                              {lang === 'pt' ? 'Marcar Em Análise' : 'Mark as In Review'}
                             </button>
                             <button
                               onClick={() => handleAdminBusinessTransition(business, 'approved', 'verified')}
                               className="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors"
                             >
-                              Aprovar & Publicar no Directório
+                              {lang === 'pt' ? 'Aprovar & Publicar no Directório' : 'Approve & Publish to Directory'}
                             </button>
                             <button
                               onClick={() => handleAdminBusinessTransition(business, 'rejected', 'unverified')}
                               className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 text-xs font-semibold hover:bg-red-100 transition-colors"
                             >
-                              Rejeitar
+                              {lang === 'pt' ? 'Rejeitar' : 'Reject'}
                             </button>
                             <button
                               onClick={() => handleAdminBusinessTransition(business, 'suspended', 'unverified')}
                               className="px-3 py-2 rounded-lg border border-gray-300 bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 transition-colors"
                             >
-                              Suspender
+                              {lang === 'pt' ? 'Suspender' : 'Suspend'}
                             </button>
                           </div>
                         )}
@@ -1735,13 +1735,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           <div>
                             <span className="text-gray-500 block">NIF / Tax ID Privado:</span>
                             <span className="font-mono font-bold text-[#08234A]">
-                              {privateData?.nif || 'Não informado'}
+                              {privateData?.nif || (lang === 'pt' ? 'Não informado' : 'Not provided')}
                             </span>
                           </div>
                           <div>
                             <span className="text-gray-500 block">Alvará / Licença:</span>
                             <span className="font-mono font-bold text-[#08234A]">
-                              {privateData?.license_number || 'Não informado'}
+                              {privateData?.license_number || (lang === 'pt' ? 'Não informado' : 'Not provided')}
                             </span>
                           </div>
                           {permissions.canMutateVerification && (
@@ -1752,7 +1752,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                 onChange={(e) =>
                                   setAdminReasons((prev) => ({ ...prev, [business.id]: e.target.value }))
                                 }
-                                placeholder="Justificação / nota de auditoria (opcional)..."
+                                placeholder={lang === 'pt' ? 'Justificação / nota de auditoria (opcional)...' : 'Justification / audit note (optional)...'}
                                 className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#123B66]"
                               />
                             </div>
@@ -1767,7 +1767,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                             Documentos Submetidos ({documents.length}):
                           </p>
                           {documents.length === 0 ? (
-                            <p className="text-xs text-gray-400">Nenhum documento submetido.</p>
+                            <p className="text-xs text-gray-400">{lang === 'pt' ? 'Nenhum documento submetido.' : 'No documents submitted.'}</p>
                           ) : (
                             <div className="space-y-2">
                               {documents.map((doc) => (
@@ -1817,7 +1817,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         </div>
                       ) : (
                         <p className="text-xs text-gray-500 pt-2 border-t border-gray-100">
-                          Documentos legais privados e acções de validação acessíveis apenas ao Administrador Global (`role = admin`).
+                          {lang === 'pt' ? 'Documentos legais privados e acções de validação acessíveis apenas ao Administrador Global (`role = admin`).' : 'Private legal documents and verification actions are accessible only to the Global Administrator (`role = admin`).'}
                         </p>
                       )}
                     </div>
@@ -1860,7 +1860,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       <option value="AO">Angola (AO)</option>
                       {internationalCountries.map((c) => (
                         <option key={c.code} value={c.code}>
-                          {c.name_pt} ({c.code})
+                          {lang === 'pt' ? c.name_pt : c.name_en} ({c.code})
                         </option>
                       ))}
                     </>
@@ -1883,18 +1883,18 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase">
-                        <th className="py-2.5 px-4 font-semibold">Data / Hora</th>
-                        <th className="py-2.5 px-4 font-semibold">Acção</th>
-                        <th className="py-2.5 px-4 font-semibold">Recurso</th>
-                        <th className="py-2.5 px-4 font-semibold">País</th>
-                        <th className="py-2.5 px-4 font-semibold">Detalhes</th>
+                        <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Data / Hora' : 'Date / Time'}</th>
+                        <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Acção' : 'Action'}</th>
+                        <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Recurso' : 'Resource'}</th>
+                        <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'País' : 'Country'}</th>
+                        <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Detalhes' : 'Details'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {auditLogs.map((log) => (
                         <tr key={log.id} className="hover:bg-gray-50">
                           <td className="py-2.5 px-4 font-mono tabular-nums text-gray-600 whitespace-nowrap">
-                            {new Date(log.created_at).toLocaleString('pt-PT')}
+                            {new Date(log.created_at).toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-GB')}
                           </td>
                           <td className="py-2.5 px-4 font-semibold text-[#08234A]">{log.action}</td>
                           <td className="py-2.5 px-4 font-mono text-gray-600">
