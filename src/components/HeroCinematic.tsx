@@ -79,7 +79,7 @@ export const HeroCinematic: React.FC<HeroCinematicProps> = ({ onExplore, onRegis
             <div className="relative w-full max-w-md bg-gradient-to-br from-white/10 to-white/5 p-8 rounded-3xl border border-[#D4AF37]/30 shadow-2xl backdrop-blur-xl text-center">
               
               <div className="absolute -top-4 -right-4 bg-[#D4AF37] text-[#0A192F] text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                OFFICIAL ECOSYSTEM
+                {lang === 'pt' ? 'ECOSSISTEMA OFICIAL' : 'OFFICIAL ECOSYSTEM'}
               </div>
 
               <div className="mb-6 flex justify-center">
@@ -99,16 +99,16 @@ export const HeroCinematic: React.FC<HeroCinematicProps> = ({ onExplore, onRegis
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
                   <Globe className="w-5 h-5 text-[#D4AF37] shrink-0" />
                   <div className="text-xs">
-                    <p className="font-semibold text-white">Corredores Comerciais</p>
-                    <p className="text-gray-400">Integração regional africana ativa</p>
+                    <p className="font-semibold text-white">{lang === 'pt' ? 'Corredores Comerciais' : 'Trade Corridors'}</p>
+                    <p className="text-gray-400">{lang === 'pt' ? 'Integração regional africana activa' : 'Active African regional integration'}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
                   <Building2 className="w-5 h-5 text-[#D4AF37] shrink-0" />
                   <div className="text-xs">
-                    <p className="font-semibold text-white">Directório de Empresas</p>
-                    <p className="text-gray-400">Alvarás e NIFs validados com segurança</p>
+                    <p className="font-semibold text-white">{lang === 'pt' ? 'Directório de Empresas' : 'Business Directory'}</p>
+                    <p className="text-gray-400">{lang === 'pt' ? 'Alvarás e NIFs validados com segurança' : 'Business licences and tax IDs securely verified'}</p>
                   </div>
                 </div>
               </div>
