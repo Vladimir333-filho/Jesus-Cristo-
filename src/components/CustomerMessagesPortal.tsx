@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 type Conversation = { id: string; business_id: string; customer_id: string; subject: string; status: string; customer_name: string | null; last_message_at: string; created_at: string };
 type Message = { id: string; conversation_id: string; sender_id: string; body: string; read_at: string | null; created_at: string };
 type BusinessLabel = { id: string; name: string };
+type ServiceRequest = { id: string; business_id: string; request_type: 'inquiry'|'booking'|'purchase'; item_name_snapshot: string|null; quantity: number; customer_message: string; status: string; business_response: string|null; quoted_amount_aoa: number|null; created_at: string; updated_at: string };
 
 const fieldClass = 'w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20';
 
@@ -11,6 +12,7 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
   const pt = lang === 'pt';
   const [role, setRole] = useState('');
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [businessNames, setBusinessNames] = useState<Record<string, string>>({});
   const [activeId, setActiveId] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -23,19 +25,22 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
   const loadConversations = useCallback(async () => {
     if (!userId) { setLoading(false); return; }
     setLoading(true); setError('');
-    const [profileRes, conversationRes] = await Promise.all([
+    const [profileRes, conversationRes, requestsRes] = await Promise.all([
       supabase.from('profiles').select('role').eq('id', userId).maybeSingle(),
-      supabase.from('conversations').select('id,business_id,customer_id,subject,status,customer_name,last_message_at,created_at').eq('customer_id', userId).order('last_message_at', { ascending: false })
+      supabase.from('conversations').select('id,business_id,customer_id,subject,status,customer_name,last_message_at,created_at').eq('customer_id', userId).order('last_message_at', { ascending: false }),
+      supabase.from('customer_service_requests').select('id,business_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,created_at,updated_at').eq('customer_id', userId).order('created_at', { ascending: false })
     ]);
-    if (profileRes.error || conversationRes.error) {
-      setError((profileRes.error || conversationRes.error)?.message || (pt ? 'Falha ao carregar mensagens.' : 'Could not load messages.'));
+    if (profileRes.error || conversationRes.error || requestsRes.error) {
+      setError((profileRes.error || conversationRes.error || requestsRes.error)?.message || (pt ? 'Falha ao carregar mensagens.' : 'Could not load messages.'));
       setLoading(false); return;
     }
     setRole(profileRes.data?.role || '');
     const rows = (conversationRes.data || []) as Conversation[];
     setConversations(rows);
+    const requestRows = (requestsRes.data || []) as ServiceRequest[];
+    setRequests(requestRows);
     setActiveId(current => rows.some(row => row.id === current) ? current : (rows[0]?.id || ''));
-    const ids = Array.from(new Set(rows.map(row => row.business_id)));
+    const ids = Array.from(new Set([...rows.map(row => row.business_id), ...requestRows.map(row => row.business_id)]));
     if (ids.length) {
       const { data } = await supabase.from('businesses').select('id,name').in('id', ids);
       const map: Record<string,string> = {};
@@ -84,6 +89,17 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
     <div className="mb-7"><p className="text-xs font-bold uppercase tracking-widest text-[#B18B22]">Angola Connect Africa Business</p><h1 className="text-3xl font-serif font-bold text-[#0A192F] mt-1">{pt ? 'As minhas mensagens' : 'My messages'}</h1><p className="text-sm text-gray-500 mt-2">{pt ? 'Comunicação privada com empresas verificadas.' : 'Private communication with verified businesses.'}</p></div>
     {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
     {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div>}
+    <section className="mb-7">
+      <h2 className="text-lg font-serif font-bold text-[#0A192F] mb-3">{pt ? 'Pedidos comerciais e respostas' : 'Business requests and replies'}</h2>
+      {requests.length === 0 ? <div className="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-sm text-gray-500">{pt ? 'Ainda não enviou pedidos de informação, reserva ou compra.' : 'You have not submitted information, booking or purchase requests yet.'}</div> :
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{requests.map(request => <article key={request.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] uppercase tracking-wider font-bold text-[#B18B22]">{request.request_type==='purchase'?(pt?'Pedido de compra':'Purchase request'):request.request_type==='booking'?(pt?'Pedido de reserva':'Booking request'):(pt?'Pedido de informação':'Information request')}</p><h3 className="font-bold text-[#0A192F] mt-1">{businessNames[request.business_id] || (pt?'Empresa':'Business')}</h3><p className="text-xs text-gray-500 mt-1">{request.item_name_snapshot || (pt?'Pedido geral':'General request')} · {pt?'Quantidade':'Quantity'}: {request.quantity}</p></div><span className="text-[11px] rounded-full bg-amber-50 text-amber-800 px-2.5 py-1">{request.status}</span></div>
+          <p className="text-sm text-gray-700 mt-3 whitespace-pre-wrap">{request.customer_message}</p>
+          {request.business_response && <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-100 p-3"><p className="text-[10px] uppercase font-bold text-emerald-800">{pt?'Resposta da empresa':'Business response'}</p><p className="text-sm text-emerald-900 mt-1 whitespace-pre-wrap">{request.business_response}</p></div>}
+          {request.quoted_amount_aoa != null && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{pt?'Orçamento':'Quote'}: {Number(request.quoted_amount_aoa).toLocaleString()} Kz</p>}
+          <p className="text-[10px] text-gray-400 mt-3">{new Date(request.updated_at || request.created_at).toLocaleString()}</p>
+        </article>)}</div>}
+    </section>
     <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-5">
       <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
         <div className="p-4 border-b border-gray-100 font-bold text-[#0A192F]">{pt ? 'Conversas' : 'Conversations'} ({conversations.length})</div>
