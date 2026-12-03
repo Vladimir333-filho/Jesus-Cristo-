@@ -248,7 +248,6 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               {business.address && <p className="mt-3 text-sm text-gray-500"><MapPin className="inline w-4 h-4 mr-1" />{business.address}</p>}
             </section>
 
-            {business.gallery_urls?.length > 0 && <section><h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Galeria da empresa' : 'Business gallery'}</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{business.gallery_urls.map((url,index)=><img key={`${business.id}-gallery-${index}`} src={url} alt={`${business.name} ${index+1}`} loading="lazy" className="w-full h-32 sm:h-40 rounded-xl object-cover border border-gray-200" />)}</div></section>}
             {business.languages?.length > 0 && <section>
               <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Idiomas de atendimento' : 'Service languages'}</h2>
               <div className="flex flex-wrap gap-2">{business.languages.map((language, index) => <span key={index} className="rounded-full bg-gray-100 px-3 py-1.5 text-xs text-gray-700">{language}</span>)}</div>
@@ -281,6 +280,22 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
                   {route.price_aoa != null && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(route.price_aoa).toLocaleString('pt-AO')} Kz</p>}
                 </article>)}</div>}
             </section>
+
+            {routes.length > 0 && <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Roteiros e experiências' : 'Routes and experiences'}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {routes.map((route) => <article key={route.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{pt ? 'Roteiro publicado' : 'Published itinerary'}</p>
+                  <h3 className="font-bold text-[#0A192F] mt-1">{route.title}</h3>
+                  <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{route.description}</p>
+                  <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
+                    {route.province && <span>{route.province}</span>}
+                    <span>{route.duration_days} {pt ? 'dia(s)' : 'day(s)'}</span>
+                    {route.price_aoa != null && <span className="font-bold text-[#0F4C5C]">{Number(route.price_aoa).toLocaleString('pt-AO')} Kz</span>}
+                  </div>
+                </article>)}
+              </div>
+            </section>}
 
             <section className="rounded-2xl border border-[#D4AF37]/40 bg-white p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-2"><Building2 className="w-5 h-5 text-[#B18B22]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Pedir informação, reserva ou compra' : 'Request information, booking or purchase'}</h2></div>
