@@ -15,7 +15,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
   ];
 
   return (
-    <footer className="bg-[#0A192F] text-white border-t border-[#D4AF37]/30 pt-16 pb-12">
+    <footer className="bg-[#08234A] text-white border-t border-[#F2A900]/30 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Brand Pillars Bar */}
@@ -23,8 +23,8 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
           {pillars.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <div key={idx} className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 transition-all">
-                <div className="p-3 rounded-lg bg-[#D4AF37]/10 text-[#D4AF37]">
+              <div key={idx} className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#F2A900]/50 transition-all">
+                <div className="p-3 rounded-lg bg-[#F2A900]/10 text-[#F2A900]">
                   <Icon className="w-6 h-6" />
                 </div>
                 <div>
@@ -41,10 +41,10 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
           
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-10 w-auto bg-white/10 p-1 rounded-lg border border-[#D4AF37]/40 flex items-center justify-center overflow-hidden">
+              <div className="h-10 w-auto bg-white/10 p-1 rounded-lg border border-[#F2A900]/40 flex items-center justify-center overflow-hidden">
                 <img src="/logo.png" alt="Angola Connect Logo" className="h-8 w-auto object-contain" />
               </div>
-              <span className="text-lg font-bold font-serif">ANGOLA <span className="text-[#D4AF37]">CONNECT</span></span>
+              <span className="text-lg font-bold font-serif">ANGOLA <span className="text-[#F2A900]">CONNECT</span></span>
             </div>
             <p className="text-sm text-gray-300 italic mb-4">
               "Conectando Mercados. Criando Oportunidades."
@@ -57,31 +57,31 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold uppercase tracking-wider text-[#D4AF37] mb-4">
+            <h5 className="text-sm font-semibold uppercase tracking-wider text-[#F2A900] mb-4">
               {lang === 'pt' ? 'Links Institucionais' : 'Institutional Links'}
             </h5>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><button type="button" onClick={() => onNavigate('directory')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Directório Verificado' : 'Verified Directory'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('opportunities')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('investors')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('crm')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Área Empresarial / CRM' : 'Business Workspace / CRM'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('customer_messages')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Mensagens e Pedidos' : 'Messages & Requests'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('directory')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Directório Verificado' : 'Verified Directory'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('opportunities')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('investors')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('crm')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Área Empresarial / CRM' : 'Business Workspace / CRM'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('customer_messages')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Mensagens e Pedidos' : 'Messages & Requests'}</button></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold uppercase tracking-wider text-[#D4AF37] mb-4">
+            <h5 className="text-sm font-semibold uppercase tracking-wider text-[#F2A900] mb-4">
               {lang === 'pt' ? 'Contacto & Sede' : 'Contact & Headquarters'}
             </h5>
             <ul className="space-y-3 text-sm text-gray-300">
               <li className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-[#D4AF37]" />
+                <MapPin className="w-4 h-4 text-[#F2A900]" />
                 <span>Luanda, Angola (Mercado Âncora)</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#D4AF37]" />
-                <a href="mailto:contacto@angolaconnect.africa" className="hover:text-[#D4AF37] transition-colors">contacto@angolaconnect.africa</a>
+                <Mail className="w-4 h-4 text-[#F2A900]" />
+                <a href="mailto:contacto@angolaconnect.africa" className="hover:text-[#F2A900] transition-colors">contacto@angolaconnect.africa</a>
               </li>
             </ul>
           </div>
