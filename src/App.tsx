@@ -200,7 +200,7 @@ export default function App() {
 
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-gray-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FFFFFF] text-gray-900 flex flex-col font-sans">
       
       {/* Header */}
       <Header
@@ -237,10 +237,10 @@ export default function App() {
             <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
                 <div>
-                  <span className="text-[#0F4C5C] text-xs font-bold tracking-widest uppercase bg-[#0F4C5C]/10 px-3 py-1 rounded-full">
+                  <span className="text-[#123B66] text-xs font-bold tracking-widest uppercase bg-[#123B66]/10 px-3 py-1 rounded-full">
                     {lang === 'pt' ? 'EXCELÊNCIA CORPORATIVA' : 'CORPORATE EXCELLENCE'}
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#0A192F] mt-3">
+                  <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#08234A] mt-3">
                     {lang === 'pt' ? 'Empresas Aprovadas & Verificadas' : 'Approved & Verified Businesses'}
                   </h2>
                   <p className="text-gray-600 text-sm mt-2 max-w-xl">
@@ -251,7 +251,7 @@ export default function App() {
                 </div>
                 <button
                   onClick={() => setCurrentTab('directory')}
-                  className="mt-4 md:mt-0 inline-flex items-center gap-2 text-sm font-bold text-[#0F4C5C] hover:text-[#0A192F] transition-colors"
+                  className="mt-4 md:mt-0 inline-flex items-center gap-2 text-sm font-bold text-[#123B66] hover:text-[#08234A] transition-colors"
                 >
                   {lang === 'pt' ? 'Ver Directório Completo' : 'View Full Directory'} <ArrowRight className="w-4 h-4" />
                 </button>
@@ -259,7 +259,7 @@ export default function App() {
 
               {loadingBusinesses ? (
                 <div className="text-center py-16 text-gray-400">
-                  <div className="w-8 h-8 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <div className="w-8 h-8 border-4 border-[#F2A900] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                   <p className="text-sm">A carregar empresas verificadas...</p>
                 </div>
               ) : filteredBusinesses.length === 0 ? (
@@ -283,11 +283,11 @@ export default function App() {
                           <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                             <CheckCircle className="w-3.5 h-3.5" /> Verified
                           </span>
-                          <span className="text-xs font-bold text-[#D4AF37] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                          <span className="text-xs font-bold text-[#F2A900] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                             {b.country_code} - {b.province}
                           </span>
                         </div>
-                        <h3 className="text-xl font-bold font-serif text-[#0A192F] group-hover:text-[#0F4C5C] transition-colors">
+                        <h3 className="text-xl font-bold font-serif text-[#08234A] group-hover:text-[#123B66] transition-colors">
                           {b.name}
                         </h3>
                         <p className="text-xs font-medium text-gray-500 mt-1">{b.category}</p>
@@ -300,7 +300,7 @@ export default function App() {
                         <span className="text-xs font-semibold text-gray-400">ID: {b.id.slice(0, 8)}...</span>
                         <button
                           onClick={() => setCurrentTab('directory')}
-                          className="text-xs font-bold text-[#0F4C5C] hover:underline flex items-center gap-1"
+                          className="text-xs font-bold text-[#123B66] hover:underline flex items-center gap-1"
                         >
                           {lang === 'pt' ? 'Ver Perfil' : 'View Profile'} <ExternalLink className="w-3.5 h-3.5" />
                         </button>
@@ -312,16 +312,16 @@ export default function App() {
             </section>
 
             {/* Brand Identity & Logo Showcase Banner */}
-            <section className="bg-[#0A192F] text-white py-16 border-y border-[#D4AF37]/30">
+            <section className="bg-[#08234A] text-white py-16 border-y border-[#F2A900]/30">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <div className="inline-block p-4 rounded-3xl bg-white/5 border border-[#D4AF37]/40 mb-6 shadow-2xl">
+                <div className="inline-block p-4 rounded-3xl bg-white/5 border border-[#F2A900]/40 mb-6 shadow-2xl">
                   <img src="/logo.png" alt="Official Logo" className="h-20 w-auto mx-auto object-contain" />
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-serif font-bold mb-3">Angola Connect Africa Business</h3>
                 <p className="text-sm text-gray-300 italic max-w-xl mx-auto mb-6">
                   "Conectando Mercados. Criando Oportunidades."
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#D4AF37] font-semibold uppercase tracking-wider">
+                <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#F2A900] font-semibold uppercase tracking-wider">
                   <span>• {lang === 'pt' ? 'Parcerias Estratégicas' : 'Strategic Partnerships'}</span>
                   <span>• {lang === 'pt' ? 'Negócios Transfronteiriços' : 'Cross-border Business'}</span>
                   <span>• {lang === 'pt' ? 'África Conectada' : 'Connected Africa'}</span>
@@ -335,10 +335,10 @@ export default function App() {
         {currentTab === 'directory' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <span className="text-[#0F4C5C] text-xs font-bold tracking-widest uppercase bg-[#0F4C5C]/10 px-3 py-1 rounded-full">
+              <span className="text-[#123B66] text-xs font-bold tracking-widest uppercase bg-[#123B66]/10 px-3 py-1 rounded-full">
                 {lang === 'pt' ? 'MÓDULO OFICIAL' : 'OFFICIAL MODULE'}
               </span>
-              <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#0A192F] mt-3">
+              <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#08234A] mt-3">
                 {lang === 'pt' ? 'Directório de Empresas Verificadas' : 'Verified Business Directory'}
               </h1>
               <p className="text-gray-600 text-sm mt-3">
@@ -363,7 +363,7 @@ export default function App() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={lang === 'pt' ? 'Nome, sector ou serviço...' : 'Name, sector or service...'}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                     />
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export default function App() {
                   <select
                     value={selectedCountry}
                     onChange={(e) => setSelectedCountry(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C] bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66] bg-white"
                   >
                     <option value="ALL">{lang === 'pt' ? 'Todos os Países' : 'All Countries'}</option>
                     {availableCountries.map((c) => (
@@ -393,7 +393,7 @@ export default function App() {
                   <select
                     value={selectedProvince}
                     onChange={(e) => setSelectedProvince(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C] bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66] bg-white"
                   >
                     <option value="ALL">{lang === 'pt' ? 'Todas as Províncias' : 'All Provinces'}</option>
                     {availableProvinces.map((p) => (
@@ -410,7 +410,7 @@ export default function App() {
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C] bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66] bg-white"
                   >
                     <option value="ALL">{lang === 'pt' ? 'Todos os Sectores' : 'All Sectors'}</option>
                     {availableCategories.map((cat) => (
@@ -434,7 +434,7 @@ export default function App() {
                       setSelectedCategory('ALL');
                       setSearchQuery('');
                     }}
-                    className="text-[#0F4C5C] font-bold hover:underline"
+                    className="text-[#123B66] font-bold hover:underline"
                   >
                     {lang === 'pt' ? 'Limpar Filtros' : 'Clear Filters'}
                   </button>
@@ -445,7 +445,7 @@ export default function App() {
             {/* Results Grid / List */}
             {loadingBusinesses ? (
               <div className="text-center py-16 text-gray-400">
-                <div className="w-8 h-8 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                <div className="w-8 h-8 border-4 border-[#F2A900] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
                 <p className="text-xs">A consultar base de dados Supabase...</p>
               </div>
             ) : filteredBusinesses.length === 0 ? (
@@ -473,13 +473,13 @@ export default function App() {
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                           <CheckCircle className="w-3.5 h-3.5" /> Verified
                         </span>
-                        <span className="text-xs font-bold text-[#D4AF37] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        <span className="text-xs font-bold text-[#F2A900] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                           {b.country_code} • {b.province}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-[#0F4C5C] text-lg shrink-0 overflow-hidden">
+                        <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-[#123B66] text-lg shrink-0 overflow-hidden">
                           {b.logo_url ? (
                             <img src={b.logo_url} alt={b.name} className="w-full h-full object-cover" />
                           ) : (
@@ -487,7 +487,7 @@ export default function App() {
                           )}
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold font-serif text-[#0A192F] group-hover:text-[#0F4C5C] transition-colors line-clamp-1">
+                          <h3 className="text-lg font-bold font-serif text-[#08234A] group-hover:text-[#123B66] transition-colors line-clamp-1">
                             {b.name}
                           </h3>
                           <p className="text-xs font-medium text-gray-500">{b.category}</p>
@@ -518,7 +518,7 @@ export default function App() {
                       <span className="text-[11px] text-gray-400 flex items-center gap-1">
                         <MapPin className="w-3 h-3" /> {b.municipality || b.province}
                       </span>
-                      <span className="text-xs font-bold text-[#0F4C5C] group-hover:underline flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#123B66] group-hover:underline flex items-center gap-1">
                         {lang === 'pt' ? 'Ver Perfil Completo' : 'View Full Profile'} <ExternalLink className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -554,9 +554,9 @@ export default function App() {
 
         {currentTab === 'opportunities' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Oportunidades Comerciais & Connect Africa' : 'Business Opportunities & Connect Africa'}</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Oportunidades Comerciais & Connect Africa' : 'Business Opportunities & Connect Africa'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              Módulo conectado às tabelas <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">business_opportunities</code> e <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#0F4C5C]">opportunity_participants</code>.
+              Módulo conectado às tabelas <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">business_opportunities</code> e <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">opportunity_participants</code>.
             </p>
             <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
               <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
@@ -568,7 +568,7 @@ export default function App() {
 
         {currentTab === 'investors' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Rede Privada de Investidores' : 'Private Investor Network'}</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Rede Privada de Investidores' : 'Private Investor Network'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
               {lang === 'pt' ? 'Perfis de investidores privados por defeito, com verificação obrigatória administrada pela plataforma.' : 'Investor profiles are private by default and require platform verification.'}
             </p>
@@ -582,7 +582,7 @@ export default function App() {
 
         {currentTab === 'events' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-4">{lang === 'pt' ? 'Eventos, Talentos & Delegações Comerciais' : 'Events, Talent & Business Delegations'}</h1>
+            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Eventos, Talentos & Delegações Comerciais' : 'Events, Talent & Business Delegations'}</h1>
             <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
               {lang === 'pt' ? 'Gestão de missões empresariais, agendas, delegações e perfis profissionais verificados.' : 'Management of business missions, schedules, delegations and verified professional profiles.'}
             </p>
@@ -596,10 +596,10 @@ export default function App() {
 
         {currentTab === 'dashboard' && (
           <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-[#0A192F] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#D4AF37]/30">
+            <div className="bg-[#08234A] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#F2A900]/30">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-800">
                 <div>
-                  <span className="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">Painel Executivo Empresarial</span>
+                  <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider">Painel Executivo Empresarial</span>
                   <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM'}</h2>
                 </div>
                 {user ? (
@@ -609,7 +609,7 @@ export default function App() {
                 ) : (
                   <button
                     onClick={() => setAuthModalOpen(true)}
-                    className="bg-[#D4AF37] text-[#0A192F] px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:brightness-110 transition-all"
+                    className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:brightness-110 transition-all"
                   >
                     {lang === 'pt' ? 'Iniciar Sessão no Painel' : 'Sign in to Dashboard'}
                   </button>
@@ -619,17 +619,17 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Leads Comerciais' : 'Sales Leads'}</p>
-                  <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
+                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
                   <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'A aguardar dados reais' : 'Waiting for real data'}</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Clientes Activos' : 'Active Customers'}</p>
-                  <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
+                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
                   <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Encomendas / Pedidos' : 'Orders / Requests'}</p>
-                  <p className="text-3xl font-bold text-[#D4AF37] mt-2">0</p>
+                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
                   <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
@@ -647,7 +647,7 @@ export default function App() {
                 </p>
                 <button
                   onClick={() => setCurrentTab('registration')}
-                  className="bg-[#D4AF37] text-[#0A192F] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0"
+                  className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0"
                 >
                   {lang === 'pt' ? 'Gerir Registo & Verificação' : 'Manage Registration & Verification'}
                 </button>
@@ -671,7 +671,7 @@ export default function App() {
 
             <div className="text-center mb-6">
               <img src="/logo.png" alt="Logo" className="h-12 w-auto mx-auto mb-3 object-contain" />
-              <h3 className="text-2xl font-serif font-bold text-[#0A192F]">
+              <h3 className="text-2xl font-serif font-bold text-[#08234A]">
                 {authMode === 'signin'
                   ? lang === 'pt' ? 'Iniciar Sessão' : 'Sign In'
                   : lang === 'pt' ? 'Registar Nova Conta' : 'Create Account'}
@@ -708,7 +708,7 @@ export default function App() {
                         value={fullNameInput}
                         onChange={(e) => setFullNameInput(e.target.value)}
                         placeholder={lang === 'pt' ? 'Nome completo do responsável' : 'Full name'}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                       />
                     </div>
                   </div>
@@ -722,7 +722,7 @@ export default function App() {
                         required
                         value={signupCountryCode}
                         onChange={(e) => setSignupCountryCode(e.target.value)}
-                        className="w-full px-3 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C] bg-white"
+                        className="w-full px-3 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66] bg-white"
                       >
                         {signupCountries.map((c) => (
                           <option key={c.code} value={c.code}>
@@ -743,7 +743,7 @@ export default function App() {
                           value={phoneInput}
                           onChange={(e) => setPhoneInput(e.target.value)}
                           placeholder="+244 ..."
-                          className="w-full pl-9 pr-3 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                          className="w-full pl-9 pr-3 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                         />
                       </div>
                     </div>
@@ -761,7 +761,7 @@ export default function App() {
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder="ex: empresa@angolaconnect.africa"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 </div>
               </div>
@@ -777,7 +777,7 @@ export default function App() {
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 </div>
               </div>
@@ -785,7 +785,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={!supabaseConfigStatus.configured}
-                className="w-full bg-[#0A192F] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#0F4C5C] transition-colors disabled:opacity-50"
+                className="w-full bg-[#08234A] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#123B66] transition-colors disabled:opacity-50"
               >
                 {authMode === 'signin'
                   ? lang === 'pt' ? 'Entrar no Sistema' : 'Sign In'
@@ -800,7 +800,7 @@ export default function App() {
                   setAuthMessage('');
                   setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
                 }}
-                className="text-xs font-semibold text-[#0F4C5C] hover:underline"
+                className="text-xs font-semibold text-[#123B66] hover:underline"
               >
                 {authMode === 'signin'
                   ? lang === 'pt' ? 'Não tem conta? Registe-se agora' : 'No account? Register now'
