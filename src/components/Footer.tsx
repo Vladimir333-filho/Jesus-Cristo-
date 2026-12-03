@@ -79,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D4AF37]" />
-                <span>contacto@angolaconnect.africa</span>
+                <a href="mailto:contacto@angolaconnect.africa" className="hover:text-[#D4AF37] transition-colors">contacto@angolaconnect.africa</a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#D4AF37]" />
