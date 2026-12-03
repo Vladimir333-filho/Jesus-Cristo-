@@ -1334,7 +1334,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           <span className="font-mono font-semibold">{privateData?.license_number || '—'}</span>
                         </p>
                         <p>
-                          <span className="text-gray-500">Plano / Destaque:</span>{' '}
+                          <span className="text-gray-500">{lang === 'pt' ? 'Plano / Destaque:' : 'Plan / Featured:'}</span>{' '}
                           <span className="font-semibold uppercase">{business.plan}</span>
                         </p>
                       </div>
@@ -1447,10 +1447,10 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
                             <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase">
-                              <th className="py-2.5 px-4 font-semibold">Tipo de Documento</th>
-                              <th className="py-2.5 px-4 font-semibold">Estado</th>
-                              <th className="py-2.5 px-4 font-semibold">Submetido em</th>
-                              <th className="py-2.5 px-4 font-semibold text-right">Acção</th>
+                              <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Tipo de Documento' : 'Document Type'}</th>
+                              <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Estado' : 'Status'}</th>
+                              <th className="py-2.5 px-4 font-semibold">{lang === 'pt' ? 'Submetido em' : 'Submitted on'}</th>
+                              <th className="py-2.5 px-4 font-semibold text-right">{lang === 'pt' ? 'Acção' : 'Action'}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-100">
@@ -1480,7 +1480,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                     </span>
                                   </td>
                                   <td className="py-3 px-4 text-gray-500 font-mono tabular-nums">
-                                    {new Date(doc.created_at).toLocaleDateString('pt-PT')}
+                                    {new Date(doc.created_at).toLocaleDateString(lang === 'pt' ? 'pt-PT' : 'en-GB')}
                                   </td>
                                   <td className="py-3 px-4 text-right">
                                     <button
@@ -1739,7 +1739,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Alvará / Licença:</span>
+                            <span className="text-gray-500 block">{lang === 'pt' ? 'Alvará / Licença:' : 'Commercial License:'}</span>
                             <span className="font-mono font-bold text-[#08234A]">
                               {privateData?.license_number || (lang === 'pt' ? 'Não informado' : 'Not provided')}
                             </span>
