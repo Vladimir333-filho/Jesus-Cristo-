@@ -2,6 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 type Business = { id: string; name: string };
+type Conversation = {
+  id: string; business_id: string; customer_id: string; customer_name: string | null;
+  subject: string; status: 'open' | 'closed'; last_message_at: string; created_at: string;
+};
+type ConversationMessage = {
+  id: string; conversation_id: string; sender_id: string; body: string;
+  read_at: string | null; created_at: string;
+};
 type Customer = {
   id: string; business_id: string; full_name: string; company_name: string | null;
   email: string | null; phone: string | null; country: string | null;
@@ -52,6 +60,14 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   const loadBusinesses = useCallback(async () => {
     setLoading(true); setError('');
+    const { data: profile, error: profileError } = await supabase.from('profiles')
+      .select('role').eq('id', userId).maybeSingle();
+    if (profileError) { setError(profileError.message); setLoading(false); return; }
+    const role = profile?.role || null;
+    setProfileRole(role);
+    if (role === 'customer') {
+      setBusinesses([]); setBusinessId(''); setSection('messages'); setLoading(false); return;
+    }
     const { data, error: queryError } = await supabase.from('businesses')
       .select('id,name').eq('owner_id', userId).order('created_at', { ascending: false });
     if (queryError) { setError(queryError.message); setBusinesses([]); setBusinessId(''); setLoading(false); return; }
@@ -83,6 +99,59 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   useEffect(() => { void loadBusinesses(); }, [loadBusinesses]);
   useEffect(() => { void loadCRM(businessId); }, [businessId, loadCRM]);
+
+
+  const loadConversations = useCallback(async () => {
+    if (!userId || !profileRole) return;
+    let query = supabase.from('conversations')
+      .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
+      .order('last_message_at', { ascending: false });
+    query = profileRole === 'customer'
+      ? query.eq('customer_id', userId)
+      : businessId ? query.eq('business_id', businessId) : query.eq('business_id', '00000000-0000-0000-0000-000000000000');
+    const { data, error: queryError } = await query;
+    if (queryError) { setError(queryError.message); setConversations([]); setSelectedConversationId(''); return; }
+    const rows = (data || []) as Conversation[];
+    setConversations(rows);
+    setSelectedConversationId((current) => rows.some((row) => row.id === current) ? current : (rows[0]?.id || ''));
+  }, [userId, profileRole, businessId]);
+
+  const loadConversationMessages = useCallback(async (conversationId: string) => {
+    if (!conversationId) { setConversationMessages([]); return; }
+    setMessagesLoading(true);
+    const { data, error: queryError } = await supabase.from('conversation_messages')
+      .select('id,conversation_id,sender_id,body,read_at,created_at')
+      .eq('conversation_id', conversationId).order('created_at', { ascending: true });
+    if (queryError) { setError(queryError.message); setConversationMessages([]); setMessagesLoading(false); return; }
+    const rows = (data || []) as ConversationMessage[];
+    setConversationMessages(rows);
+    const unreadIds = rows.filter((message) => message.sender_id !== userId && !message.read_at).map((message) => message.id);
+    if (unreadIds.length) {
+      const { error: readError } = await supabase.from('conversation_messages')
+        .update({ read_at: new Date().toISOString() }).in('id', unreadIds);
+      if (readError) setError(readError.message);
+    }
+    setMessagesLoading(false);
+  }, [userId]);
+
+  useEffect(() => { void loadConversations(); }, [loadConversations]);
+  useEffect(() => { void loadConversationMessages(selectedConversationId); }, [selectedConversationId, loadConversationMessages]);
+
+  const sendConversationReply = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const active = conversations.find((item) => item.id === selectedConversationId);
+    if (!active || active.status !== 'open' || messageDraft.trim().length < 1) return;
+    setSendingMessage(true); setError(''); setNotice('');
+    const { error: sendError } = await supabase.from('conversation_messages').insert({
+      conversation_id: active.id, sender_id: userId, body: messageDraft.trim(),
+    });
+    setSendingMessage(false);
+    if (sendError) { setError(sendError.message); return; }
+    setMessageDraft('');
+    setNotice(pt ? 'Mensagem enviada.' : 'Message sent.');
+    await loadConversationMessages(active.id);
+    await loadConversations();
+  };
 
   const activeCount = useMemo(() => customers.filter((c) => c.status === 'active').length, [customers]);
 
@@ -155,9 +224,10 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   if (!userId) return <section className="max-w-6xl mx-auto px-4 py-16 text-center"><h2 className="text-2xl font-serif font-bold text-[#0A192F] mb-3">CRM Empresarial</h2><p className="text-sm text-gray-600 mb-5">{pt ? 'Inicie sessão para gerir clientes, contactos e catálogo.' : 'Sign in to manage customers, leads and catalog.'}</p><button className={buttonClass} onClick={onOpenAuth}>{pt ? 'Iniciar sessão' : 'Sign in'}</button></section>;
 
   return <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div className="mb-8"><p className="text-xs font-bold uppercase tracking-widest text-[#B18B22]">Angola Connect Africa Business</p><h1 className="text-3xl font-serif font-bold text-[#0A192F] mt-1">CRM & Gestão Comercial</h1><p className="text-sm text-gray-500 mt-2">{pt ? 'Dados limitados às empresas da sua conta, protegidos pelas políticas RLS.' : 'Data is limited to businesses owned by your account and protected by RLS.'}</p></div>
+    <div className="mb-8"><p className="text-xs font-bold uppercase tracking-widest text-[#B18B22]">Angola Connect Africa Business</p><h1 className="text-3xl font-serif font-bold text-[#0A192F] mt-1">{profileRole === 'customer' ? (pt ? 'As minhas conversas' : 'My conversations') : (pt ? 'CRM & Gestão Comercial' : 'CRM & Business Management')}</h1><p className="text-sm text-gray-500 mt-2">{profileRole === 'customer' ? (pt ? 'Consulte e responda às mensagens das empresas com quem iniciou contacto.' : 'View and reply to messages from businesses you contacted.') : (pt ? 'Dados limitados às empresas da sua conta, protegidos pelas políticas RLS.' : 'Data is limited to businesses owned by your account and protected by RLS.')}</p></div>
     {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
     {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div>}
+    {profileRole !== 'customer' && <>
     <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm mb-6">
       <label className="block text-xs font-bold uppercase text-gray-500 mb-2">{pt ? 'Empresa em gestão' : 'Business workspace'}</label>
       <select className={inputClass} value={businessId} onChange={(e) => setBusinessId(e.target.value)} disabled={loading || businesses.length === 0}>
@@ -169,6 +239,34 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
       {[{label:pt?'Leads recebidos':'Incoming leads',value:leads.length},{label:pt?'Clientes activos':'Active customers',value:activeCount},{label:pt?'Itens no catálogo':'Catalog items',value:catalog.length}].map((item) => <div key={item.label} className="rounded-2xl bg-[#0A192F] text-white p-5"><p className="text-xs text-gray-300">{item.label}</p><p className="text-3xl font-bold text-[#D4AF37] mt-2">{item.value}</p></div>)}
     </div>
+    </>}
+    <div className="flex flex-wrap gap-2 mb-5">
+      {profileRole !== 'customer' && ([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}</button>)}
+      <button onClick={() => setSection('messages')} className={section==='messages' ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{pt?'Comunicação':'Messages'} ({conversations.length})</button>
+    </div>
+    {section === 'messages' ? <div className="grid grid-cols-1 lg:grid-cols-[minmax(260px,0.85fr)_minmax(0,1.5fr)] gap-5">
+      <aside className="rounded-2xl border border-gray-200 bg-white p-4">
+        <h2 className="font-bold text-[#0A192F] mb-3">{pt?'Caixa de entrada':'Inbox'}</h2>
+        {conversations.length === 0 ? <p className="text-sm text-gray-500 py-6">{pt?'Ainda não existem conversas. Quando um cliente contactar a empresa, a conversa aparecerá aqui.':'No conversations yet. Customer enquiries will appear here.'}</p> : <div className="space-y-2">
+          {conversations.map((conversation) => <button type="button" key={conversation.id} onClick={() => setSelectedConversationId(conversation.id)} className={selectedConversationId===conversation.id ? 'w-full text-left rounded-xl border border-[#D4AF37] bg-amber-50 p-3' : 'w-full text-left rounded-xl border border-gray-100 hover:bg-gray-50 p-3'}>
+            <span className="block text-sm font-semibold text-[#0A192F]">{conversation.subject || (pt?'Pedido de informação':'Information request')}</span>
+            <span className="block text-xs text-gray-500 mt-1">{profileRole==='customer' ? (pt?'Empresa contactada':'Contacted business') : (conversation.customer_name || (pt?'Cliente':'Customer'))}</span>
+            <span className="block text-[11px] text-gray-400 mt-1">{new Date(conversation.last_message_at || conversation.created_at).toLocaleString()}</span>
+            <span className={conversation.status==='open' ? 'inline-block mt-2 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px]' : 'inline-block mt-2 rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-[10px]'}>{conversation.status==='open' ? (pt?'Aberta':'Open') : (pt?'Encerrada':'Closed')}</span>
+          </button>)}
+        </div>}
+      </aside>
+      <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 min-h-[420px] flex flex-col">
+        {selectedConversationId ? <>
+          <div className="border-b border-gray-100 pb-3 mb-4"><h2 className="font-bold text-[#0A192F]">{conversations.find((item)=>item.id===selectedConversationId)?.subject || (pt?'Conversa':'Conversation')}</h2><p className="text-xs text-gray-500 mt-1">{pt?'Mensagens privadas entre o cliente e a empresa.':'Private messages between the customer and the business.'}</p></div>
+          <div className="flex-1 space-y-3 overflow-y-auto max-h-[480px] pr-1">
+            {messagesLoading ? <p className="text-sm text-gray-500">{pt?'A carregar mensagens…':'Loading messages…'}</p> : conversationMessages.map((message) => <div key={message.id} className={message.sender_id===userId ? 'flex justify-end' : 'flex justify-start'}><div className={message.sender_id===userId ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-[#0A192F] text-white px-4 py-3' : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-gray-100 text-gray-800 px-4 py-3'}><p className="text-sm whitespace-pre-wrap break-words">{message.body}</p><time className={message.sender_id===userId ? 'block text-[10px] text-gray-300 mt-2' : 'block text-[10px] text-gray-500 mt-2'}>{new Date(message.created_at).toLocaleString()}</time></div></div>)}
+            {!messagesLoading && conversationMessages.length===0 && <p className="text-sm text-gray-500">{pt?'Ainda não há mensagens nesta conversa.':'No messages in this conversation yet.'}</p>}
+          </div>
+          {conversations.find((item)=>item.id===selectedConversationId)?.status==='open' ? <form onSubmit={sendConversationReply} className="mt-4 pt-4 border-t border-gray-100 flex gap-2 items-end"><textarea value={messageDraft} onChange={(e)=>setMessageDraft(e.target.value)} required minLength={1} maxLength={5000} rows={2} placeholder={pt?'Escreva uma resposta…':'Write a reply…'} className="flex-1 rounded-xl border border-gray-200 px-3 py-2.5 text-sm resize-y"/><button type="submit" disabled={sendingMessage || !messageDraft.trim()} className={buttonClass}>{sendingMessage?(pt?'A enviar…':'Sending…'):(pt?'Enviar':'Send')}</button></form> : <p className="mt-4 border-t border-gray-100 pt-4 text-xs text-gray-500">{pt?'Esta conversa está encerrada.':'This conversation is closed.'}</p>}
+        </> : <div className="flex-1 flex items-center justify-center text-sm text-gray-400">{pt?'Seleccione uma conversa para consultar as mensagens.':'Select a conversation to view messages.'}</div>}
+      </section>
+    </div> : <>
     <div className="flex flex-wrap gap-2 mb-5">
       {([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'},{id:'messages',label:pt?'Mensagens':'Messages'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}</button>)}
     </div>
@@ -193,6 +291,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
         </div>
       </div>}
       {section==='catalog' && <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5"><div className="space-y-3">{catalog.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'O catálogo ainda está vazio.':'The catalog is empty.'}</div> : catalog.map((item)=><article key={item.id} className="rounded-2xl border border-gray-200 bg-white p-4"><div className="flex justify-between gap-3"><div><span className="text-[10px] uppercase tracking-widest text-[#B18B22]">{item.item_type==='product'?(pt?'Produto':'Product'):(pt?'Serviço':'Service')}</span><h3 className="font-bold text-[#0A192F] mt-1">{item.name}</h3><p className="text-sm text-gray-600 mt-1">{item.description}</p></div><span className="text-[11px] rounded-full bg-blue-50 text-blue-700 px-3 py-1 h-fit">{item.availability}</span></div></article>)}</div><form onSubmit={addCatalogItem} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3 h-fit"><h3 className="font-bold text-[#0A192F]">{pt?'Adicionar ao catálogo':'Add catalog item'}</h3><select className={inputClass} value={itemType} onChange={(e)=>setItemType(e.target.value as 'product'|'service')}><option value="service">{pt?'Serviço':'Service'}</option><option value="product">{pt?'Produto':'Product'}</option></select><input className={inputClass} required minLength={2} maxLength={160} value={itemName} onChange={(e)=>setItemName(e.target.value)} placeholder={pt?'Nome *':'Name *'}/><textarea className={inputClass} required minLength={2} maxLength={3000} rows={4} value={itemDescription} onChange={(e)=>setItemDescription(e.target.value)} placeholder={pt?'Descrição *':'Description *'}/><p className="text-xs text-gray-500">{pt?'Preço sob consulta e disponibilidade mediante pedido por defeito.':'Quote-based pricing and on-request availability by default.'}</p><button className={buttonClass+' w-full'} disabled={saving}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Adicionar item':'Add item')}</button></form></div>}
+    </>}
     </>}
   </section>;
 };
