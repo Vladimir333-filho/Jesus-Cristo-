@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+/* Angola Connect Africa Business — official visual identity */
+:root {
+  --acab-navy: #08234A;
+  --acab-navy-deep: #061B38;
+  --acab-blue: #123B66;
+  --acab-gold: #F2A900;
+  --acab-gold-deep: #C88700;
+  --acab-surface: #F5F7FA;
+  --acab-white: #FFFFFF;
+}
+
+@theme {
+  --color-acab-navy: var(--acab-navy);
+  --color-acab-navy-deep: var(--acab-navy-deep);
+  --color-acab-blue: var(--acab-blue);
+  --color-acab-gold: var(--acab-gold);
+  --color-acab-gold-deep: var(--acab-gold-deep);
+  --color-acab-surface: var(--acab-surface);
+}
