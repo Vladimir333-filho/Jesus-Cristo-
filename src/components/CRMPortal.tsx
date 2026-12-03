@@ -77,15 +77,21 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   const loadCRM = useCallback(async (id: string) => {
     if (!id) {
-      setCustomers([]); setLeads([]); setCatalog([]); setServiceRequests([]);
+      setCustomers([]);
+      setLeads([]);
+      setCatalog([]);
+      setServiceRequests([]);
       if (profileRole === 'customer') {
+        setLoading(true);
         const [conversationResult, requestResult] = await Promise.all([
           supabase.from('conversations')
             .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
-            .eq('customer_id', userId).order('last_message_at', { ascending: false }),
+            .eq('customer_id', userId)
+            .order('last_message_at', { ascending: false }),
           supabase.from('customer_service_requests')
             .select('id,business_id,customer_id,catalog_item_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,customer_name_snapshot,customer_phone_snapshot,customer_email_snapshot,created_at,updated_at')
-            .eq('customer_id', userId).order('created_at', { ascending: false }),
+            .eq('customer_id', userId)
+            .order('created_at', { ascending: false }),
         ]);
         if (conversationResult.error) setError(conversationResult.error.message);
         if (requestResult.error) setError(requestResult.error.message);
@@ -98,31 +104,50 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
           ...requestRows.map((request) => request.business_id),
         ]));
         if (businessIds.length) {
-          const { data: publicBusinesses, error: businessNamesError } = await supabase.from('businesses')
-            .select('id,name').in('id', businessIds);
+          const { data: publicBusinesses, error: businessNamesError } = await supabase
+            .from('businesses')
+            .select('id,name')
+            .in('id', businessIds);
           if (businessNamesError) setError(businessNamesError.message);
-          setBusinessNames(Object.fromEntries((publicBusinesses || []).map((business: { id: string; name: string }) => [business.id, business.name])));
+          setBusinessNames(Object.fromEntries(
+            (publicBusinesses || []).map((business: { id: string; name: string }) => [business.id, business.name])
+          ));
         } else {
           setBusinessNames({});
         }
-        setActiveConversationId((current) => conversationRows.some((conversation) => conversation.id === current) ? current : (conversationRows[0]?.id || ''));
+        setActiveConversationId((current) =>
+          conversationRows.some((conversation) => conversation.id === current)
+            ? current
+            : (conversationRows[0]?.id || '')
+        );
+        setLoading(false);
       } else {
-          setBusinessNames({});
-        }
-        setActiveConversationId((current) => rows.some((conversation) => conversation.id === current) ? current : (rows[0]?.id || ''));
-      } else {
-        setConversations([]); setActiveConversationId('');
+        setConversations([]);
+        setActiveConversationId('');
+        setBusinessNames({});
+        setLoading(false);
       }
-      setLoading(false);
       return;
     }
-    setLoading(true); setError('');
+
+    setLoading(true);
+    setError('');
     const [customerRes, leadRes, catalogRes, conversationsRes, requestsRes] = await Promise.all([
-      supabase.from('business_customers').select('id,business_id,full_name,company_name,email,phone,country,status,segment,created_at').eq('business_id', id).order('created_at', { ascending: false }),
-      supabase.from('leads').select('id,business_id,contact_name,contact_email,contact_phone,country,subject,message,source,status,priority,follow_up_at,created_at').eq('business_id', id).order('created_at', { ascending: false }),
-      supabase.from('business_catalog_items').select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,created_at').eq('business_id', id).order('created_at', { ascending: false }),
-      supabase.from('conversations').select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at').eq('business_id', id).order('last_message_at', { ascending: false }),
-      supabase.from('customer_service_requests').select('id,business_id,customer_id,catalog_item_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,customer_name_snapshot,customer_phone_snapshot,customer_email_snapshot,created_at,updated_at').eq('business_id', id).order('created_at', { ascending: false }),
+      supabase.from('business_customers')
+        .select('id,business_id,full_name,company_name,email,phone,country,status,segment,created_at')
+        .eq('business_id', id).order('created_at', { ascending: false }),
+      supabase.from('leads')
+        .select('id,business_id,contact_name,contact_email,contact_phone,country,subject,message,source,status,priority,follow_up_at,created_at')
+        .eq('business_id', id).order('created_at', { ascending: false }),
+      supabase.from('business_catalog_items')
+        .select('id,business_id,item_type,name,description,category,price_aoa,price_mode,availability,created_at')
+        .eq('business_id', id).order('created_at', { ascending: false }),
+      supabase.from('conversations')
+        .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
+        .eq('business_id', id).order('last_message_at', { ascending: false }),
+      supabase.from('customer_service_requests')
+        .select('id,business_id,customer_id,catalog_item_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,customer_name_snapshot,customer_phone_snapshot,customer_email_snapshot,created_at,updated_at')
+        .eq('business_id', id).order('created_at', { ascending: false }),
     ]);
     const firstError = customerRes.error || leadRes.error || catalogRes.error || conversationsRes.error || requestsRes.error;
     if (firstError) setError(firstError.message);
@@ -135,7 +160,11 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     setServiceRequests(requestRows);
     setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
     setRequestQuotes(Object.fromEntries(requestRows.map((request) => [request.id, request.quoted_amount_aoa == null ? '' : String(request.quoted_amount_aoa)])));
-    setActiveConversationId((current) => conversationRows.some((c) => c.id === current) ? current : (conversationRows[0]?.id || ''));
+    setActiveConversationId((current) =>
+      conversationRows.some((conversation) => conversation.id === current)
+        ? current
+        : (conversationRows[0]?.id || '')
+    );
     setLoading(false);
   }, [profileRole, userId]);
 
