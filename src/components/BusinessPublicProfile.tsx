@@ -265,7 +265,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
                   <div className="p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{item.item_type==='product'?(pt?'Produto':'Product'):(pt?'Serviço':'Service')}</p><h3 className="font-bold text-[#0A192F] mt-1">{item.name}</h3><p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
                     {item.price_aoa !== null && item.price_aoa !== undefined && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(item.price_aoa).toLocaleString('pt-AO')} Kz</p>}
                     {item.price_mode==='quote' && <p className="text-xs text-gray-500 mt-2">{pt?'Preço sob consulta':'Price on request'}</p>}
-                    <button type="button" onClick={() => { setMessage(pt ? `Tenho interesse em ${item.name}. Gostaria de receber mais informações.` : `I am interested in ${item.name}. Please send me more information.`); document.getElementById('business-contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="mt-4 w-full rounded-lg bg-[#0F4C5C] text-white px-3 py-2 text-xs font-bold hover:bg-[#0A192F]">{pt ? 'Consultar este item' : 'Enquire about this item'}</button>
+                    <button type="button" onClick={() => { setRequestItemId(item.id); setRequestType('inquiry'); document.getElementById('business-request-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="mt-4 w-full rounded-lg bg-[#0F4C5C] text-white px-3 py-2 text-xs font-bold hover:bg-[#0A192F]">{pt ? 'Pedir este item' : 'Request this item'}</button>
                   </div></article>)}</div>}
             </section>
 
@@ -289,7 +289,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               {isOwner ? <p className="rounded-xl bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">{pt ? 'Esta é a sua empresa. Utilize o painel empresarial para gerir pedidos recebidos.' : 'This is your business. Use the business workspace to manage incoming requests.'}</p>
                 : !userId ? <button type="button" onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar pedido' : 'Sign in to submit a request'}</button>
                 : profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'Os pedidos comerciais estão disponíveis para contas Cliente.' : 'Business requests are available to Customer accounts.'}</p>
-                : <form onSubmit={submitServiceRequest} className="space-y-3">
+                : <form id="business-request-form" onSubmit={submitServiceRequest} className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <select value={requestType} onChange={(event)=>setRequestType(event.target.value as 'inquiry'|'booking'|'purchase')} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
                       <option value="inquiry">{pt ? 'Pedido de informação' : 'Information request'}</option>
