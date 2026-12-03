@@ -53,6 +53,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
   const [publicCatalog, setPublicCatalog] = useState<any[]>([]);
+  const [publicRoutes, setPublicRoutes] = useState<any[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [contactSubject, setContactSubject] = useState('');
   const [contactMessage, setContactMessage] = useState('');
@@ -126,21 +127,29 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const loadPublicCatalog = async () => {
-      if (!selectedBusiness?.id) { setPublicCatalog([]); return; }
+      if (!selectedBusiness?.id) { setPublicCatalog([]); setPublicRoutes([]); return; }
       setCatalogLoading(true);
-      const { data, error } = await supabase
+      const [catalogResult, routesResult] = await Promise.all([supabase
         .from('business_catalog_items')
         .select('id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
         .eq('business_id', selectedBusiness.id)
         .neq('availability', 'unavailable')
         .order('is_featured', { ascending: false })
-        .order('display_order', { ascending: true });
+        .order('display_order', { ascending: true }),
+        supabase.from('itinerary_businesses').select('itinerary_id,day_number,display_order,itineraries(id,title,description,province,duration_days,price_aoa,status)').eq('business_id', selectedBusiness.id).order('day_number', { ascending: true })
+      ]);
       if (cancelled) return;
-      if (error) {
-        console.warn('Public catalog could not be loaded:', error.message);
+      if (catalogResult.error) {
+        console.warn('Public catalog could not be loaded:', catalogResult.error.message);
         setPublicCatalog([]);
       } else {
-        setPublicCatalog(data || []);
+        setPublicCatalog(catalogResult.data || []);
+      }
+      if (routesResult.error) {
+        console.warn('Published business routes could not be loaded:', routesResult.error.message);
+        setPublicRoutes([]);
+      } else {
+        setPublicRoutes((routesResult.data || []).map((row: any) => row.itineraries).filter((route: any) => route && route.status === 'published'));
       }
       setCatalogLoading(false);
     };
