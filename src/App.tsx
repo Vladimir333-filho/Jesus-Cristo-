@@ -800,7 +800,7 @@ export default function App() {
 
       {/* Auth Modal */}
       {authModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative border border-gray-100 my-8">
             <button
               onClick={() => setAuthModalOpen(false)}
@@ -957,7 +957,7 @@ export default function App() {
           userId={user?.id || ''}
           lang={lang}
           onClose={() => setSelectedBusiness(null)}
-          onOpenAuth={() => { setSelectedBusiness(null); setAuthModalOpen(true); }}
+          onOpenAuth={() => setAuthModalOpen(true)}
           onOpenCRM={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
         />
       )}
