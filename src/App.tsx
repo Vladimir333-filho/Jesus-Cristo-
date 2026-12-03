@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { HeroCinematic } from './components/HeroCinematic';
 import { BusinessRegistrationPortal } from './components/BusinessRegistrationPortal';
 import { CRMPortal } from './components/CRMPortal';
+import { BusinessPublicProfile } from './components/BusinessPublicProfile';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, syncOwnProfileAfterSignup } from './services/businessRegistration';
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
@@ -888,182 +889,15 @@ export default function App() {
         </div>
       )}
 
-      {/* Full public company profile */}
       {selectedBusiness && (
-        <div className="fixed inset-0 z-40 bg-[#F8FAFC] overflow-y-auto">
-          <div className="bg-white min-h-screen max-w-7xl mx-auto w-full p-6 sm:p-10 shadow-none relative border-x border-gray-100">
-            <button
-              onClick={() => setSelectedBusiness(null)}
-              className="absolute top-6 right-6 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 font-bold transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Cover Banner */}
-            <div className="w-full h-36 rounded-2xl bg-gradient-to-r from-[#0A192F] to-[#0F4C5C] mb-6 relative overflow-hidden flex items-end p-4">
-              {selectedBusiness.cover_url && (
-                <img src={selectedBusiness.cover_url} alt="Cover" className="absolute inset-0 w-full h-full object-cover opacity-60" />
-              )}
-              <div className="relative z-10 flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white shadow-lg border-2 border-white flex items-center justify-center font-bold text-[#0F4C5C] text-2xl overflow-hidden shrink-0">
-                  {selectedBusiness.logo_url ? (
-                    <img src={selectedBusiness.logo_url} alt={selectedBusiness.name} className="w-full h-full object-cover" />
-                  ) : (
-                    selectedBusiness.name[0]
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-white drop-shadow-md">
-                    {selectedBusiness.name}
-                  </h2>
-                  <p className="text-xs text-[#D4AF37] font-semibold tracking-wide">
-                    {selectedBusiness.category} {selectedBusiness.subcategory ? `• ${selectedBusiness.subcategory}` : ''}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              {/* Status & Location badges */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle className="w-3.5 h-3.5" /> {lang === 'pt' ? 'Empresa Verificada' : 'Verified Business'}
-                </span>
-                <span className="text-xs font-bold px-3 py-1 rounded-lg bg-amber-50 text-[#0F4C5C] border border-amber-200 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" /> {selectedBusiness.municipality ? `${selectedBusiness.municipality}, ` : ''}{selectedBusiness.province}, {selectedBusiness.country_code}
-                </span>
-                <span className="text-xs font-bold px-3 py-1 rounded-lg bg-gray-100 text-gray-700 uppercase">
-                  Plan: {selectedBusiness.plan}
-                </span>
-              </div>
-
-              {/* Description */}
-              <div>
-                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                  {lang === 'pt' ? 'Descrição Institucional' : 'Institutional Description'}
-                </h4>
-                <p className="text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100">
-                  {selectedBusiness.description || (lang === 'pt' ? 'Nenhuma descrição detalhada informada.' : 'No detailed description provided.')}
-                </p>
-              </div>
-
-              {/* Services & Products */}
-              {selectedBusiness.services && selectedBusiness.services.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                    {lang === 'pt' ? 'Serviços & Produtos' : 'Services & Products'}
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedBusiness.services.map((srv, idx) => (
-                      <span key={idx} className="text-xs bg-[#0F4C5C]/10 text-[#0F4C5C] px-3 py-1.5 rounded-xl font-semibold border border-[#0F4C5C]/20">
-                        {srv}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Contact Information (Secure Public Allowlist) */}
-              <div>
-                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                  {lang === 'pt' ? 'Contactos Autorizados para Divulgação' : 'Authorized Public Contacts'}
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selectedBusiness.whatsapp && (
-                    <a
-                      href={`https://wa.me/${selectedBusiness.whatsapp.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors text-xs font-bold"
-                    >
-                      <Phone className="w-4 h-4 text-emerald-600" />
-                      <span>WhatsApp: {selectedBusiness.whatsapp}</span>
-                    </a>
-                  )}
-                  {selectedBusiness.phone && (
-                    <a
-                      href={`tel:${selectedBusiness.phone}`}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100 transition-colors text-xs font-bold"
-                    >
-                      <Phone className="w-4 h-4 text-gray-500" />
-                      <span>Tel: {selectedBusiness.phone}</span>
-                    </a>
-                  )}
-                  {selectedBusiness.email && (
-                    <a
-                      href={`mailto:${selectedBusiness.email}`}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100 transition-colors text-xs font-bold"
-                    >
-                      <Mail className="w-4 h-4 text-gray-500" />
-                      <span>Email: {selectedBusiness.email}</span>
-                    </a>
-                  )}
-                  {selectedBusiness.website && (
-                    <a
-                      href={selectedBusiness.website.startsWith('http') ? selectedBusiness.website : `https://${selectedBusiness.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 transition-colors text-xs font-bold"
-                    >
-                      <Globe className="w-4 h-4 text-[#D4AF37]" />
-                      <span className="truncate">Website Oficial</span>
-                      <ExternalLink className="w-3.5 h-3.5 ml-auto" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Public product and service catalogue */}
-            <section className="mt-10 border-t border-gray-100 pt-8">
-              <div className="flex items-end justify-between gap-3 mb-4">
-                <div>
-                  <h3 className="text-lg font-serif font-bold text-[#0A192F]">{lang === 'pt' ? 'Produtos e serviços' : 'Products and services'}</h3>
-                  <p className="text-xs text-gray-500 mt-1">{lang === 'pt' ? 'Catálogo público disponibilizado pela empresa.' : 'Public catalogue published by this business.'}</p>
-                </div>
-                <span className="text-xs text-gray-400">{publicCatalog.length}</span>
-              </div>
-              {catalogLoading ? <p className="text-sm text-gray-500">{lang === 'pt' ? 'A carregar catálogo…' : 'Loading catalogue…'}</p>
-                : publicCatalog.length === 0 ? <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-500">{lang === 'pt' ? 'Esta empresa ainda não publicou produtos ou serviços no catálogo.' : 'This business has not published products or services yet.'}</div>
-                : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {publicCatalog.map((item) => <article key={item.id} className="rounded-2xl border border-gray-200 overflow-hidden bg-white">
-                    {item.image_url && <img src={item.image_url} alt={item.name} className="w-full h-36 object-cover" />}
-                    <div className="p-4">
-                      <span className="text-[10px] uppercase tracking-wider text-[#B18B22] font-bold">{item.item_type === 'product' ? (lang === 'pt' ? 'Produto' : 'Product') : (lang === 'pt' ? 'Serviço' : 'Service')}</span>
-                      <h4 className="font-bold text-[#0A192F] mt-1">{item.name}</h4>
-                      <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
-                      {item.price_aoa != null && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(item.price_aoa).toLocaleString()} Kz {item.price_mode === 'from' ? (lang === 'pt' ? 'desde' : 'from') : ''}</p>}
-                      {item.price_mode === 'quote' && <p className="text-xs font-semibold text-gray-500 mt-3">{lang === 'pt' ? 'Preço sob consulta' : 'Price on request'}</p>}
-                    </div>
-                  </article>)}
-                </div>}
-            </section>
-
-            {/* Internal business contact: RLS requires role=customer */}
-            <section className="mt-10 border-t border-gray-100 pt-8">
-              <h3 className="text-lg font-serif font-bold text-[#0A192F]">{lang === 'pt' ? 'Contactar esta empresa' : 'Contact this business'}</h3>
-              <p className="text-xs text-gray-500 mt-1 mb-4">{lang === 'pt' ? 'Envie uma mensagem privada. A conversa ficará disponível para si e para a empresa no painel de comunicação.' : 'Send a private message. The conversation will be available to you and the business in the communication workspace.'}</p>
-              {contactFeedback && <div role="status" className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{contactFeedback}</div>}
-              <form onSubmit={handleContactBusiness} className="rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-5 space-y-3">
-                <input value={contactSubject} onChange={(e) => setContactSubject(e.target.value)} maxLength={160} placeholder={lang === 'pt' ? 'Assunto (opcional)' : 'Subject (optional)'} className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm" />
-                <textarea value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} required minLength={3} maxLength={5000} rows={4} placeholder={lang === 'pt' ? 'Escreva a sua mensagem para a empresa…' : 'Write your message to the business…'} className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm" />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[11px] text-gray-500">{lang === 'pt' ? 'Apenas contas Cliente autenticadas podem iniciar conversas internas.' : 'Only authenticated Customer accounts can start internal conversations.'}</span>
-                  <button type="submit" disabled={contactBusy || contactMessage.trim().length < 3} className="rounded-xl bg-[#0A192F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0F4C5C] disabled:opacity-50">{contactBusy ? (lang === 'pt' ? 'A enviar…' : 'Sending…') : (lang === 'pt' ? 'Enviar mensagem' : 'Send message')}</button>
-                </div>
-              </form>
-            </section>
-
-            <div className="mt-8 pt-4 border-t border-gray-100 flex justify-end">
-              <button
-                onClick={() => setSelectedBusiness(null)}
-                className="bg-[#0A192F] text-white px-6 py-2.5 rounded-xl text-xs font-bold hover:bg-[#0F4C5C] transition-colors"
-              >
-                {lang === 'pt' ? 'Voltar ao Directório' : 'Back to Directory'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <BusinessPublicProfile
+          business={selectedBusiness}
+          userId={user?.id || ''}
+          lang={lang}
+          onClose={() => setSelectedBusiness(null)}
+          onOpenAuth={() => { setSelectedBusiness(null); setAuthModalOpen(true); }}
+          onOpenCRM={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
+        />
       )}
 
       {/* Footer */}
