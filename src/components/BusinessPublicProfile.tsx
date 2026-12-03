@@ -146,7 +146,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
     if (!userId) { onOpenAuth(); return; }
     if (profileRole !== 'customer') {
       setError(pt
-        ? 'A comunicação interna está disponível para contas com perfil Cliente. A sua conta não tem esse perfil.'
+        ? '{pt ? 'A comunicação interna está disponível para contas com perfil Cliente. A sua conta não tem esse perfil.' : 'In-platform messaging is available to Customer accounts. Your account does not have that role.'}'
         : 'In-platform messaging is available to Customer accounts. Your account does not have that role.');
       return;
     }
