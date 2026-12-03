@@ -175,6 +175,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               {business.address && <p className="mt-3 text-sm text-gray-500"><MapPin className="inline w-4 h-4 mr-1" />{business.address}</p>}
             </section>
 
+            {business.gallery_urls?.length > 0 && <section><h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Galeria da empresa' : 'Business gallery'}</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{business.gallery_urls.map((url,index)=><img key={`${business.id}-gallery-${index}`} src={url} alt={`${business.name} ${index+1}`} loading="lazy" className="w-full h-32 sm:h-40 rounded-xl object-cover border border-gray-200" />)}</div></section>}
             <section>
               <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Produtos e serviços' : 'Products and services'}</h2>
               {business.services?.length > 0 && <div className="flex flex-wrap gap-2 mb-4">{business.services.map((service,index)=><span key={index} className="rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] px-3 py-1.5 text-xs font-semibold">{service}</span>)}</div>}
@@ -185,6 +186,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
                   <div className="p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{item.item_type==='product'?(pt?'Produto':'Product'):(pt?'Serviço':'Service')}</p><h3 className="font-bold text-[#0A192F] mt-1">{item.name}</h3><p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
                     {item.price_aoa !== null && item.price_aoa !== undefined && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(item.price_aoa).toLocaleString('pt-AO')} Kz</p>}
                     {item.price_mode==='quote' && <p className="text-xs text-gray-500 mt-2">{pt?'Preço sob consulta':'Price on request'}</p>}
+                    <button type="button" onClick={() => { setMessage(pt ? `Tenho interesse em ${item.name}. Gostaria de receber mais informações.` : `I am interested in ${item.name}. Please send me more information.`); document.getElementById('business-contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="mt-4 w-full rounded-lg bg-[#0F4C5C] text-white px-3 py-2 text-xs font-bold hover:bg-[#0A192F]">{pt ? 'Consultar este item' : 'Enquire about this item'}</button>
                   </div></article>)}</div>}
             </section>
 
@@ -196,7 +198,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               {conversationStatus && conversationStatus !== 'open' && <p className="mb-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'A conversa está arquivada ou bloqueada. A empresa precisa de a reabrir para receber novas mensagens.' : 'This conversation is archived or blocked. The business must reopen it to receive new messages.'}</p>}
               {!userId ? <button onClick={onOpenAuth} className="rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold">{pt ? 'Iniciar sessão para enviar mensagem' : 'Sign in to send a message'}</button> :
                 profileRole !== 'customer' ? <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{pt ? 'O envio de mensagens está reservado às contas com perfil Cliente. A sua conta actual não tem esse papel.' : 'Messaging is reserved for accounts with the Customer role. Your current account does not have that role.'}</p> :
-                <form onSubmit={sendMessage} className="space-y-3">
+                <form id="business-contact-form" onSubmit={sendMessage} className="space-y-3">
                   <textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={4000} rows={4} required minLength={2} placeholder={pt ? 'Escreva a sua mensagem para a empresa…' : 'Write your message to the business…'} className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20" />
                   <div className="flex justify-between items-center gap-3"><span className="text-[11px] text-gray-400">{message.length}/4000</span><button disabled={sending || message.trim().length<2} className="inline-flex items-center gap-2 rounded-xl bg-[#0A192F] text-white px-5 py-3 text-sm font-bold disabled:opacity-50"><Send className="w-4 h-4" />{sending?(pt?'A enviar…':'Sending…'):(pt?'Enviar mensagem':'Send message')}</button></div>
                 </form>}
