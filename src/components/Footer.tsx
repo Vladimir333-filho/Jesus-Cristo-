@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
             <ul className="space-y-3 text-sm text-gray-300">
               <li className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-[#F2A900]" />
-                <span>Luanda, Angola (Mercado Âncora)</span>
+                <span>{lang === 'pt' ? 'Luanda, Angola (Mercado Âncora)' : 'Luanda, Angola (Anchor Market)'}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#F2A900]" />
