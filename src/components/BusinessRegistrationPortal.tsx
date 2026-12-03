@@ -179,14 +179,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       onUnreadCountChange?.(notifs.filter((n) => !n.read_at).length);
 
       if (perms.canViewVerificationConsole) {
-        const scopedBusinesses = await fetchBusinessesForGovernance(perms).catch(
-          () => [] as OwnerBusinessBundle[]
-        );
+        // Do not hide governance query failures: surface them in the portal feedback.
+        const scopedBusinesses = await fetchBusinessesForGovernance(perms);
         setAdminBundles(scopedBusinesses);
       }
 
       if (perms.canAccessAudit) {
-        const logs = await fetchAuditLogs(perms, auditCountryFilter).catch(() => [] as AccessAuditLog[]);
+        const logs = await fetchAuditLogs(perms, auditCountryFilter);
         setAuditLogs(logs);
       }
     } catch (err: any) {
@@ -662,7 +661,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           )}
         </button>
 
-        {(permissions.canViewVerificationConsole || permissions.canAccessAudit) && (
+        {true && (
           <button
             onClick={() => setSubTab('admin_verification')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
@@ -1586,8 +1585,24 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       {/* ========================================================= */}
       {/* TAB 4: ADMIN VERIFICATION & COUNTRY-SCOPED SUPERVISION    */}
       {/* ========================================================= */}
-      {subTab === 'admin_verification' && (permissions.canViewVerificationConsole || permissions.canAccessAudit) && (
+      {subTab === 'admin_verification' && (
         <div className="space-y-8">
+          {!permissions.canViewVerificationConsole && !permissions.canAccessAudit && (
+            <div role="alert" className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-5 text-sm">
+              <h2 className="font-bold mb-1">{lang === 'pt' ? 'Acesso à validação não autorizado' : 'Verification access not authorised'}</h2>
+              <p>{lang === 'pt'
+                ? 'A sua sessão não recebeu permissões de administrador ou supervisão. Confirme o perfil da conta e tente actualizar. Os dados de empresas e documentos continuam protegidos pelas políticas RLS.'
+                : 'Your session has no administrator or supervisor permissions. Confirm the account profile and refresh. Business and document data remain protected by RLS policies.'}</p>
+              <button type="button" onClick={() => void loadUserContext()} disabled={loading} className="mt-3 px-4 py-2 rounded-lg bg-[#0A192F] text-white text-xs font-semibold disabled:opacity-50">
+                {lang === 'pt' ? 'Actualizar permissões' : 'Refresh permissions'}
+              </button>
+            </div>
+          )}
+          {loading && (
+            <div role="status" className="bg-white border border-gray-200 rounded-xl p-5 text-sm text-gray-600">
+              {lang === 'pt' ? 'A carregar a fila de avaliação e verificação...' : 'Loading the business review and verification queue...'}
+            </div>
+          )}
           {/* Verification Queue (Global Admin full mutation; Moderator / National Admin / Connect Manager country-scoped read-only) */}
           {permissions.canViewVerificationConsole && (
             <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 space-y-6">
