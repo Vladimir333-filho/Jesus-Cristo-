@@ -554,13 +554,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     return (
       <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border border-gray-200 rounded-2xl p-10 sm:p-14 text-center shadow-sm">
-          <div className="w-14 h-14 mx-auto mb-5 rounded-xl bg-[#0A192F] text-[#D4AF37] flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto mb-5 rounded-xl bg-[#08234A] text-[#F2A900] flex items-center justify-center">
             <Lock className="w-7 h-7" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0F4C5C] mb-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#123B66] mb-2">
             {lang === 'pt' ? 'Registo & Verificação Empresarial' : 'Business Registration & Verification'}
           </p>
-          <h1 className="text-3xl font-serif font-bold text-[#0A192F] mb-3">
+          <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-3">
             {lang === 'pt'
               ? 'Autenticação Obrigatória para Registo Seguro'
               : 'Authentication Required for Secure Registration'}
@@ -572,9 +572,9 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           </p>
           <button
             onClick={onOpenAuth}
-            className="inline-flex items-center gap-2 bg-[#0A192F] text-white px-7 py-3.5 rounded-xl text-sm font-bold hover:bg-[#0F4C5C] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 bg-[#08234A] text-white px-7 py-3.5 rounded-xl text-sm font-bold hover:bg-[#123B66] transition-colors whitespace-nowrap shrink-0"
           >
-            <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
+            <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
             {lang === 'pt' ? 'Entrar ou Criar Conta' : 'Sign In or Create Account'}
           </button>
         </div>
@@ -587,10 +587,10 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       {/* Top Institutional Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-gray-200 mb-8">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0F4C5C]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#123B66]">
             {lang === 'pt' ? 'Conformidade Empresarial · Angola & África' : 'Enterprise Compliance · Angola & Africa'}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#0A192F] mt-2">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#08234A] mt-2">
             {lang === 'pt' ? 'Registo & Verificação Empresarial' : 'Business Registration & Verification'}
           </h1>
           <p className="text-sm text-gray-600 mt-2 max-w-2xl">
@@ -603,7 +603,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
           <span>{user.email}</span>
           <span aria-hidden="true">·</span>
-          <span className="font-semibold text-[#0A192F]">
+          <span className="font-semibold text-[#08234A]">
             {permissions.profile?.role || 'business_owner'}
           </span>
           <button
@@ -622,7 +622,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <button
           onClick={() => setSubTab('register')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-            subTab === 'register' ? 'bg-white text-[#0A192F] shadow-sm' : 'text-gray-600 hover:text-[#0A192F]'
+            subTab === 'register' ? 'bg-white text-[#08234A] shadow-sm' : 'text-gray-600 hover:text-[#08234A]'
           }`}
         >
           <Building2 className="w-4 h-4" />
@@ -638,7 +638,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <button
           onClick={() => setSubTab('my_businesses')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-            subTab === 'my_businesses' ? 'bg-white text-[#0A192F] shadow-sm' : 'text-gray-600 hover:text-[#0A192F]'
+            subTab === 'my_businesses' ? 'bg-white text-[#08234A] shadow-sm' : 'text-gray-600 hover:text-[#08234A]'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -649,13 +649,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <button
           onClick={() => setSubTab('notifications')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-            subTab === 'notifications' ? 'bg-white text-[#0A192F] shadow-sm' : 'text-gray-600 hover:text-[#0A192F]'
+            subTab === 'notifications' ? 'bg-white text-[#08234A] shadow-sm' : 'text-gray-600 hover:text-[#08234A]'
           }`}
         >
           <Bell className="w-4 h-4" />
           {lang === 'pt' ? 'Notificações' : 'Notifications'}
           {unreadNotificationsCount > 0 && (
-            <span className="tabular-nums font-mono text-[11px] font-bold text-[#0F4C5C]">
+            <span className="tabular-nums font-mono text-[11px] font-bold text-[#123B66]">
               ({unreadNotificationsCount})
             </span>
           )}
@@ -666,8 +666,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             onClick={() => setSubTab('admin_verification')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               subTab === 'admin_verification'
-                ? 'bg-[#0A192F] text-[#D4AF37] shadow-sm'
-                : 'text-gray-700 hover:text-[#0A192F]'
+                ? 'bg-[#08234A] text-[#F2A900] shadow-sm'
+                : 'text-gray-700 hover:text-[#08234A]'
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
@@ -724,7 +724,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           <div className="pb-8 border-b border-gray-100">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
               <div>
-                <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+                <h2 className="text-xl font-serif font-bold text-[#08234A]">
                   {lang === 'pt' ? '01. Âmbito Geográfico do Registo' : '01. Geographic Registration Scope'}
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">
@@ -750,15 +750,15 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 onClick={() => handleScopeChange('national')}
                 className={`p-5 rounded-xl border text-left transition-all ${
                   scope === 'national'
-                    ? 'border-[#0A192F] bg-[#0A192F]/5'
+                    ? 'border-[#08234A] bg-[#08234A]/5'
                     : 'border-gray-200 hover:border-gray-300 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-sm text-[#0A192F]">
+                  <span className="font-bold text-sm text-[#08234A]">
                     {lang === 'pt' ? 'Registo Nacional — Angola (AO)' : 'National Registration — Angola (AO)'}
                   </span>
-                  {scope === 'national' && <Check className="w-4 h-4 text-[#0F4C5C]" />}
+                  {scope === 'national' && <Check className="w-4 h-4 text-[#123B66]" />}
                 </div>
                 <p className="text-xs text-gray-500">
                   {lang === 'pt'
@@ -772,16 +772,16 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 onClick={() => handleScopeChange('international')}
                 className={`p-5 rounded-xl border text-left transition-all ${
                   scope === 'international'
-                    ? 'border-[#0A192F] bg-[#0A192F]/5'
+                    ? 'border-[#08234A] bg-[#08234A]/5'
                     : 'border-gray-200 hover:border-gray-300 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-sm text-[#0A192F] flex items-center gap-1.5">
-                    <Globe2 className="w-4 h-4 text-[#0F4C5C]" />
+                  <span className="font-bold text-sm text-[#08234A] flex items-center gap-1.5">
+                    <Globe2 className="w-4 h-4 text-[#123B66]" />
                     {lang === 'pt' ? 'Registo Internacional — África & Global' : 'International Registration — Africa & Global'}
                   </span>
-                  {scope === 'international' && <Check className="w-4 h-4 text-[#0F4C5C]" />}
+                  {scope === 'international' && <Check className="w-4 h-4 text-[#123B66]" />}
                 </div>
                 <p className="text-xs text-gray-500">
                   {lang === 'pt'
@@ -795,7 +795,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           {/* Public Institutional Profile */}
           <div className="pb-8 border-b border-gray-100 space-y-6">
             <div>
-              <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+              <h2 className="text-xl font-serif font-bold text-[#08234A]">
                 {lang === 'pt' ? '02. Identificação Institucional (Directório Público após Aprovação)' : '02. Institutional Identification'}
               </h2>
               <p className="text-xs text-gray-500 mt-1">
@@ -816,7 +816,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: Atlântico Logística & Comércio, Lda."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
 
@@ -836,7 +836,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#123B66]"
                   >
                     {internationalCountries.length > 0 ? (
                       internationalCountries.map((c) => (
@@ -874,7 +874,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                     value={province}
                     onChange={(e) => setProvince(e.target.value)}
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#123B66]"
                   >
                     {ANGOLA_PROVINCES.map((p) => (
                       <option key={p} value={p}>
@@ -889,7 +889,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                     value={province}
                     onChange={(e) => setProvince(e.target.value)}
                     placeholder={lang === 'pt' ? 'Ex: Gauteng, Lisboa, Windhoek...' : 'e.g. Gauteng, Lisbon, Windhoek...'}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 )}
               </div>
@@ -903,7 +903,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={municipality}
                   onChange={(e) => setMunicipality(e.target.value)}
                   placeholder={scope === 'national' ? 'Ex: Talatona, Ingombota, Lobito' : 'Ex: Johannesburg, Maputo'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
 
@@ -915,7 +915,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#123B66]"
                 >
                   {BUSINESS_SECTORS.map((s) => (
                     <option key={s} value={s}>
@@ -934,7 +934,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={subcategory}
                   onChange={(e) => setSubcategory(e.target.value)}
                   placeholder="Ex: Transporte Marítimo e Despacho Aduaneiro"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
             </div>
@@ -948,7 +948,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Rua, Edifício, Zona Industrial ou Distrito Comercial"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
               />
             </div>
 
@@ -963,7 +963,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Descreva a actividade principal, capacidade operacional e mercado-alvo..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
 
@@ -976,7 +976,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={descriptionEn}
                   onChange={(e) => setDescriptionEn(e.target.value)}
                   placeholder="Optional English overview for international investors and trade delegations..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
             </div>
@@ -991,7 +991,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={servicesInput}
                   onChange={(e) => setServicesInput(e.target.value)}
                   placeholder="Importação, Logística Portuária, Consultoria Fiscal"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
 
@@ -1014,7 +1014,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         onClick={() => toggleLanguage(l.code)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                           active
-                            ? 'bg-[#0A192F] text-white border-[#0A192F]'
+                            ? 'bg-[#08234A] text-white border-[#08234A]'
                             : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                         }`}
                       >
@@ -1034,7 +1034,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="+244 923 000 000"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
               <div>
@@ -1046,7 +1046,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+244 222 000 000"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
               <div>
@@ -1058,7 +1058,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="geral@empresa.ao"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
               <div>
@@ -1068,7 +1068,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                   placeholder="https://empresa.ao"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
             </div>
@@ -1077,9 +1077,9 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           {/* Private Legal Vault (business_private) */}
           <div className="pb-8 border-b border-gray-100 space-y-5">
             <div className="flex items-start gap-3">
-              <Lock className="w-5 h-5 text-[#0F4C5C] shrink-0 mt-0.5" />
+              <Lock className="w-5 h-5 text-[#123B66] shrink-0 mt-0.5" />
               <div>
-                <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+                <h2 className="text-xl font-serif font-bold text-[#08234A]">
                   {lang === 'pt'
                     ? '03. Cofre Legal Privado (Confidencial · Tabela business_private)'
                     : '03. Private Legal Vault (Confidential)'}
@@ -1107,7 +1107,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={nif}
                   onChange={(e) => setNif(e.target.value)}
                   placeholder={scope === 'national' ? 'Ex: 5417000000' : 'Ex: ZA-REG-2026-0091'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#123B66]"
                 />
               </div>
 
@@ -1125,7 +1125,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder={scope === 'national' ? 'Ex: ALV-LDA-2026-8841' : 'Ex: CIPC-2026/112233/07'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#123B66]"
                 />
               </div>
             </div>
@@ -1143,7 +1143,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                     ? 'Informações adicionais sobre filiais, licenças sectoriais ou representação legal...'
                     : 'Additional details on branches, sector permits, or legal representation...'
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0F4C5C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
               />
             </div>
           </div>
@@ -1151,7 +1151,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           {/* Optional Immediate Attachments */}
           <div className="pb-6 border-b border-gray-100 space-y-5">
             <div>
-              <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+              <h2 className="text-xl font-serif font-bold text-[#08234A]">
                 {lang === 'pt'
                   ? '04. Anexos Legais e Logótipo (Opcional agora, obrigatório para aprovação)'
                   : '04. Legal Attachments & Logo'}
@@ -1183,7 +1183,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 <select
                   value={initialDocType}
                   onChange={(e) => setInitialDocType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#0F4C5C]"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#123B66]"
                 >
                   {DOCUMENT_TYPES.map((dt) => (
                     <option key={dt.value} value={dt.value}>
@@ -1195,7 +1195,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   type="file"
                   accept="application/pdf,image/jpeg,image/png"
                   onChange={(e) => setInitialDocFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0F4C5C]/10 file:text-[#0F4C5C] hover:file:bg-[#0F4C5C]/20"
+                  className="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#123B66]/10 file:text-[#123B66] hover:file:bg-[#123B66]/20"
                 />
               </div>
             </div>
@@ -1211,9 +1211,9 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             <button
               type="submit"
               disabled={submittingForm}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A192F] text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:bg-[#0F4C5C] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#08234A] text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:bg-[#123B66] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
             >
-              <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
+              <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
               {submittingForm
                 ? lang === 'pt'
                   ? 'A Submeter...'
@@ -1238,7 +1238,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           {myBundles.length === 0 ? (
             <div className="bg-white border border-gray-200 rounded-2xl p-14 text-center">
               <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-lg font-serif font-bold text-[#0A192F]">
+              <h3 className="text-lg font-serif font-bold text-[#08234A]">
                 {lang === 'pt' ? 'Ainda não tem empresas registadas' : 'You have no registered businesses yet'}
               </h3>
               <p className="text-xs text-gray-500 mt-1 max-w-md mx-auto mb-6">
@@ -1248,7 +1248,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               </p>
               <button
                 onClick={() => setSubTab('register')}
-                className="inline-flex items-center gap-2 bg-[#0A192F] text-white px-6 py-2.5 rounded-xl text-xs font-bold hover:bg-[#0F4C5C] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#08234A] text-white px-6 py-2.5 rounded-xl text-xs font-bold hover:bg-[#123B66] transition-colors"
               >
                 {lang === 'pt' ? 'Registar Primeira Empresa' : 'Register First Business'}
               </button>
@@ -1266,7 +1266,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   {/* Business Header */}
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-[#0F4C5C] text-xl overflow-hidden shrink-0">
+                      <div className="w-14 h-14 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-[#123B66] text-xl overflow-hidden shrink-0">
                         {business.logo_url ? (
                           <img src={business.logo_url} alt={business.name} className="w-full h-full object-cover" />
                         ) : (
@@ -1274,7 +1274,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         )}
                       </div>
                       <div>
-                        <h3 className="text-xl font-serif font-bold text-[#0A192F]">{business.name}</h3>
+                        <h3 className="text-xl font-serif font-bold text-[#08234A]">{business.name}</h3>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-1">
                           <span>{business.category}</span>
                           <span aria-hidden="true">·</span>
@@ -1346,8 +1346,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       </p>
                       {isEditableByOwner ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <label className="block border border-dashed border-gray-300 rounded-xl p-3 text-xs text-gray-600 cursor-pointer hover:border-[#0F4C5C]">
-                            <span className="font-semibold text-[#0A192F] block mb-1">
+                          <label className="block border border-dashed border-gray-300 rounded-xl p-3 text-xs text-gray-600 cursor-pointer hover:border-[#123B66]">
+                            <span className="font-semibold text-[#08234A] block mb-1">
                               {lang === 'pt' ? 'Carregar Logótipo (JPG/PNG/WEBP)' : 'Upload Logo'}
                             </span>
                             <input
@@ -1358,8 +1358,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                               className="w-full text-[11px]"
                             />
                           </label>
-                          <label className="block border border-dashed border-gray-300 rounded-xl p-3 text-xs text-gray-600 cursor-pointer hover:border-[#0F4C5C]">
-                            <span className="font-semibold text-[#0A192F] block mb-1">
+                          <label className="block border border-dashed border-gray-300 rounded-xl p-3 text-xs text-gray-600 cursor-pointer hover:border-[#123B66]">
+                            <span className="font-semibold text-[#08234A] block mb-1">
                               {lang === 'pt' ? 'Carregar Capa Institucional' : 'Upload Cover Photo'}
                             </span>
                             <input
@@ -1385,8 +1385,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="text-sm font-bold text-[#0A192F] flex items-center gap-2">
-                          <FileCheck2 className="w-4 h-4 text-[#0F4C5C]" />
+                        <h4 className="text-sm font-bold text-[#08234A] flex items-center gap-2">
+                          <FileCheck2 className="w-4 h-4 text-[#123B66]" />
                           {lang === 'pt'
                             ? 'Documentos de Verificação (Bucket Privado business-documents)'
                             : 'Verification Documents (Private Bucket)'}
@@ -1404,7 +1404,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           onChange={(e) =>
                             setUploadDocTypes((prev) => ({ ...prev, [business.id]: e.target.value }))
                           }
-                          className="px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#0F4C5C]"
+                          className="px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#123B66]"
                         >
                           {DOCUMENT_TYPES.map((dt) => (
                             <option key={dt.value} value={dt.value}>
@@ -1413,7 +1413,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           ))}
                         </select>
 
-                        <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold cursor-pointer hover:bg-[#0A192F] transition-colors whitespace-nowrap shrink-0">
+                        <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#123B66] text-white text-xs font-semibold cursor-pointer hover:bg-[#08234A] transition-colors whitespace-nowrap shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           {uploadingForId === business.id
                             ? lang === 'pt'
@@ -1461,7 +1461,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                 ] || doc.document_type;
                               return (
                                 <tr key={doc.id} className="hover:bg-gray-50/70">
-                                  <td className="py-3 px-4 font-medium text-[#0A192F]">{label}</td>
+                                  <td className="py-3 px-4 font-medium text-[#08234A]">{label}</td>
                                   <td className="py-3 px-4">
                                     <span
                                       className={`font-semibold ${
@@ -1486,7 +1486,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                     <button
                                       type="button"
                                       onClick={() => handlePreviewSignedDocument(doc)}
-                                      className="inline-flex items-center gap-1 text-[#0F4C5C] font-semibold hover:underline"
+                                      className="inline-flex items-center gap-1 text-[#123B66] font-semibold hover:underline"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
                                       {lang === 'pt' ? 'Link Assinado' : 'Signed View'}
@@ -1514,7 +1514,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
           <div className="flex items-center justify-between pb-5 border-b border-gray-100 mb-6">
             <div>
-              <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+              <h2 className="text-xl font-serif font-bold text-[#08234A]">
                 {lang === 'pt' ? 'Centro de Notificações Reais' : 'Notifications Center'}
               </h2>
               <p className="text-xs text-gray-500 mt-1">
@@ -1551,7 +1551,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 >
                   <div>
                     <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
-                      <span className="font-semibold text-[#0F4C5C]">{n.event_type}</span>
+                      <span className="font-semibold text-[#123B66]">{n.event_type}</span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">
                         {new Date(n.created_at).toLocaleString('pt-PT')}
@@ -1563,14 +1563,14 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         </>
                       )}
                     </div>
-                    <h4 className="text-sm font-bold text-[#0A192F]">{n.title}</h4>
+                    <h4 className="text-sm font-bold text-[#08234A]">{n.title}</h4>
                     {n.body && <p className="text-xs text-gray-600 mt-1">{n.body}</p>}
                   </div>
 
                   {!n.read_at && (
                     <button
                       onClick={() => handleMarkNotificationRead(n.id)}
-                      className="text-xs font-semibold text-[#0F4C5C] hover:underline whitespace-nowrap shrink-0"
+                      className="text-xs font-semibold text-[#123B66] hover:underline whitespace-nowrap shrink-0"
                     >
                       {lang === 'pt' ? 'Marcar como lida' : 'Mark as read'}
                     </button>
@@ -1593,7 +1593,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <p>{lang === 'pt'
                 ? 'A sua sessão não recebeu permissões de administrador ou supervisão. Confirme o perfil da conta e tente actualizar. Os dados de empresas e documentos continuam protegidos pelas políticas RLS.'
                 : 'Your session has no administrator or supervisor permissions. Confirm the account profile and refresh. Business and document data remain protected by RLS policies.'}</p>
-              <button type="button" onClick={() => void loadUserContext()} disabled={loading} className="mt-3 px-4 py-2 rounded-lg bg-[#0A192F] text-white text-xs font-semibold disabled:opacity-50">
+              <button type="button" onClick={() => void loadUserContext()} disabled={loading} className="mt-3 px-4 py-2 rounded-lg bg-[#08234A] text-white text-xs font-semibold disabled:opacity-50">
                 {lang === 'pt' ? 'Actualizar permissões' : 'Refresh permissions'}
               </button>
             </div>
@@ -1608,7 +1608,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
                 <div>
-                  <h2 className="text-xl font-serif font-bold text-[#0A192F]">
+                  <h2 className="text-xl font-serif font-bold text-[#08234A]">
                     {permissions.canMutateVerification
                       ? lang === 'pt'
                         ? 'Consola de Validação Administrativa (Administrador Global)'
@@ -1648,7 +1648,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       key={tab.id}
                       onClick={() => setAdminStatusFilter(tab.id as any)}
                       className={`px-3 py-1.5 rounded-md font-semibold transition-colors ${
-                        adminStatusFilter === tab.id ? 'bg-white text-[#0A192F] shadow-sm' : 'text-gray-600'
+                        adminStatusFilter === tab.id ? 'bg-white text-[#08234A] shadow-sm' : 'text-gray-600'
                       }`}
                     >
                       {tab.label}
@@ -1685,7 +1685,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mb-1">
-                            <span className="font-bold text-[#0A192F]">{business.country_code}</span>
+                            <span className="font-bold text-[#08234A]">{business.country_code}</span>
                             <span aria-hidden="true">·</span>
                             <span>{business.province}</span>
                             <span aria-hidden="true">·</span>
@@ -1695,7 +1695,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                               {new Date(business.created_at).toLocaleDateString('pt-PT')}
                             </span>
                           </div>
-                          <h3 className="text-lg font-serif font-bold text-[#0A192F]">{business.name}</h3>
+                          <h3 className="text-lg font-serif font-bold text-[#08234A]">{business.name}</h3>
                           <div className="mt-1">{renderStatusLabel(business.status, business.verification_status)}</div>
                         </div>
 
@@ -1734,13 +1734,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-gray-100 text-xs">
                           <div>
                             <span className="text-gray-500 block">NIF / Tax ID Privado:</span>
-                            <span className="font-mono font-bold text-[#0A192F]">
+                            <span className="font-mono font-bold text-[#08234A]">
                               {privateData?.nif || 'Não informado'}
                             </span>
                           </div>
                           <div>
                             <span className="text-gray-500 block">Alvará / Licença:</span>
-                            <span className="font-mono font-bold text-[#0A192F]">
+                            <span className="font-mono font-bold text-[#08234A]">
                               {privateData?.license_number || 'Não informado'}
                             </span>
                           </div>
@@ -1753,7 +1753,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                   setAdminReasons((prev) => ({ ...prev, [business.id]: e.target.value }))
                                 }
                                 placeholder="Justificação / nota de auditoria (opcional)..."
-                                className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0F4C5C]"
+                                className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#123B66]"
                               />
                             </div>
                           )}
@@ -1776,7 +1776,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded-lg text-xs"
                                 >
                                   <div>
-                                    <span className="font-semibold text-[#0A192F]">{doc.document_type}</span>
+                                    <span className="font-semibold text-[#08234A]">{doc.document_type}</span>
                                     <span className="mx-2 text-gray-400">·</span>
                                     <span
                                       className={`font-semibold ${
@@ -1793,7 +1793,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                                   <div className="flex items-center gap-2">
                                     <button
                                       onClick={() => handlePreviewSignedDocument(doc)}
-                                      className="text-[#0F4C5C] font-semibold hover:underline"
+                                      className="text-[#123B66] font-semibold hover:underline"
                                     >
                                       Ver Documento
                                     </button>
@@ -1832,9 +1832,9 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
                 <div className="flex items-center gap-2.5">
-                  <History className="w-5 h-5 text-[#0F4C5C]" />
+                  <History className="w-5 h-5 text-[#123B66]" />
                   <div>
-                    <h3 className="text-lg font-serif font-bold text-[#0A192F]">
+                    <h3 className="text-lg font-serif font-bold text-[#08234A]">
                       {lang === 'pt' ? 'Registo de Auditoria (access_audit · Append-Only)' : 'Audit Log (access_audit)'}
                     </h3>
                     <p className="text-xs text-gray-500">
@@ -1848,7 +1848,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 <select
                   value={auditCountryFilter}
                   onChange={(e) => handleFilterAuditCountry(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#0F4C5C]"
+                  className="px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white focus:outline-none focus:border-[#123B66]"
                 >
                   <option value="ALL">
                     {permissions.isStrictAdmin
@@ -1896,12 +1896,12 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           <td className="py-2.5 px-4 font-mono tabular-nums text-gray-600 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString('pt-PT')}
                           </td>
-                          <td className="py-2.5 px-4 font-semibold text-[#0A192F]">{log.action}</td>
+                          <td className="py-2.5 px-4 font-semibold text-[#08234A]">{log.action}</td>
                           <td className="py-2.5 px-4 font-mono text-gray-600">
                             {log.resource}
                             {log.resource_id ? ` (${log.resource_id.slice(0, 8)})` : ''}
                           </td>
-                          <td className="py-2.5 px-4 font-mono font-semibold text-[#0F4C5C]">
+                          <td className="py-2.5 px-4 font-mono font-semibold text-[#123B66]">
                             {log.country_code || '—'}
                           </td>
                           <td className="py-2.5 px-4 text-gray-500 max-w-xs truncate font-mono">
@@ -1924,7 +1924,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-gray-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#0A192F]">{previewDoc.label}</h3>
+                <h3 className="text-base font-serif font-bold text-[#08234A]">{previewDoc.label}</h3>
                 <p className="text-[11px] font-mono text-gray-500">{previewDoc.path} · URL Assinada (300s)</p>
               </div>
               <button
@@ -1957,14 +1957,14 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                 href={previewDoc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C5C] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B66] hover:underline"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 {lang === 'pt' ? 'Abrir em novo separador' : 'Open in new tab'}
               </a>
               <button
                 onClick={() => setPreviewDoc(null)}
-                className="px-5 py-2 rounded-lg bg-[#0A192F] text-white text-xs font-bold hover:bg-[#0F4C5C]"
+                className="px-5 py-2 rounded-lg bg-[#08234A] text-white text-xs font-bold hover:bg-[#123B66]"
               >
                 {lang === 'pt' ? 'Fechar' : 'Close'}
               </button>
