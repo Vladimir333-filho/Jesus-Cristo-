@@ -815,7 +815,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ex: Atlântico Logística & Comércio, Lda."
+                  placeholder={lang === "pt" ? "Ex: Atlântico Logística & Comércio, Lda." : "E.g. Atlantic Logistics & Trade, Ltd."}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                 />
               </div>
@@ -1106,7 +1106,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   required
                   value={nif}
                   onChange={(e) => setNif(e.target.value)}
-                  placeholder={scope === 'national' ? 'Ex: 5417000000' : 'Ex: ZA-REG-2026-0091'}
+                  placeholder={scope === 'national' ? (lang === "pt" ? "Ex: 5417000000" : "E.g. 5417000000") : (lang === "pt" ? "Ex: ZA-REG-2026-0091" : "E.g. ZA-REG-2026-0091")}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#123B66]"
                 />
               </div>
@@ -1124,7 +1124,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                   required
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
-                  placeholder={scope === 'national' ? 'Ex: ALV-LDA-2026-8841' : 'Ex: CIPC-2026/112233/07'}
+                  placeholder={scope === 'national' ? (lang === "pt" ? "Ex: ALV-LDA-2026-8841" : "E.g. ALV-LDA-2026-8841") : (lang === "pt" ? "Ex: CIPC-2026/112233/07" : "E.g. CIPC-2026/112233/07")}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#123B66]"
                 />
               </div>
