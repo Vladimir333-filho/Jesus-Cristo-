@@ -215,6 +215,17 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     await loadCRM(businessId);
   };
 
+  const reopenConversation = async (conversationId: string) => {
+    setSaving(true); setError(''); setNotice('');
+    const { error: updateError } = await supabase.from('conversations')
+      .update({ status: 'open', updated_at: new Date().toISOString() })
+      .eq('id', conversationId).eq('business_id', businessId);
+    setSaving(false);
+    if (updateError) { setError(updateError.message); return; }
+    setNotice(pt ? 'Conversa reaberta. Já pode responder ao cliente.' : 'Conversation reopened. You can now reply to the customer.');
+    await loadCRM(businessId);
+  };
+
   const addCustomer = async (event: React.FormEvent) => {
     event.preventDefault(); if (!businessId || customerName.trim().length < 2) return;
     setSaving(true); setError(''); setNotice('');
@@ -366,7 +377,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
             </div>
             {conversations.find(c=>c.id===activeConversationId)?.status === 'open'
               ? <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex gap-2"><textarea value={replyText} onChange={(e)=>setReplyText(e.target.value)} rows={2} maxLength={4000} required placeholder={pt?'Escreva uma resposta…':'Write a reply…'} className={inputClass+' resize-y'}/><button type="submit" disabled={saving||!replyText.trim()} className={buttonClass}>{saving?(pt?'A enviar…':'Sending…'):(pt?'Enviar':'Send')}</button></form>
-              : <p className="p-4 border-t border-gray-100 text-xs text-gray-500">{pt?'Esta conversa está encerrada ou bloqueada.':'This conversation is closed or blocked.'}</p>}
+              : <div className="p-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-gray-500">{pt?'Esta conversa está arquivada ou bloqueada.':'This conversation is archived or blocked.'}</p><button type="button" disabled={saving} onClick={()=>void reopenConversation(activeConversationId)} className={buttonClass}>{saving?(pt?'A reabrir…':'Reopening…'):(pt?'Reabrir conversa':'Reopen conversation')}</button></div>}
           </div>}
         </div>
       </div>}
