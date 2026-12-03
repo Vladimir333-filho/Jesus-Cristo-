@@ -297,6 +297,15 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
               </div>
             </section>}
 
+            {routes.length > 0 && <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Roteiros e itinerários' : 'Routes and itineraries'}</h2>
+              <div className="space-y-3">{routes.map((route)=><article key={route.id} className="rounded-2xl border border-gray-200 p-4">
+                <h3 className="font-bold text-[#0A192F]">{route.title}</h3>
+                <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{route.description}</p>
+                <div className="flex flex-wrap gap-3 text-xs text-gray-500 mt-3">{route.province && <span>{route.province}</span>}{route.duration_days !== null && <span>{route.duration_days} {pt?'dias':'days'}</span>}{route.price_aoa !== null && <span className="font-bold text-[#0F4C5C]">{Number(route.price_aoa).toLocaleString('pt-AO')} Kz</span>}</div>
+              </article>)}</div>
+            </section>}
+
             <section className="rounded-2xl border border-[#D4AF37]/40 bg-white p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-2"><Building2 className="w-5 h-5 text-[#B18B22]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Pedir informação, reserva ou compra' : 'Request information, booking or purchase'}</h2></div>
               <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie um pedido comercial associado a um produto, serviço ou à empresa. A empresa poderá responder e apresentar um orçamento.' : 'Send a business request for a product, service or the business in general. The business can reply and provide a quote.'}</p>
