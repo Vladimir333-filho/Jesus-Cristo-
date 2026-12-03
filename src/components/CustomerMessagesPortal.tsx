@@ -70,7 +70,8 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
 
   const sendReply = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!activeId || !reply.trim()) return;
+    const activeConversation = conversations.find(conversation => conversation.id === activeId);
+    if (!activeId || activeConversation?.status !== 'open' || !reply.trim()) return;
     setSending(true); setError(''); setNotice('');
     const { error: sendError } = await supabase.from('conversation_messages').insert({ conversation_id: activeId, sender_id: userId, body: reply.trim() });
     setSending(false);
@@ -111,7 +112,9 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
           <div className="flex-1 p-4 space-y-3 max-h-[480px] overflow-y-auto">
             {messages.length===0 ? <p className="text-sm text-gray-500">{pt ? 'Ainda sem mensagens.' : 'No messages yet.'}</p> : messages.map(m=><div key={m.id} className={m.sender_id===userId?'ml-auto max-w-[85%] rounded-2xl bg-[#0A192F] text-white p-3':'mr-auto max-w-[85%] rounded-2xl bg-gray-100 text-gray-800 p-3'}><p className="text-sm whitespace-pre-wrap">{m.body}</p><p className="text-[10px] opacity-60 mt-2">{new Date(m.created_at).toLocaleString()}</p></div>)}
           </div>
-          <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex gap-2"><textarea className={fieldClass+' resize-y'} rows={2} required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)} placeholder={pt ? 'Escreva uma mensagem…' : 'Write a message…'} /><button type="submit" disabled={sending||!reply.trim()} className="rounded-xl bg-[#0A192F] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{sending ? (pt?'A enviar…':'Sending…') : (pt?'Enviar':'Send')}</button></form>
+          {conversations.find(c=>c.id===activeId)?.status === 'open'
+            ? <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex gap-2"><textarea className={fieldClass+' resize-y'} rows={2} required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)} placeholder={pt ? 'Escreva uma mensagem…' : 'Write a message…'} /><button type="submit" disabled={sending||!reply.trim()} className="rounded-xl bg-[#0A192F] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{sending ? (pt?'A enviar…':'Sending…') : (pt?'Enviar':'Send')}</button></form>
+            : <p className="p-4 border-t border-gray-100 text-xs text-gray-500">{pt ? 'Esta conversa está arquivada ou bloqueada. Não é possível enviar novas mensagens.' : 'This conversation is archived or blocked. New messages cannot be sent.'}</p>}
         </>}
       </div>
     </div>
