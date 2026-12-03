@@ -271,6 +271,17 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
                   </div></article>)}</div>}
             </section>
 
+            <section>
+              <h2 className="text-lg font-bold text-[#0A192F] mb-3">{pt ? 'Rotas e roteiros comerciais' : 'Business routes and itineraries'}</h2>
+              {routes.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-sm text-gray-500">{pt ? 'Esta empresa ainda não tem rotas ou roteiros publicados.' : 'This business has no published routes or itineraries yet.'}</p> :
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{routes.map(route => <article key={route.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+                  <h3 className="font-bold text-[#0A192F]">{route.title}</h3>
+                  <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{route.description}</p>
+                  <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">{route.province && <span>{route.province}</span>}<span>{route.duration_days} {pt ? 'dia(s)' : 'day(s)'}</span></div>
+                  {route.price_aoa != null && <p className="text-sm font-bold text-[#0F4C5C] mt-3">{Number(route.price_aoa).toLocaleString('pt-AO')} Kz</p>}
+                </article>)}</div>}
+            </section>
+
             <section className="rounded-2xl border border-[#D4AF37]/40 bg-white p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-2"><Building2 className="w-5 h-5 text-[#B18B22]" /><h2 className="text-lg font-bold text-[#0A192F]">{pt ? 'Pedir informação, reserva ou compra' : 'Request information, booking or purchase'}</h2></div>
               <p className="text-sm text-gray-600 mb-4">{pt ? 'Envie um pedido comercial associado a um produto, serviço ou à empresa. A empresa poderá responder e apresentar um orçamento.' : 'Send a business request for a product, service or the business in general. The business can reply and provide a quote.'}</p>
