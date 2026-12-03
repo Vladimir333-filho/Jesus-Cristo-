@@ -19,6 +19,7 @@ declare global {
 
 type HCaptchaWidgetProps = {
   siteKey: string;
+  lang: 'pt' | 'en';
   resetKey: number;
   onVerify: (token: string) => void;
   onExpire: () => void;
@@ -60,7 +61,7 @@ function loadHCaptcha(): Promise<void> {
   });
 }
 
-export function HCaptchaWidget({ siteKey, resetKey, onVerify, onExpire, onError }: HCaptchaWidgetProps) {
+export function HCaptchaWidget({ siteKey, lang, resetKey, onVerify, onExpire, onError }: HCaptchaWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | number | null>(null);
   const callbacksRef = useRef({ onVerify, onExpire, onError });
@@ -80,6 +81,7 @@ export function HCaptchaWidget({ siteKey, resetKey, onVerify, onExpire, onError 
         if (cancelled || !containerRef.current || !window.hcaptcha) return;
         widgetIdRef.current = window.hcaptcha.render(containerRef.current, {
           sitekey: siteKey,
+          hl: lang === 'pt' ? 'pt' : 'en',
           callback: (token) => callbacksRef.current.onVerify(token),
           'expired-callback': () => callbacksRef.current.onExpire(),
           'error-callback': () => callbacksRef.current.onError(),
@@ -100,7 +102,7 @@ export function HCaptchaWidget({ siteKey, resetKey, onVerify, onExpire, onError 
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, lang]);
 
   useEffect(() => {
     if (widgetIdRef.current !== null && window.hcaptcha) {
@@ -112,8 +114,8 @@ export function HCaptchaWidget({ siteKey, resetKey, onVerify, onExpire, onError 
     return (
       <p className="text-xs text-red-700" role="alert">
         {siteKey.trim()
-          ? 'Não foi possível carregar o hCaptcha. Verifique a ligação e tente novamente.'
-          : 'Configuração hCaptcha pendente: falta a chave pública do widget.'}
+          ? (lang === 'pt' ? 'Não foi possível carregar o hCaptcha. Verifique a ligação e tente novamente.' : 'Could not load hCaptcha. Check your connection and try again.')
+          : (lang === 'pt' ? 'Configuração hCaptcha pendente: falta a chave pública do widget.' : 'hCaptcha configuration is pending: the public widget key is missing.')}
       </p>
     );
   }
