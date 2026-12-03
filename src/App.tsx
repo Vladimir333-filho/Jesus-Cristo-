@@ -52,19 +52,6 @@ export default function App() {
   const [selectedProvince, setSelectedProvince] = useState<string>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
-  const [publicCatalog, setPublicCatalog] = useState<any[]>([]);
-  const [publicRoutes, setPublicRoutes] = useState<any[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [contactSubject, setContactSubject] = useState('');
-  const [contactMessage, setContactMessage] = useState('');
-  const [contactBusy, setContactBusy] = useState(false);
-  const [contactFeedback, setContactFeedback] = useState('');
-  const [requestType, setRequestType] = useState<'inquiry' | 'booking' | 'purchase'>('inquiry');
-  const [requestItemId, setRequestItemId] = useState('');
-  const [requestQuantity, setRequestQuantity] = useState(1);
-  const [requestMessage, setRequestMessage] = useState('');
-  const [requestBusy, setRequestBusy] = useState(false);
-  const [requestFeedback, setRequestFeedback] = useState('');
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 
   // Derived filter options
@@ -130,133 +117,6 @@ export default function App() {
   };
 
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadPublicCatalog = async () => {
-      if (!selectedBusiness?.id) { setPublicCatalog([]); setPublicRoutes([]); return; }
-      setCatalogLoading(true);
-      const [catalogResult, routesResult] = await Promise.all([supabase
-        .from('business_catalog_items')
-        .select('id,item_type,name,description,category,price_aoa,price_mode,availability,image_url')
-        .eq('business_id', selectedBusiness.id)
-        .neq('availability', 'unavailable')
-        .order('is_featured', { ascending: false })
-        .order('display_order', { ascending: true }),
-        supabase.from('itinerary_businesses').select('itinerary_id,day_number,display_order,itineraries(id,title,description,province,duration_days,price_aoa,status)').eq('business_id', selectedBusiness.id).order('day_number', { ascending: true })
-      ]);
-      if (cancelled) return;
-      if (catalogResult.error) {
-        console.warn('Public catalog could not be loaded:', catalogResult.error.message);
-        setPublicCatalog([]);
-      } else {
-        setPublicCatalog(catalogResult.data || []);
-      }
-      if (routesResult.error) {
-        console.warn('Published business routes could not be loaded:', routesResult.error.message);
-        setPublicRoutes([]);
-      } else {
-        setPublicRoutes((routesResult.data || []).map((row: any) => row.itineraries).filter((route: any) => route && route.status === 'published'));
-      }
-      setCatalogLoading(false);
-    };
-    setContactFeedback('');
-    setContactSubject('');
-    setContactMessage('');
-    setRequestType('inquiry'); setRequestItemId(''); setRequestQuantity(1); setRequestMessage(''); setRequestFeedback('');
-    void loadPublicCatalog();
-    return () => { cancelled = true; };
-  }, [selectedBusiness?.id]);
-
-  const handleContactBusiness = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!selectedBusiness || !contactMessage.trim() || contactMessage.trim().length < 3) return;
-    if (!user?.id) {
-      setContactFeedback(lang === 'pt' ? 'Inicie sessão com uma conta de cliente para enviar uma mensagem.' : 'Sign in with a customer account to send a message.');
-      setAuthMode('signin');
-      setAuthModalOpen(true);
-      return;
-    }
-    setContactBusy(true);
-    setContactFeedback('');
-    try {
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles').select('role').eq('id', user.id).maybeSingle();
-      if (profileError) throw profileError;
-      if (profile?.role !== 'customer') {
-        setContactFeedback(lang === 'pt'
-          ? 'O contacto interno está disponível para contas Cliente. Entre com uma conta Cliente para iniciar a conversa.'
-          : 'Internal contact is available to Customer accounts. Sign in with a Customer account to start a conversation.');
-        return;
-      }
-      const { data: conversation, error: conversationError } = await supabase
-        .from('conversations')
-        .insert({
-          business_id: selectedBusiness.id,
-          customer_id: user.id,
-          subject: contactSubject.trim() || (lang === 'pt' ? 'Pedido de informação' : 'Information request'),
-          status: 'open'
-        })
-        .select('id')
-        .single();
-      if (conversationError || !conversation) throw conversationError || new Error('Conversation could not be created.');
-      const { error: messageError } = await supabase.from('conversation_messages').insert({
-        conversation_id: conversation.id,
-        sender_id: user.id,
-        body: contactMessage.trim()
-      });
-      if (messageError) throw messageError;
-      setContactMessage('');
-      setContactSubject('');
-      setContactFeedback(lang === 'pt'
-        ? 'Mensagem enviada. A empresa poderá responder através do seu painel de comunicação.'
-        : 'Message sent. The business can reply from its communication workspace.');
-      setSelectedBusiness(null);
-      setCurrentTab('customer_messages');
-    } catch (error: any) {
-      setContactFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar a mensagem.' : 'Could not send the message.'));
-    } finally {
-      setContactBusy(false);
-    }
-  };
-
-  const handleSubmitServiceRequest = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!selectedBusiness || requestMessage.trim().length < 3) return;
-    if (!user?.id) {
-      setRequestFeedback(lang === 'pt' ? 'Inicie sessão com uma conta Cliente para enviar um pedido.' : 'Sign in with a Customer account to submit a request.');
-      setAuthMode('signin'); setAuthModalOpen(true); return;
-    }
-    setRequestBusy(true); setRequestFeedback('');
-    try {
-      const { data: profile, error: profileError } = await supabase.from('profiles')
-        .select('role,full_name,phone').eq('id', user.id).maybeSingle();
-      if (profileError) throw profileError;
-      if (profile?.role !== 'customer') {
-        setRequestFeedback(lang === 'pt' ? 'Apenas contas Cliente podem enviar pedidos comerciais.' : 'Only Customer accounts can submit business requests.');
-        return;
-      }
-      const item = publicCatalog.find((entry) => entry.id === requestItemId);
-      const { error: requestError } = await supabase.from('customer_service_requests').insert({
-        customer_id: user.id,
-        business_id: selectedBusiness.id,
-        catalog_item_id: item?.id || null,
-        request_type: requestType,
-        item_name_snapshot: item?.name || null,
-        quantity: Math.max(1, Math.min(10000, Number(requestQuantity) || 1)),
-        customer_message: requestMessage.trim(),
-        customer_name_snapshot: profile.full_name,
-        customer_phone_snapshot: profile.phone || null,
-        customer_email_snapshot: user.email || null
-      });
-      if (requestError) throw requestError;
-      setRequestMessage(''); setRequestItemId(''); setRequestQuantity(1);
-      setSelectedBusiness(null); setCurrentTab('customer_messages');
-    } catch (error: any) {
-      setRequestFeedback(error?.message || (lang === 'pt' ? 'Não foi possível enviar o pedido.' : 'Could not submit the request.'));
-    } finally {
-      setRequestBusy(false);
-    }
-  };
 
   const signupCountries = activeCountries.length > 0 ? activeCountries : SIGNUP_COUNTRY_OPTIONS_FALLBACK;
 
@@ -955,6 +815,7 @@ export default function App() {
         <BusinessPublicProfile
           business={selectedBusiness}
           userId={user?.id || ''}
+          userEmail={user?.email || ''}
           lang={lang}
           onClose={() => setSelectedBusiness(null)}
           onOpenAuth={() => setAuthModalOpen(true)}
