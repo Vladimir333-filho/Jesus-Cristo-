@@ -820,7 +820,7 @@ export default function App() {
           onClose={() => setSelectedBusiness(null)}
           onOpenAuth={() => setAuthModalOpen(true)}
           onOpenCRM={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
-          onOpenMessages={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
+          onOpenMessages={() => { setSelectedBusiness(null); setCurrentTab('customer_messages'); }}
         />
       )}
 
