@@ -227,6 +227,18 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     await loadCRM(businessId);
   };
 
+  const archiveConversation = async (conversationId: string) => {
+    setSaving(true); setError(''); setNotice('');
+    const { error: updateError } = await supabase.from('conversations')
+      .update({ status: 'archived', updated_at: new Date().toISOString() })
+      .eq('id', conversationId).eq('business_id', businessId);
+    setSaving(false);
+    if (updateError) { setError(updateError.message); return; }
+    setReplyText('');
+    setNotice(pt ? 'Conversa arquivada. Pode reabri-la quando necessário.' : 'Conversation archived. You can reopen it when needed.');
+    await loadCRM(businessId);
+  };
+
   const addCustomer = async (event: React.FormEvent) => {
     event.preventDefault(); if (!businessId || customerName.trim().length < 2) return;
     setSaving(true); setError(''); setNotice('');
@@ -398,7 +410,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
               {chatLoading ? <p className="text-sm text-gray-500">{pt?'A carregar mensagens…':'Loading messages…'}</p> : chatMessages.length===0 ? <p className="text-sm text-gray-500">{pt?'Ainda sem mensagens nesta conversa.':'No messages in this conversation yet.'}</p> : chatMessages.map((message)=><div key={message.id} className={message.sender_id===userId?'ml-auto max-w-[85%] rounded-2xl bg-[#08234A] text-white p-3':'mr-auto max-w-[85%] rounded-2xl bg-gray-100 text-gray-800 p-3'}><p className="text-sm whitespace-pre-wrap">{message.body}</p><p className="text-[10px] opacity-60 mt-2">{new Date(message.created_at).toLocaleString(dateLocale)}</p></div>)}
             </div>
             {conversations.find(c=>c.id===activeConversationId)?.status === 'open'
-              ? <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex gap-2"><textarea value={replyText} onChange={(e)=>setReplyText(e.target.value)} rows={2} maxLength={4000} required placeholder={pt?'Escreva uma resposta…':'Write a reply…'} className={inputClass+' resize-y'}/><button type="submit" disabled={saving||!replyText.trim()} className={buttonClass}>{saving?(pt?'A enviar…':'Sending…'):(pt?'Enviar':'Send')}</button></form>
+              ? <form onSubmit={sendReply} className="p-4 border-t border-gray-100 flex flex-wrap gap-2"><textarea value={replyText} onChange={(e)=>setReplyText(e.target.value)} rows={2} maxLength={4000} required placeholder={pt?'Escreva uma resposta…':'Write a reply…'} className={inputClass+' resize-y flex-1 min-w-[180px]'}/><button type="submit" disabled={saving||!replyText.trim()} className={buttonClass}>{saving?(pt?'A enviar…':'Sending…'):(pt?'Enviar':'Send')}</button><button type="button" disabled={saving} onClick={()=>void archiveConversation(activeConversationId)} className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 disabled:opacity-50">{pt?'Arquivar':'Archive'}</button></form>
               : <div className="p-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-gray-500">{pt?'Esta conversa está arquivada ou bloqueada.':'This conversation is archived or blocked.'}</p><button type="button" disabled={saving} onClick={()=>void reopenConversation(activeConversationId)} className={buttonClass}>{saving?(pt?'A reabrir…':'Reopening…'):(pt?'Reabrir conversa':'Reopen conversation')}</button></div>}
           </div>}
         </div>
