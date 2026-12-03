@@ -805,8 +805,8 @@ export default function App() {
 
       {/* Full public company profile */}
       {selectedBusiness && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl relative border border-gray-100 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-40 bg-[#F8FAFC] overflow-y-auto">
+          <div className="bg-white min-h-screen max-w-7xl mx-auto w-full p-6 sm:p-10 shadow-none relative border-x border-gray-100">
             <button
               onClick={() => setSelectedBusiness(null)}
               className="absolute top-6 right-6 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 font-bold transition-colors"
