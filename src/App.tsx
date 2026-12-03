@@ -284,7 +284,7 @@ export default function App() {
               {loadingBusinesses ? (
                 <div className="text-center py-16 text-gray-400">
                   <div className="w-8 h-8 border-4 border-[#F2A900] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                  <p className="text-sm">A carregar empresas verificadas...</p>
+                  <p className="text-sm">{lang === 'pt' ? 'A carregar empresas verificadas...' : 'Loading verified businesses...'}</p>
                 </div>
               ) : filteredBusinesses.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
@@ -470,7 +470,7 @@ export default function App() {
             {loadingBusinesses ? (
               <div className="text-center py-16 text-gray-400">
                 <div className="w-8 h-8 border-4 border-[#F2A900] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                <p className="text-xs">A consultar base de dados Supabase...</p>
+                <p className="text-xs">{lang === 'pt' ? 'A consultar base de dados Supabase...' : 'Loading Supabase data...'}</p>
               </div>
             ) : filteredBusinesses.length === 0 ? (
               <div className="bg-white rounded-2xl shadow-xl p-16 text-center border border-gray-200">
@@ -649,7 +649,7 @@ export default function App() {
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Clientes Activos' : 'Active Customers'}</p>
                   <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
-                  <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
+                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'A aguardar dados reais' : 'Waiting for live data'}</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Encomendas / Pedidos' : 'Orders / Requests'}</p>
@@ -658,7 +658,7 @@ export default function App() {
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                   <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Documentos Legais' : 'Legal Documents'}</p>
-                  <p className="text-3xl font-bold text-emerald-400 mt-2">Seguro</p>
+                  <p className="text-3xl font-bold text-emerald-400 mt-2">{lang === 'pt' ? 'Seguro' : 'Secure'}</p>
                   <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'Bucket privado RLS' : 'Private RLS storage'}</p>
                 </div>
               </div>
@@ -776,7 +776,7 @@ export default function App() {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Email Corporativo</label>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">{lang === 'pt' ? 'Email Corporativo' : 'Business Email'}</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
                   <input
@@ -784,14 +784,14 @@ export default function App() {
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="ex: empresa@angolaconnect.africa"
+                    placeholder={lang === 'pt' ? 'ex: empresa@angolaconnect.africa' : 'e.g. company@angolaconnect.africa'}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Palavra-passe</label>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">{lang === 'pt' ? 'Palavra-passe' : 'Password'}</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
                   <input
