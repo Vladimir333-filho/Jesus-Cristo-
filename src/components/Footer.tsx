@@ -3,9 +3,10 @@ import { Handshake, TrendingUp, Globe2, Diamond, Shield, Mail, Phone, MapPin } f
 
 interface FooterProps {
   lang: 'pt' | 'en';
+  onNavigate: (tab: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ lang }) => {
+export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
   const pillars = [
     { icon: Handshake, title: lang === 'pt' ? 'Parcerias' : 'Partnerships', desc: lang === 'pt' ? 'Alianças comerciais estratégicas' : 'Strategic commercial alliances' },
     { icon: TrendingUp, title: lang === 'pt' ? 'Negócios' : 'Business', desc: lang === 'pt' ? 'Oportunidades de investimento real' : 'Real investment opportunities' },
@@ -60,10 +61,10 @@ export const Footer: React.FC<FooterProps> = ({ lang }) => {
               {lang === 'pt' ? 'Links Institucionais' : 'Institutional Links'}
             </h5>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><a href="#directory" className="hover:text-[#D4AF37] transition-colors">{lang === 'pt' ? 'Directório Verificado' : 'Verified Directory'}</a></li>
-              <li><a href="#opportunities" className="hover:text-[#D4AF37] transition-colors">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</a></li>
-              <li><a href="#investors" className="hover:text-[#D4AF37] transition-colors">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</a></li>
-              <li><a href="#delegations" className="hover:text-[#D4AF37] transition-colors">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</a></li>
+              <li><button type="button" onClick={() => onNavigate('directory')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Directório Verificado' : 'Verified Directory'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('opportunities')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('investors')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#D4AF37] transition-colors text-left">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</button></li>
             </ul>
           </div>
 
