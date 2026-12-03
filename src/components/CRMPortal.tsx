@@ -83,6 +83,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       setServiceRequests([]);
       if (profileRole === 'customer') {
         setLoading(true);
+        setError('');
         const [conversationResult, requestResult] = await Promise.all([
           supabase.from('conversations')
             .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
@@ -105,9 +106,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
         ]));
         if (businessIds.length) {
           const { data: publicBusinesses, error: businessNamesError } = await supabase
-            .from('businesses')
-            .select('id,name')
-            .in('id', businessIds);
+            .from('businesses').select('id,name').in('id', businessIds);
           if (businessNamesError) setError(businessNamesError.message);
           setBusinessNames(Object.fromEntries(
             (publicBusinesses || []).map((business: { id: string; name: string }) => [business.id, business.name])
@@ -120,13 +119,12 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
             ? current
             : (conversationRows[0]?.id || '')
         );
-        setLoading(false);
       } else {
         setConversations([]);
         setActiveConversationId('');
         setBusinessNames({});
-        setLoading(false);
       }
+      setLoading(false);
       return;
     }
 
@@ -155,8 +153,8 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     setLeads((leadRes.data || []) as Lead[]);
     setCatalog((catalogRes.data || []) as CatalogItem[]);
     const conversationRows = (conversationsRes.data || []) as Conversation[];
-    setConversations(conversationRows);
     const requestRows = (requestsRes.data || []) as ServiceRequest[];
+    setConversations(conversationRows);
     setServiceRequests(requestRows);
     setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
     setRequestQuotes(Object.fromEntries(requestRows.map((request) => [request.id, request.quoted_amount_aoa == null ? '' : String(request.quoted_amount_aoa)])));
