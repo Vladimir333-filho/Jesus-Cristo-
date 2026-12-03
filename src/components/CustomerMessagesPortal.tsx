@@ -69,6 +69,11 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
   useEffect(() => { void loadConversations(); }, [loadConversations]);
   useEffect(() => { void loadMessages(activeId); }, [activeId, loadMessages]);
 
+  const refreshInbox = async () => {
+    await loadConversations();
+    if (activeId) await loadMessages(activeId);
+  };
+
   const sendReply = async (event: React.FormEvent) => {
     event.preventDefault();
     const activeConversation = conversations.find(conversation => conversation.id === activeId);
@@ -104,7 +109,7 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
     </section>
     <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-5">
       <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-        <div className="p-4 border-b border-gray-100 font-bold text-[#08234A]">{pt ? 'Conversas' : 'Conversations'} ({conversations.length})</div>
+        <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-2"><span className="font-bold text-[#08234A]">{pt ? 'Conversas' : 'Conversations'} ({conversations.length})</span><button type="button" disabled={loading||sending} onClick={()=>void refreshInbox()} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#08234A] disabled:opacity-50">{pt?'Actualizar':'Refresh'}</button></div>
         {conversations.length === 0 ? <p className="p-6 text-sm text-gray-500">{pt ? 'Ainda não iniciou nenhuma conversa. Visite o Directório e contacte uma empresa verificada.' : 'No conversations yet. Visit the Directory and contact a verified business.'}</p> : conversations.map(c => <button type="button" key={c.id} onClick={() => setActiveId(c.id)} className={activeId===c.id ? 'w-full text-left p-4 border-b border-gray-100 bg-[#F2A900]/10' : 'w-full text-left p-4 border-b border-gray-100 hover:bg-gray-50'}><p className="font-semibold text-sm text-[#08234A]">{businessNames[c.business_id] || (pt ? 'Empresa' : 'Business')}</p><p className="text-xs text-gray-600 mt-1">{c.subject}</p><p className="text-[10px] text-gray-400 mt-2">{new Date(c.last_message_at || c.created_at).toLocaleString(dateLocale)}</p></button>)}
       </aside>
       <div className="rounded-2xl border border-gray-200 bg-white min-h-[430px] flex flex-col">
