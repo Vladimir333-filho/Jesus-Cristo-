@@ -25,7 +25,7 @@ export const HeroCinematic: React.FC<HeroCinematicProps> = ({ onExplore, onRegis
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight leading-tight">
               {lang === 'pt' ? 'Conectando Mercados.' : 'Connecting Markets.'} <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A900] via-amber-200 to-yellow-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A900] via-[#FFD36A] to-[#C88700]">
                 {lang === 'pt' ? 'Criando Oportunidades.' : 'Creating Opportunities.'}
               </span>
             </h1>
@@ -39,7 +39,7 @@ export const HeroCinematic: React.FC<HeroCinematicProps> = ({ onExplore, onRegis
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
               <button
                 onClick={onExplore}
-                className="w-full sm:w-auto flex items-center justify-center gap-3 bg-gradient-to-r from-[#F2A900] to-amber-600 text-[#08234A] px-7 py-4 rounded-xl font-bold text-sm sm:text-base shadow-xl hover:brightness-110 transition-all transform hover:-translate-y-0.5 whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 bg-gradient-to-r from-[#F2A900] to-[#C88700] text-[#08234A] px-7 py-4 rounded-xl font-bold text-sm sm:text-base shadow-xl hover:brightness-110 transition-all transform hover:-translate-y-0.5 whitespace-nowrap shrink-0"
               >
                 {lang === 'pt' ? 'Explorar Directório Verificado' : 'Explore Verified Directory'}
                 <ArrowRight className="w-5 h-5" />
