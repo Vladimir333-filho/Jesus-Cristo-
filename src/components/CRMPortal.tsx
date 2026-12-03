@@ -158,6 +158,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     });
     setSaving(false);
     if (sendError) { setError(sendError.message); return; }
+    await supabase.from('conversations').update({ last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', activeConversationId);
     setReplyText('');
     setNotice(pt ? 'Resposta enviada.' : 'Reply sent.');
     await loadMessages(activeConversationId);
@@ -229,7 +230,6 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
       {[{label:pt?'Leads recebidos':'Incoming leads',value:leads.length},{label:pt?'Clientes activos':'Active customers',value:activeCount},{label:pt?'Itens no catálogo':'Catalog items',value:catalog.length}].map((item) => <div key={item.label} className="rounded-2xl bg-[#0A192F] text-white p-5"><p className="text-xs text-gray-300">{item.label}</p><p className="text-3xl font-bold text-[#D4AF37] mt-2">{item.value}</p></div>)}
     </div>
-    </>}
     </>}
     <div className="flex flex-wrap gap-2 mb-5">
       {profileRole !== 'customer' && ([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'},{id:'requests',label:pt?'Pedidos de clientes':'Customer requests'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}</button>)}
