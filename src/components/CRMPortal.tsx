@@ -64,7 +64,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     const role = profile?.role || null;
     setProfileRole(role);
     if (role === 'customer') {
-      setBusinesses([]); setBusinessId(''); setSection('messages'); setLoading(false); return;
+      setBusinesses([]); setBusinessId(''); setSection('requests'); setLoading(false); return;
     }
     const { data, error: queryError } = await supabase.from('businesses')
       .select('id,name').eq('owner_id', userId).order('created_at', { ascending: false });
@@ -79,19 +79,34 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     if (!id) {
       setCustomers([]); setLeads([]); setCatalog([]); setServiceRequests([]);
       if (profileRole === 'customer') {
-        const { data: customerConversations, error: conversationError } = await supabase.from('conversations')
-          .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
-          .eq('customer_id', userId).order('last_message_at', { ascending: false });
-        if (conversationError) setError(conversationError.message);
-        const rows = (customerConversations || []) as Conversation[];
-        setConversations(rows);
-        const businessIds = Array.from(new Set(rows.map((conversation) => conversation.business_id)));
+        const [conversationResult, requestResult] = await Promise.all([
+          supabase.from('conversations')
+            .select('id,business_id,customer_id,customer_name,subject,status,last_message_at,created_at')
+            .eq('customer_id', userId).order('last_message_at', { ascending: false }),
+          supabase.from('customer_service_requests')
+            .select('id,business_id,customer_id,catalog_item_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,customer_name_snapshot,customer_phone_snapshot,customer_email_snapshot,created_at,updated_at')
+            .eq('customer_id', userId).order('created_at', { ascending: false }),
+        ]);
+        if (conversationResult.error) setError(conversationResult.error.message);
+        if (requestResult.error) setError(requestResult.error.message);
+        const conversationRows = (conversationResult.data || []) as Conversation[];
+        const requestRows = (requestResult.data || []) as ServiceRequest[];
+        setConversations(conversationRows);
+        setServiceRequests(requestRows);
+        const businessIds = Array.from(new Set([
+          ...conversationRows.map((conversation) => conversation.business_id),
+          ...requestRows.map((request) => request.business_id),
+        ]));
         if (businessIds.length) {
           const { data: publicBusinesses, error: businessNamesError } = await supabase.from('businesses')
             .select('id,name').in('id', businessIds);
           if (businessNamesError) setError(businessNamesError.message);
           setBusinessNames(Object.fromEntries((publicBusinesses || []).map((business: { id: string; name: string }) => [business.id, business.name])));
         } else {
+          setBusinessNames({});
+        }
+        setActiveConversationId((current) => conversationRows.some((conversation) => conversation.id === current) ? current : (conversationRows[0]?.id || ''));
+      } else {
           setBusinessNames({});
         }
         setActiveConversationId((current) => rows.some((conversation) => conversation.id === current) ? current : (rows[0]?.id || ''));
@@ -129,6 +144,13 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
 
   const activeCount = useMemo(() => customers.filter((c) => c.status === 'active').length, [customers]);
+  const serviceRequestStatusLabel = (status: ServiceRequest['status']) => ({
+    pending: pt ? 'Pendente' : 'Pending',
+    confirmed: pt ? 'Confirmado' : 'Confirmed',
+    rejected: pt ? 'Recusado' : 'Rejected',
+    cancelled: pt ? 'Cancelado' : 'Cancelled',
+    completed: pt ? 'Concluído' : 'Completed',
+  }[status]);
 
   const loadMessages = useCallback(async (conversationId: string) => {
     if (!conversationId) { setChatMessages([]); return; }
@@ -246,12 +268,21 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     </div>}
     <div className="flex flex-wrap gap-2 mb-5">
       {profileRole !== 'customer' && ([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'},{id:'requests',label:pt?'Pedidos de clientes':'Customer requests'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}</button>)}
+      {profileRole === 'customer' && <button onClick={() => setSection('requests')} className={section==='requests' ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{pt?'Pedidos comerciais':'Business requests'} ({serviceRequests.length})</button>}
       <button onClick={() => setSection('messages')} className={section==='messages' ? 'rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-[#0A192F]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{pt?'Mensagens':'Messages'} ({conversations.length})</button>
     </div>
     {loading ? <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">{pt?'A carregar dados…':'Loading data…'}</div> : (!businessId && profileRole !== 'customer') ? null : <div className="space-y-5">
       {section==='leads' && <div className="space-y-3">{leads.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem contactos recebidos.':'No incoming leads yet.'}</div> : leads.map((lead) => <article key={lead.id} className="rounded-2xl border border-gray-200 bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-[#0A192F]">{lead.contact_name}</h3><p className="text-xs text-gray-500 mt-1">{lead.contact_email || lead.contact_phone || lead.country || '—'} · {new Date(lead.created_at).toLocaleDateString()}</p></div><select aria-label={pt?'Estado do lead':'Lead status'} className="rounded-lg border border-gray-200 px-3 py-2 text-xs" value={lead.status} onChange={(e)=>void updateLead(lead.id,e.target.value as Lead['status'])}><option value="new">Novo</option><option value="contacted">Contactado</option><option value="qualified">Qualificado</option><option value="closed">Concluído</option><option value="spam">Spam</option></select></div>{lead.subject && <p className="text-sm font-semibold mt-3">{lead.subject}</p>}<p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{lead.message}</p><p className="text-[11px] uppercase tracking-wide text-gray-400 mt-3">{lead.source} · {pt?'Prioridade':'Priority'}: {lead.priority}</p></article>)}</div>}
       {section==='customers' && <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5"><div className="space-y-3">{customers.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem clientes registados.':'No customers registered yet.'}</div> : customers.map((customer)=><article key={customer.id} className="rounded-2xl border border-gray-200 bg-white p-4"><div className="flex justify-between gap-3"><div><h3 className="font-bold text-[#0A192F]">{customer.full_name}</h3><p className="text-xs text-gray-500 mt-1">{customer.company_name || customer.email || customer.phone || '—'}</p></div><span className="text-[11px] rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 h-fit">{customer.segment}</span></div></article>)}</div><form onSubmit={addCustomer} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3 h-fit"><h3 className="font-bold text-[#0A192F]">{pt?'Adicionar cliente':'Add customer'}</h3><input className={inputClass} required minLength={2} maxLength={160} value={customerName} onChange={(e)=>setCustomerName(e.target.value)} placeholder={pt?'Nome completo *':'Full name *'}/><input className={inputClass} type="email" value={customerEmail} onChange={(e)=>setCustomerEmail(e.target.value)} placeholder="Email"/><input className={inputClass} value={customerPhone} onChange={(e)=>setCustomerPhone(e.target.value)} placeholder={pt?'Telefone':'Phone'}/><button className={buttonClass+' w-full'} disabled={saving}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Registar cliente':'Save customer')}</button></form></div>}
-      {section==='requests' && <div className="space-y-4">
+      {section==='requests' && (profileRole === 'customer' ? <div className="space-y-4">
+        {serviceRequests.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não enviou pedidos comerciais a empresas.':'You have not sent business requests yet.'}</div> :
+          serviceRequests.map((request)=><article key={request.id} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{request.request_type==='purchase'?(pt?'Pedido de compra':'Purchase request'):request.request_type==='booking'?(pt?'Pedido de reserva':'Booking request'):(pt?'Pedido de informação':'Information request')}</p><h3 className="font-bold text-[#0A192F] mt-1">{businessNames[request.business_id] || (pt?'Empresa':'Business')}</h3><p className="text-xs text-gray-500 mt-1">{request.item_name_snapshot || (pt?'Pedido geral':'General request')} · {new Date(request.created_at).toLocaleString()}</p></div><span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-semibold">{serviceRequestStatusLabel(request.status)}</span></div>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{request.customer_message}</p>
+            {request.business_response ? <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><p className="text-[10px] uppercase tracking-widest font-bold text-emerald-800 mb-1">{pt?'Resposta da empresa':'Business response'}</p><p className="text-sm text-emerald-950 whitespace-pre-wrap">{request.business_response}</p></div> : <p className="text-xs text-gray-500">{pt?'A empresa ainda não respondeu a este pedido.':'The business has not responded to this request yet.'}</p>}
+            {request.quoted_amount_aoa !== null && <p className="text-sm font-bold text-[#0F4C5C]">{pt?'Orçamento apresentado':'Quote received'}: {Number(request.quoted_amount_aoa).toLocaleString('pt-AO')} Kz</p>}
+          </article>)}
+      </div> : {section==='requests' && <div className="space-y-4">
         {serviceRequests.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem pedidos de clientes. Os pedidos enviados no perfil público aparecerão aqui.':'No customer requests yet. Requests sent from the public profile will appear here.'}</div> :
           serviceRequests.map((request)=><article key={request.id} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-widest text-[#B18B22]">{request.request_type==='purchase'?(pt?'Pedido de compra':'Purchase request'):request.request_type==='booking'?(pt?'Pedido de reserva':'Booking request'):(pt?'Pedido de informação':'Information request')}</p><h3 className="font-bold text-[#0A192F] mt-1">{request.customer_name_snapshot || (pt?'Cliente':'Customer')}</h3><p className="text-xs text-gray-500 mt-1">{request.item_name_snapshot || (pt?'Pedido geral':'General enquiry')} · {new Date(request.created_at).toLocaleString()}</p></div><span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-semibold">{request.status}</span></div>
@@ -261,7 +292,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
             <label className="block text-xs font-semibold text-gray-600">{pt?'Orçamento em Kz (opcional)':'Quote in AOA (optional)'}<input type="number" min="0" step="0.01" value={requestQuotes[request.id] ?? ''} onChange={(e)=>setRequestQuotes((current)=>({...current,[request.id]:e.target.value}))} className={inputClass+' mt-1'} placeholder="0.00" /></label>
             <div className="flex flex-wrap items-center justify-between gap-3"><select className="rounded-lg border border-gray-200 px-3 py-2 text-sm" value={request.status} onChange={(e)=>setServiceRequests((current)=>current.map((item)=>item.id===request.id?{...item,status:e.target.value as ServiceRequest['status']}:item))}><option value="pending">{pt?'Pendente':'Pending'}</option><option value="confirmed">{pt?'Confirmado':'Confirmed'}</option><option value="rejected">{pt?'Recusado':'Rejected'}</option><option value="cancelled">{pt?'Cancelado':'Cancelled'}</option><option value="completed">{pt?'Concluído':'Completed'}</option></select><button type="button" className={buttonClass} disabled={saving} onClick={()=>void updateServiceRequest(request.id,request.status)}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Guardar resposta':'Save response')}</button></div>
           </article>)}
-      </div>}
+      </div>})}
       {section==='messages' && <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-5">
         <aside className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
           <div className="p-4 border-b border-gray-100"><h3 className="font-bold text-[#0A192F]">{pt?'Caixa de entrada':'Inbox'}</h3><p className="text-xs text-gray-500 mt-1">{conversations.length} {pt?'conversas':'conversations'}</p></div>
