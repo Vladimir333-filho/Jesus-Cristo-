@@ -803,7 +803,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Company Profile Detail Modal */}
+      {/* Full public company profile */}
       {selectedBusiness && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl relative border border-gray-100 max-h-[90vh] overflow-y-auto">
@@ -934,7 +934,7 @@ export default function App() {
                 onClick={() => setSelectedBusiness(null)}
                 className="bg-[#0A192F] text-white px-6 py-2.5 rounded-xl text-xs font-bold hover:bg-[#0F4C5C] transition-colors"
               >
-                {lang === 'pt' ? 'Fechar Perfil' : 'Close Profile'}
+                {lang === 'pt' ? 'Voltar ao Directório' : 'Back to Directory'}
               </button>
             </div>
           </div>
@@ -942,7 +942,7 @@ export default function App() {
       )}
 
       {/* Footer */}
-      <Footer lang={lang} />
+      <Footer lang={lang} onNavigate={setCurrentTab} />
 
     </div>
   );
