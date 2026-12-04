@@ -200,6 +200,28 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   useEffect(() => { void loadMessages(activeConversationId); }, [activeConversationId, loadMessages]);
 
+  useEffect(() => {
+    if (!userId || (profileRole !== 'customer' && !businessId)) return;
+    const channel = supabase.channel(`crm-inbox-${userId}-${businessId || 'customer'}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'conversations',
+        filter: profileRole === 'customer' ? `customer_id=eq.${userId}` : `business_id=eq.${businessId}`
+      }, () => { void loadCRM(businessId); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, profileRole, businessId, loadCRM]);
+
+  useEffect(() => {
+    if (!activeConversationId) return;
+    const channel = supabase.channel(`crm-messages-${userId}-${activeConversationId}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'conversation_messages',
+        filter: `conversation_id=eq.${activeConversationId}`
+      }, () => { void loadMessages(activeConversationId); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, activeConversationId, loadMessages]);
+
   const refreshInbox = async () => {
     await loadCRM(businessId);
     if (activeConversationId) await loadMessages(activeConversationId);
