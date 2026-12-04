@@ -42,7 +42,7 @@ export default function App() {
   const [signupCountryCode, setSignupCountryCode] = useState('AO');
   const [phoneInput, setPhoneInput] = useState('');
   const [activeCountries, setActiveCountries] = useState<Country[]>([]);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'recovery' | 'updatePassword'>('signin');
   const [authMessage, setAuthMessage] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
@@ -83,8 +83,14 @@ export default function App() {
       setUser(session?.user ?? null);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthMode('updatePassword');
+        setPasswordInput('');
+        setAuthMessage(lang === 'pt' ? 'Defina uma nova palavra-passe para a sua conta.' : 'Set a new password for your account.');
+        setAuthModalOpen(true);
+      }
     });
 
     fetchVerifiedBusinesses();
@@ -130,25 +136,36 @@ export default function App() {
     if (authSubmitInFlightRef.current) return;
     setAuthMessage('');
 
-    if (!captchaToken) {
+    const requiresCaptcha = authMode !== 'updatePassword';
+    if (requiresCaptcha && !captchaToken) {
       setAuthMessage(lang === 'pt' ? 'Conclua a verificação de segurança antes de continuar.' : 'Complete the security check before continuing.');
       return;
     }
     authSubmitInFlightRef.current = true;
     setIsAuthSubmitting(true);
 
-    if (!supabaseConfigStatus.configured) {
-      setAuthMessage(
-        supabaseConfigStatus.reason ||
-          (lang === 'pt'
-            ? 'Configuração Supabase em falta. Configure VITE_SUPABASE_ANON_KEY.'
-            : 'Supabase configuration missing. Configure VITE_SUPABASE_ANON_KEY.')
-      );
-      return;
-    }
-
     try {
-      if (authMode === 'signin') {
+      if (!supabaseConfigStatus.configured) {
+        throw new Error(supabaseConfigStatus.reason || (lang === 'pt' ? 'Configuração Supabase em falta.' : 'Supabase configuration missing.'));
+      }
+
+      if (authMode === 'recovery') {
+        const { error } = await supabase.auth.resetPasswordForEmail(emailInput.trim(), {
+          redirectTo: window.location.origin,
+          captchaToken,
+        });
+        if (error) throw error;
+        setAuthMessage(lang === 'pt'
+          ? 'Se existir uma conta com este email, receberá uma mensagem com o link para redefinir a palavra-passe. Verifique também o spam.'
+          : 'If an account exists for this email, a password reset link will be sent. Please also check spam.');
+      } else if (authMode === 'updatePassword') {
+        if (passwordInput.length < 8) throw new Error(lang === 'pt' ? 'A nova palavra-passe deve ter pelo menos 8 caracteres.' : 'The new password must be at least 8 characters.');
+        const { error } = await supabase.auth.updateUser({ password: passwordInput });
+        if (error) throw error;
+        setPasswordInput('');
+        setAuthMessage(lang === 'pt' ? 'Palavra-passe actualizada. Já pode entrar na sua conta.' : 'Password updated. You can now sign in.');
+        setAuthMode('signin');
+      } else if (authMode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailInput.trim(),
           password: passwordInput,
@@ -698,7 +715,11 @@ export default function App() {
               <h3 className="text-2xl font-serif font-bold text-[#08234A]">
                 {authMode === 'signin'
                   ? lang === 'pt' ? 'Iniciar Sessão' : 'Sign In'
-                  : lang === 'pt' ? 'Registar Nova Conta' : 'Create Account'}
+                  : authMode === 'signup'
+                    ? lang === 'pt' ? 'Registar Nova Conta' : 'Create Account'
+                    : authMode === 'recovery'
+                      ? lang === 'pt' ? 'Recuperar Palavra-passe' : 'Recover Password'
+                      : lang === 'pt' ? 'Definir Nova Palavra-passe' : 'Set New Password'}
               </h3>
               <p className="text-xs text-gray-500 mt-1">Angola Connect Africa Business Portal</p>
             </div>
@@ -775,7 +796,7 @@ export default function App() {
                 </>
               )}
 
-              <div>
+              {authMode !== 'updatePassword' && <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase mb-1">{lang === 'pt' ? 'Email Corporativo' : 'Business Email'}</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
@@ -788,25 +809,25 @@ export default function App() {
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 </div>
-              </div>
+              </div>}
 
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">{lang === 'pt' ? 'Palavra-passe' : 'Password'}</label>
+              {authMode !== 'recovery' && <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">{authMode === 'updatePassword' ? (lang === 'pt' ? 'Nova palavra-passe' : 'New password') : (lang === 'pt' ? 'Palavra-passe' : 'Password')}</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={authMode === 'updatePassword' ? 8 : 6}
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="••••••••"
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123B66]"
                   />
                 </div>
-              </div>
+              </div>}
 
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+              {authMode !== 'updatePassword' && <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
                 <p className="mb-3 text-xs font-semibold text-gray-700">
                   {lang === 'pt' ? 'Verificação de segurança' : 'Security verification'}
                 </p>
@@ -821,29 +842,35 @@ export default function App() {
                     setAuthMessage(lang === 'pt' ? 'Não foi possível carregar a verificação. Actualize a página e tente novamente.' : 'The security check could not load. Refresh the page and try again.');
                   }}
                 />
-              </div>
+              </div>}
 
               <button
                 type="submit"
                 disabled={!supabaseConfigStatus.configured || isAuthSubmitting || !captchaToken}
                 className="w-full bg-[#08234A] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#123B66] transition-colors disabled:opacity-50"
               >
-                {isAuthSubmitting ? (lang === 'pt' ? 'A processar...' : 'Processing...') : authMode === 'signin' ? (lang === 'pt' ? 'Entrar no Sistema' : 'Sign In') : (lang === 'pt' ? 'Criar Registo' : 'Create Account')}
+                {isAuthSubmitting ? (lang === 'pt' ? 'A processar...' : 'Processing...') : authMode === 'signin' ? (lang === 'pt' ? 'Entrar no Sistema' : 'Sign In') : authMode === 'signup' ? (lang === 'pt' ? 'Criar Registo' : 'Create Account') : authMode === 'recovery' ? (lang === 'pt' ? 'Enviar link de recuperação' : 'Send recovery link') : (lang === 'pt' ? 'Actualizar palavra-passe' : 'Update password')}
               </button>
             </form>
+
+            {authMode === 'signin' && <div className="text-center mt-3">
+              <button type="button" onClick={() => { setAuthMessage(''); setAuthMode('recovery'); setCaptchaToken(''); setCaptchaResetKey((current) => current + 1); }} className="text-xs font-semibold text-[#123B66] hover:underline">
+                {lang === 'pt' ? 'Esqueci-me da palavra-passe' : 'Forgot password?'}
+              </button>
+            </div>}
 
             <div className="text-center mt-6 pt-4 border-t border-gray-100">
               <button
                 type="button"
                 onClick={() => {
                   setAuthMessage('');
-                  setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                  setAuthMode(authMode === 'signup' || authMode === 'recovery' || authMode === 'updatePassword' ? 'signin' : 'signup');
                 }}
                 className="text-xs font-semibold text-[#123B66] hover:underline"
               >
                 {authMode === 'signin'
                   ? lang === 'pt' ? 'Não tem conta? Registe-se agora' : 'No account? Register now'
-                  : lang === 'pt' ? 'Já tem conta? Iniciar sessão' : 'Already registered? Sign in'}
+                  : lang === 'pt' ? 'Voltar ao início de sessão' : 'Back to sign in'}
               </button>
             </div>
           </div>
