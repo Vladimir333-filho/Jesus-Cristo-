@@ -69,6 +69,28 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
   useEffect(() => { void loadConversations(); }, [loadConversations]);
   useEffect(() => { void loadMessages(activeId); }, [activeId, loadMessages]);
 
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase.channel(`customer-inbox-${userId}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'conversations',
+        filter: `customer_id=eq.${userId}`
+      }, () => { void loadConversations(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, loadConversations]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    const channel = supabase.channel(`customer-messages-${userId}-${activeId}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'conversation_messages',
+        filter: `conversation_id=eq.${activeId}`
+      }, () => { void loadMessages(activeId); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, activeId, loadMessages]);
+
   const refreshInbox = async () => {
     await loadConversations();
     if (activeId) await loadMessages(activeId);
