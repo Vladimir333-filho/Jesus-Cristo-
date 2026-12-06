@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#08234A] border-b border-gray-800 px-4 pt-2 pb-6 space-y-2">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
             return (
