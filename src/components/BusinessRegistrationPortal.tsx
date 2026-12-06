@@ -169,9 +169,10 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     try {
       const perms = await fetchCurrentUserPermissions(user.id);
       setPermissions(perms);
+      if (perms.isStrictAdmin && (subTab === 'register' || subTab === 'my_businesses')) setSubTab('admin_verification');
 
       const [bundles, notifs] = await Promise.all([
-        fetchMyBusinessBundles(user.id),
+        perms.isStrictAdmin ? Promise.resolve([] as OwnerBusinessBundle[]) : fetchMyBusinessBundles(user.id),
         fetchUserNotifications(user.id).catch(() => [] as NotificationItem[]),
       ]);
 
@@ -267,6 +268,11 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
 
   const handleSubmitRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (permissions.isStrictAdmin) {
+      setFeedback({ type: 'error', text: lang === 'pt' ? 'A conta ADM administra a plataforma e não pode criar empresas.' : 'The platform admin manages the platform and cannot register businesses.' });
+      setSubTab('admin_verification');
+      return;
+    }
     if (!user?.id) {
       onOpenAuth();
       return;
@@ -589,15 +595,15 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-gray-200 mb-8">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#123B66]">
-            {lang === 'pt' ? 'Conformidade Empresarial · Angola & África' : 'Enterprise Compliance · Angola & Africa'}
+            {permissions.isStrictAdmin ? (lang === 'pt' ? 'Governação da Plataforma' : 'Platform Governance') : (lang === 'pt' ? 'Conformidade Empresarial · Angola & África' : 'Enterprise Compliance · Angola & Africa')}
           </p>
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#08234A] mt-2">
-            {lang === 'pt' ? 'Registo & Verificação Empresarial' : 'Business Registration & Verification'}
+            {permissions.isStrictAdmin ? (lang === 'pt' ? 'Administração da Plataforma' : 'Platform Administration') : (lang === 'pt' ? 'Registo & Verificação Empresarial' : 'Business Registration & Verification')}
           </h1>
           <p className="text-sm text-gray-600 mt-2 max-w-2xl">
-            {lang === 'pt'
-              ? 'Submeta a sua empresa nacional ou internacional, envie documentação legal para o cofre privado e acompanhe a validação administrativa para integração automática no Directório.'
-              : 'Register your national or international company, upload legal documents to the private vault, and track administrative approval for automatic Directory publishing.'}
+            {permissions.isStrictAdmin
+              ? (lang === 'pt' ? 'Controle a validação, supervisione os processos, consulte auditorias e mantenha a integridade da plataforma. A conta ADM não cria empresas.' : 'Control verification, supervise workflows, review audit records and maintain platform integrity. The admin account does not register businesses.')
+              : (lang === 'pt' ? 'Submeta a sua empresa nacional ou internacional, envie documentação legal para o cofre privado e acompanhe a validação administrativa para integração automática no Directório.' : 'Register your national or international company, upload legal documents to the private vault, and track administrative approval for automatic Directory publishing.')}
           </p>
         </div>
 
@@ -620,6 +626,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
 
       {/* Segmented Navigation Bar */}
       <div className="flex flex-wrap items-center gap-2 p-1.5 bg-gray-100 rounded-xl mb-8 w-fit">
+        {!permissions.isStrictAdmin && (
         <button
           onClick={() => setSubTab('register')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
@@ -636,6 +643,9 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             : 'Register Business'}
         </button>
 
+        )}
+
+        {!permissions.isStrictAdmin && (
         <button
           onClick={() => setSubTab('my_businesses')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
@@ -646,6 +656,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           {lang === 'pt' ? 'Minhas Empresas & Documentos' : 'My Businesses & Docs'}
           <span className="tabular-nums font-mono text-[11px] text-gray-500">({myBundles.length})</span>
         </button>
+
+        )}
 
         <button
           onClick={() => setSubTab('notifications')}
@@ -662,7 +674,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           )}
         </button>
 
-        {true && (
+        {permissions.canViewVerificationConsole && (
           <button
             onClick={() => setSubTab('admin_verification')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
