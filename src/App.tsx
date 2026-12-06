@@ -35,6 +35,8 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState('home');
   const [lang, setLang] = useState<'pt' | 'en'>('pt');
   const [user, setUser] = useState<any>(null);
+  const [profileRole, setProfileRole] = useState<string | null>(null);
+  const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -98,6 +100,19 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setProfileRole(null);
+      return () => { active = false; };
+    }
+    supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (active) setProfileRole(error ? null : (data?.role || null));
+      });
+    return () => { active = false; };
+  }, [user?.id]);
 
   const fetchVerifiedBusinesses = async () => {
     setLoadingBusinesses(true);
@@ -636,63 +651,57 @@ export default function App() {
         )}
 
         {currentTab === 'dashboard' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-[#08234A] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#F2A900]/30">
+          <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-[#08234A] text-white rounded-3xl p-8 sm:p-10 shadow-2xl border border-[#F2A900]/30">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-800">
                 <div>
-                  <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider">Painel Executivo Empresarial</span>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM'}</h2>
+                  <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider">{isPlatformAdmin ? (lang === 'pt' ? 'Governação da plataforma' : 'Platform governance') : (lang === 'pt' ? 'Painel Executivo Empresarial' : 'Business Executive Dashboard')}</span>
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{isPlatformAdmin ? (lang === 'pt' ? 'Administração & Controlo Operacional' : 'Administration & Operations Control') : (lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM')}</h2>
+                  <p className="text-sm text-gray-300 mt-2">{isPlatformAdmin ? (lang === 'pt' ? 'Supervisione o fluxo da plataforma, acompanhe áreas operacionais e consulte os módulos sem assumir a gestão comercial das empresas.' : 'Supervise platform workflows and operational areas without taking over business commercial management.') : (lang === 'pt' ? 'Acompanhe a actividade da sua empresa.' : 'Monitor your business activity.')}</p>
                 </div>
                 {user ? (
                   <span className="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
                     {lang === 'pt' ? 'Sessão Activa' : 'Active Session'}: {user.email}
                   </span>
                 ) : (
-                  <button
-                    onClick={() => setAuthModalOpen(true)}
-                    className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:brightness-110 transition-all"
-                  >
+                  <button onClick={() => setAuthModalOpen(true)} className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:brightness-110 transition-all">
                     {lang === 'pt' ? 'Iniciar Sessão no Painel' : 'Sign in to Dashboard'}
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Leads Comerciais' : 'Sales Leads'}</p>
-                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
-                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'A aguardar dados reais' : 'Waiting for real data'}</p>
+              {isPlatformAdmin ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    {id:'directory',title:lang==='pt'?'Empresas':'Businesses',description:lang==='pt'?'Consultar o directório e acompanhar o estado das empresas verificadas.':'Review the directory and verified business status.'},
+                    {id:'opportunities',title:lang==='pt'?'Oportunidades':'Opportunities',description:lang==='pt'?'Acompanhar oportunidades publicadas e o fluxo de participação.':'Monitor published opportunities and participation.'},
+                    {id:'investors',title:lang==='pt'?'Investidores':'Investors',description:lang==='pt'?'Acompanhar perfis e pedidos de interesse de investimento.':'Monitor investor profiles and investment interest.'},
+                    {id:'events',title:lang==='pt'?'Eventos e delegações':'Events and delegations',description:lang==='pt'?'Supervisionar actividades, eventos e delegações comerciais.':'Supervise activities, events and business delegations.'},
+                  ].map((item)=>(
+                    <article key={item.id} className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col">
+                      <h3 className="font-bold text-[#F2A900]">{item.title}</h3>
+                      <p className="text-sm text-gray-300 mt-2 flex-1">{item.description}</p>
+                      <button onClick={()=>setCurrentTab(item.id)} className="mt-5 self-start rounded-lg bg-[#F2A900] text-[#08234A] px-4 py-2 text-xs font-bold hover:brightness-110">
+                        {lang==='pt'?'Abrir área':'Open area'}
+                      </button>
+                    </article>
+                  ))}
+                  <div className="sm:col-span-2 lg:col-span-4 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-300">
+                    {lang==='pt'?'O ADM não cria empresas, não gere clientes de empresas e não envia mensagens em nome de empresas. As acções de governação e moderação serão disponibilizadas por permissões específicas e registadas na auditoria.':'The platform admin does not create businesses, manage business customers or send messages on behalf of businesses. Governance and moderation actions will be provided through scoped permissions and audit logging.'}
+                  </div>
                 </div>
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Clientes Activos' : 'Active Customers'}</p>
-                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
-                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'A aguardar dados reais' : 'Waiting for live data'}</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Leads Comerciais':'Sales Leads'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Clientes Activos':'Active Customers'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Encomendas / Pedidos':'Orders / Requests'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Documentos Legais':'Legal Documents'}</p><p className="text-3xl font-bold text-emerald-400 mt-2">{lang==='pt'?'Seguro':'Secure'}</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'Bucket privado RLS':'Private RLS storage'}</p></div>
+                  <div className="mt-2 pt-6 border-t border-gray-800 sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p className="text-xs text-gray-300">{lang==='pt'?'Aceda ao módulo de Registo & Verificação para gerir a submissão da sua empresa.':'Open Registration & Verification to manage your business submission.'}</p>
+                    <button onClick={()=>setCurrentTab('registration')} className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0">{lang==='pt'?'Gerir Registo & Verificação':'Manage Registration & Verification'}</button>
+                  </div>
                 </div>
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Encomendas / Pedidos' : 'Orders / Requests'}</p>
-                  <p className="text-3xl font-bold text-[#F2A900] mt-2">0</p>
-                  <p className="text-xs text-gray-400 mt-1">A aguardar dados reais</p>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <p className="text-xs text-gray-400 uppercase">{lang === 'pt' ? 'Documentos Legais' : 'Legal Documents'}</p>
-                  <p className="text-3xl font-bold text-emerald-400 mt-2">{lang === 'pt' ? 'Seguro' : 'Secure'}</p>
-                  <p className="text-xs text-gray-400 mt-1">{lang === 'pt' ? 'Bucket privado RLS' : 'Private RLS storage'}</p>
-                </div>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-xs text-gray-300">
-                  {lang === 'pt'
-                    ? 'Aceda ao módulo de Registo & Verificação para submeter empresas, NIF/Alvará e documentos no cofre privado.'
-                    : 'Open the Registration & Verification module to submit businesses, Tax IDs, and private verification documents.'}
-                </p>
-                <button
-                  onClick={() => setCurrentTab('registration')}
-                  className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0"
-                >
-                  {lang === 'pt' ? 'Gerir Registo & Verificação' : 'Manage Registration & Verification'}
-                </button>
-              </div>
+              )}
             </div>
           </div>
         )}
