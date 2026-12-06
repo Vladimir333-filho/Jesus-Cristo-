@@ -28,7 +28,7 @@ export interface Country {
 }
 
 export type BusinessStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
-export type BusinessVerificationStatus = 'unverified' | 'pending' | 'verified';
+export type BusinessVerificationStatus = 'unverified' | 'under_review' | 'verified' | 'rejected';
 export type BusinessPlan = 'free' | 'premium' | 'enterprise';
 
 export interface Business {
