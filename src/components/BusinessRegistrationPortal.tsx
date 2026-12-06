@@ -511,7 +511,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         </span>
       );
     }
-    if (status === 'pending' && verification === 'pending') {
+    if (status === 'pending' && verification === 'under_review') {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
           <Clock className="w-4 h-4" />
@@ -547,7 +547,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
   const filteredAdminBundles = adminBundles.filter((bundle) => {
     const b = bundle.business;
     if (adminStatusFilter === 'all') return true;
-    if (adminStatusFilter === 'in_review') return b.status === 'pending' && b.verification_status === 'pending';
+    if (adminStatusFilter === 'in_review') return b.status === 'pending' && b.verification_status === 'under_review';
     return b.status === adminStatusFilter;
   });
 
@@ -1703,7 +1703,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                         {permissions.canMutateVerification && (
                           <div className="flex flex-wrap items-center gap-2">
                             <button
-                              onClick={() => handleAdminBusinessTransition(business, 'pending', 'pending')}
+                              onClick={() => handleAdminBusinessTransition(business, 'pending', 'under_review')}
                               className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors"
                             >
                               {lang === 'pt' ? 'Marcar Em Análise' : 'Mark as In Review'}
@@ -1715,7 +1715,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                               {lang === 'pt' ? 'Aprovar & Publicar no Directório' : 'Approve & Publish to Directory'}
                             </button>
                             <button
-                              onClick={() => handleAdminBusinessTransition(business, 'rejected', 'unverified')}
+                              onClick={() => handleAdminBusinessTransition(business, 'rejected', 'rejected')}
                               className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 text-xs font-semibold hover:bg-red-100 transition-colors"
                             >
                               {lang === 'pt' ? 'Rejeitar' : 'Reject'}
