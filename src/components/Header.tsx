@@ -73,6 +73,9 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'dashboard', labelPt: 'Painel', labelEn: 'Dashboard', icon: ShieldCheck },
   ];
 
+  const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
+  const visibleNavItems = navItems.filter((item) => !isPlatformAdmin || !['registration', 'crm', 'customer_messages'].includes(item.id));
+
   return (
     <header className="sticky top-0 z-50 bg-[#08234A]/95 backdrop-blur-md border-b border-[#F2A900]/30 text-white shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -183,10 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
-            const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
-  const visibleNavItems = navItems.filter((item) => !isPlatformAdmin || !['registration', 'crm', 'customer_messages'].includes(item.id));
-
-  return (
+            return (
               <button
                 key={item.id}
                 onClick={() => {
