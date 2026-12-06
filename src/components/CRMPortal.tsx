@@ -461,7 +461,9 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
     if (!updatedLead) { setError(pt ? 'Não foi possível actualizar este contacto.' : 'This lead could not be updated.'); return; }
-    setNotice(pt ? 'Estado do contacto actualizado.' : 'Lead status updated.');
+    const { error: historyError } = await supabase.from('business_lead_interactions').insert({ business_id: businessId, lead_id: leadId, interaction_type: 'status_change', summary: pt ? `Estado alterado para ${status}.` : `Status changed to ${status}.` });
+    if (historyError) setError(pt ? `Estado actualizado, mas o histórico não foi registado: ${historyError.message}` : `Status updated, but history could not be recorded: ${historyError.message}`);
+    else setNotice(pt ? 'Estado e histórico do contacto actualizados.' : 'Lead status and history updated.');
     await loadCRM(businessId);
   };
 
