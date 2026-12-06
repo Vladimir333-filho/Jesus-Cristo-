@@ -114,6 +114,12 @@ export default function App() {
     return () => { active = false; };
   }, [user?.id]);
 
+  useEffect(() => {
+    if (isPlatformAdmin && ['registration', 'crm', 'customer_messages'].includes(currentTab)) {
+      setCurrentTab('dashboard');
+    }
+  }, [isPlatformAdmin, currentTab]);
+
   const fetchVerifiedBusinesses = async () => {
     setLoadingBusinesses(true);
     try {
