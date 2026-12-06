@@ -70,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'opportunities', labelPt: 'Oportunidades', labelEn: 'Opportunities', icon: Briefcase },
     { id: 'investors', labelPt: 'Investidores', labelEn: 'Investors', icon: TrendingUp },
     { id: 'events', labelPt: 'Eventos', labelEn: 'Events', icon: Calendar },
-    { id: 'dashboard', labelPt: 'Administração', labelEn: 'Administration', icon: ShieldCheck },
+    { id: 'dashboard', labelPt: 'Painel', labelEn: 'Dashboard', icon: ShieldCheck },
   ];
 
   return (
@@ -112,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span>{lang === 'pt' ? item.labelPt : item.labelEn}</span>
+                  <span>{lang === 'pt' ? (item.id === 'dashboard' && isPlatformAdmin ? 'Administração' : item.labelPt) : (item.id === 'dashboard' && isPlatformAdmin ? 'Administration' : item.labelEn)}</span>
                   {item.id === 'registration' && unreadNotificationsCount > 0 && (
                     <span className="font-mono tabular-nums text-[10px] font-bold px-1 rounded bg-[#123B66] text-white">
                       {unreadNotificationsCount}
