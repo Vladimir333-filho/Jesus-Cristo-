@@ -183,7 +183,10 @@ export const Header: React.FC<HeaderProps> = ({
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
-            return (
+            const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
+  const visibleNavItems = navItems.filter((item) => !isPlatformAdmin || !['registration', 'crm', 'customer_messages'].includes(item.id));
+
+  return (
               <button
                 key={item.id}
                 onClick={() => {
