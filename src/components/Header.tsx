@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Globe, Menu, X, Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, LogIn, FileCheck2, Users, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -22,6 +22,20 @@ export const Header: React.FC<HeaderProps> = ({
   unreadNotificationsCount = 0,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileRole, setProfileRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setProfileRole(null);
+      return () => { active = false; };
+    }
+    supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (active) setProfileRole(error ? null : (data?.role || null));
+      });
+    return () => { active = false; };
+  }, [user?.id]);
 
   // Restore the selected language before the browser paints the page.
   useLayoutEffect(() => {
@@ -56,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'opportunities', labelPt: 'Oportunidades', labelEn: 'Opportunities', icon: Briefcase },
     { id: 'investors', labelPt: 'Investidores', labelEn: 'Investors', icon: TrendingUp },
     { id: 'events', labelPt: 'Eventos', labelEn: 'Events', icon: Calendar },
-    { id: 'dashboard', labelPt: 'Painel', labelEn: 'Dashboard', icon: ShieldCheck },
+    { id: 'dashboard', labelPt: 'Administração', labelEn: 'Administration', icon: ShieldCheck },
   ];
 
   return (
@@ -84,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
               return (
