@@ -23,6 +23,7 @@ type CatalogItem = {
   price_mode: 'fixed' | 'from' | 'quote'; availability: 'available' | 'unavailable' | 'on_request';
   created_at: string;
 };
+type CRMInteraction = { id: string; business_id: string; customer_id?: string; lead_id?: string; interaction_type: string; summary: string; next_action: string | null; interaction_at?: string; follow_up_at?: string | null; created_at: string; };
 type CustomerTask = {
   id: string; business_id: string; customer_id: string | null; title: string;
   description: string | null; task_type: 'call' | 'email' | 'whatsapp' | 'meeting' | 'follow_up' | 'renewal' | 'other';
@@ -46,6 +47,10 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
   const [tasks, setTasks] = useState<CustomerTask[]>([]);
+  const [customerInteractions, setCustomerInteractions] = useState<CRMInteraction[]>([]);
+  const [leadInteractions, setLeadInteractions] = useState<CRMInteraction[]>([]);
+  const [customerInteractionDrafts, setCustomerInteractionDrafts] = useState<Record<string,string>>({});
+  const [leadInteractionDrafts, setLeadInteractionDrafts] = useState<Record<string,string>>({});
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDescription, setTaskDescription] = useState('');
   const [taskDueAt, setTaskDueAt] = useState('');
@@ -96,6 +101,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       setCatalog([]);
       setServiceRequests([]);
       setTasks([]);
+      setCustomerInteractions([]); setLeadInteractions([]);
       if (profileRole === 'customer') {
         setLoading(true);
         setError('');
@@ -145,7 +151,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
     setLoading(true);
     setError('');
-    const [customerRes, leadRes, catalogRes, conversationsRes, requestsRes, tasksRes] = await Promise.all([
+    const [customerRes, leadRes, catalogRes, conversationsRes, requestsRes, tasksRes, customerInteractionsRes, leadInteractionsRes] = await Promise.all([
       supabase.from('business_customers')
         .select('id,business_id,full_name,company_name,email,phone,country,status,segment,created_at')
         .eq('business_id', id).order('created_at', { ascending: false }),
@@ -164,8 +170,10 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       supabase.from('business_customer_tasks')
         .select('id,business_id,customer_id,title,description,task_type,priority,status,due_at,completed_at,created_at')
         .eq('business_id', id).order('due_at', { ascending: true }),
+      supabase.from('business_customer_interactions').select('id,business_id,customer_id,interaction_type,summary,next_action,interaction_at,created_at').eq('business_id', id).order('interaction_at', { ascending: false }),
+      supabase.from('business_lead_interactions').select('id,business_id,lead_id,interaction_type,summary,next_action,follow_up_at,created_at').eq('business_id', id).order('created_at', { ascending: false }),
     ]);
-    const firstError = customerRes.error || leadRes.error || catalogRes.error || conversationsRes.error || requestsRes.error || tasksRes.error;
+    const firstError = customerRes.error || leadRes.error || catalogRes.error || conversationsRes.error || requestsRes.error || tasksRes.error || customerInteractionsRes.error || leadInteractionsRes.error;
     if (firstError) setError(firstError.message);
     setCustomers((customerRes.data || []) as Customer[]);
     setLeads((leadRes.data || []) as Lead[]);
@@ -175,6 +183,8 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     setConversations(conversationRows);
     setServiceRequests(requestRows);
     setTasks((tasksRes.data || []) as CustomerTask[]);
+    setCustomerInteractions((customerInteractionsRes.data || []) as CRMInteraction[]);
+    setLeadInteractions((leadInteractionsRes.data || []) as CRMInteraction[]);
     setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
     setRequestQuotes(Object.fromEntries(requestRows.map((request) => [request.id, request.quoted_amount_aoa == null ? '' : String(request.quoted_amount_aoa)])));
     setActiveConversationId((current) =>
@@ -298,6 +308,30 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     if (insertError) { setError(insertError.message); return; }
     setCustomerName(''); setCustomerEmail(''); setCustomerPhone('');
     setNotice(pt ? 'Cliente registado.' : 'Customer saved.');
+    await loadCRM(businessId);
+  };
+
+  const addCustomerInteraction = async (customerId: string) => {
+    const summary = (customerInteractionDrafts[customerId] || '').trim();
+    if (!businessId || summary.length < 2) return;
+    setSaving(true); setError(''); setNotice('');
+    const { error: insertError } = await supabase.from('business_customer_interactions').insert({ business_id: businessId, customer_id: customerId, interaction_type: 'note', summary });
+    setSaving(false);
+    if (insertError) { setError(insertError.message); return; }
+    setCustomerInteractionDrafts((current)=>({...current,[customerId]:''}));
+    setNotice(pt ? 'Interacção registada no histórico.' : 'Interaction added to history.');
+    await loadCRM(businessId);
+  };
+
+  const addLeadInteraction = async (leadId: string) => {
+    const summary = (leadInteractionDrafts[leadId] || '').trim();
+    if (!businessId || summary.length < 2) return;
+    setSaving(true); setError(''); setNotice('');
+    const { error: insertError } = await supabase.from('business_lead_interactions').insert({ business_id: businessId, lead_id: leadId, interaction_type: 'note', summary });
+    setSaving(false);
+    if (insertError) { setError(insertError.message); return; }
+    setLeadInteractionDrafts((current)=>({...current,[leadId]:''}));
+    setNotice(pt ? 'Interacção registada no histórico do lead.' : 'Interaction added to lead history.');
     await loadCRM(businessId);
   };
 
@@ -454,7 +488,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-[#08234A]">{lead.contact_name}</h3><p className="text-xs text-gray-500 mt-1">{lead.contact_email || lead.contact_phone || lead.country || '—'} · {new Date(lead.created_at).toLocaleDateString(dateLocale)}</p></div>
             <select aria-label={pt?'Estado do lead':'Lead status'} disabled={saving} className="rounded-lg border border-gray-200 px-3 py-2 text-xs" value={lead.status} onChange={(e)=>void updateLead(lead.id,e.target.value as Lead['status'])}><option value="new">{pt ? "Novo" : "New"}</option><option value="contacted">{pt ? "Contactado" : "Contacted"}</option><option value="qualified">{pt ? "Qualificado" : "Qualified"}</option><option value="closed">{pt ? "Concluído" : "Completed"}</option><option value="spam">Spam</option></select>
           </div>
-          {lead.subject && <p className="text-sm font-semibold mt-3">{lead.subject}</p>}<p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{lead.message}</p><p className="text-[11px] uppercase tracking-wide text-gray-400 mt-3">{({website:pt?'Site': 'Website', whatsapp_click:'WhatsApp', phone_click:pt?'Clique no telefone':'Phone click'} as Record<string,string>)[lead.source] || lead.source} · {pt?'Prioridade':'Priority'}: {({low:pt?'Baixa':'Low',normal:pt?'Normal':'Normal',high:pt?'Alta':'High',urgent:pt?'Urgente':'Urgent'} as Record<string,string>)[lead.priority] || lead.priority}</p>
+          {lead.subject && <p className="text-sm font-semibold mt-3">{lead.subject}</p>}<p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{lead.message}</p><details className="mt-4 border-t border-gray-100 pt-3"><summary className="cursor-pointer text-xs font-bold text-[#123B66]">{pt?'Histórico e notas':'History & notes'} ({leadInteractions.filter((entry)=>entry.lead_id===lead.id).length})</summary><div className="mt-3 space-y-2">{leadInteractions.filter((entry)=>entry.lead_id===lead.id).map((entry)=><div key={entry.id} className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-700 whitespace-pre-wrap">{entry.summary}</p><p className="text-[10px] text-gray-400 mt-1">{entry.interaction_type} · {new Date(entry.created_at).toLocaleString(dateLocale)}</p>{entry.next_action && <p className="text-xs text-gray-500 mt-1">{pt?'Próxima acção':'Next action'}: {entry.next_action}</p>}</div>)}<div className="flex gap-2"><input className={inputClass} maxLength={3000} minLength={2} value={leadInteractionDrafts[lead.id]||''} onChange={(e)=>setLeadInteractionDrafts((current)=>({...current,[lead.id]:e.target.value}))} placeholder={pt?'Registar chamada, email ou nota…':'Log a call, email or note…'}/><button type="button" className={buttonClass} disabled={saving||(leadInteractionDrafts[lead.id]||'').trim().length<2} onClick={()=>void addLeadInteraction(lead.id)}>{pt?'Guardar':'Save'}</button></div></div></details><p className="text-[11px] uppercase tracking-wide text-gray-400 mt-3">{({website:pt?'Site': 'Website', whatsapp_click:'WhatsApp', phone_click:pt?'Clique no telefone':'Phone click'} as Record<string,string>)[lead.source] || lead.source} · {pt?'Prioridade':'Priority'}: {({low:pt?'Baixa':'Low',normal:pt?'Normal':'Normal',high:pt?'Alta':'High',urgent:pt?'Urgente':'Urgent'} as Record<string,string>)[lead.priority] || lead.priority}</p>
         </article>)}
       </div>}
 
@@ -468,7 +502,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       </div>}
 
       {!isCustomer && section==='customers' && <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5">
-        <div className="space-y-3">{customers.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem clientes registados.':'No customers registered yet.'}</div> : customers.map((customer)=><article key={customer.id} className="rounded-2xl border border-gray-200 bg-white p-4"><div className="flex justify-between gap-3"><div><h3 className="font-bold text-[#08234A]">{customer.full_name}</h3><p className="text-xs text-gray-500 mt-1">{customer.company_name || customer.email || customer.phone || '—'}</p></div><div className="flex flex-wrap items-center gap-2"><select aria-label={pt?'Segmento do cliente':'Customer segment'} className="rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]" value={customer.segment} disabled={saving} onChange={(e)=>void updateCustomer(customer.id,{segment:e.target.value as Customer['segment']})}><option value="standard">{pt?'Padrão':'Standard'}</option><option value="vip">VIP</option><option value="at_risk">{pt?'Em risco':'At risk'}</option><option value="inactive">{pt?'Inactivo':'Inactive'}</option></select><select aria-label={pt?'Estado do cliente':'Customer status'} className="rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]" value={customer.status} disabled={saving} onChange={(e)=>void updateCustomer(customer.id,{status:e.target.value as Customer['status']})}><option value="active">{pt?'Activo':'Active'}</option><option value="inactive">{pt?'Inactivo':'Inactive'}</option></select></div></div></article>)}</div>
+        <div className="space-y-3">{customers.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem clientes registados.':'No customers registered yet.'}</div> : customers.map((customer)=><article key={customer.id} className="rounded-2xl border border-gray-200 bg-white p-4"><div className="flex justify-between gap-3"><div><h3 className="font-bold text-[#08234A]">{customer.full_name}</h3><p className="text-xs text-gray-500 mt-1">{customer.company_name || customer.email || customer.phone || '—'}</p></div><div className="flex flex-wrap items-center gap-2"><select aria-label={pt?'Segmento do cliente':'Customer segment'} className="rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]" value={customer.segment} disabled={saving} onChange={(e)=>void updateCustomer(customer.id,{segment:e.target.value as Customer['segment']})}><option value="standard">{pt?'Padrão':'Standard'}</option><option value="vip">VIP</option><option value="at_risk">{pt?'Em risco':'At risk'}</option><option value="inactive">{pt?'Inactivo':'Inactive'}</option></select><select aria-label={pt?'Estado do cliente':'Customer status'} className="rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]" value={customer.status} disabled={saving} onChange={(e)=>void updateCustomer(customer.id,{status:e.target.value as Customer['status']})}><option value="active">{pt?'Activo':'Active'}</option><option value="inactive">{pt?'Inactivo':'Inactive'}</option></select></div></div><details className="mt-4 border-t border-gray-100 pt-3"><summary className="cursor-pointer text-xs font-bold text-[#123B66]">{pt?'Histórico de interacções':'Interaction history'} ({customerInteractions.filter((entry)=>entry.customer_id===customer.id).length})</summary><div className="mt-3 space-y-2">{customerInteractions.filter((entry)=>entry.customer_id===customer.id).map((entry)=><div key={entry.id} className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-700 whitespace-pre-wrap">{entry.summary}</p><p className="text-[10px] text-gray-400 mt-1">{entry.interaction_type} · {new Date(entry.interaction_at || entry.created_at).toLocaleString(dateLocale)}</p>{entry.next_action && <p className="text-xs text-gray-500 mt-1">{pt?'Próxima acção':'Next action'}: {entry.next_action}</p>}</div>)}<div className="flex gap-2"><input className={inputClass} maxLength={3000} minLength={2} value={customerInteractionDrafts[customer.id]||''} onChange={(e)=>setCustomerInteractionDrafts((current)=>({...current,[customer.id]:e.target.value}))} placeholder={pt?'Registar contacto, reunião ou nota…':'Log a contact, meeting or note…'}/><button type="button" className={buttonClass} disabled={saving||(customerInteractionDrafts[customer.id]||'').trim().length<2} onClick={()=>void addCustomerInteraction(customer.id)}>{pt?'Guardar':'Save'}</button></div></div></details></article>)}</div>
         <form onSubmit={addCustomer} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3 h-fit"><h3 className="font-bold text-[#08234A]">{pt?'Adicionar cliente':'Add customer'}</h3><input className={inputClass} required minLength={2} maxLength={160} value={customerName} onChange={(e)=>setCustomerName(e.target.value)} placeholder={pt?'Nome completo *':'Full name *'}/><input className={inputClass} type="email" value={customerEmail} onChange={(e)=>setCustomerEmail(e.target.value)} placeholder="Email"/><input className={inputClass} value={customerPhone} onChange={(e)=>setCustomerPhone(e.target.value)} placeholder={pt?'Telefone':'Phone'}/><button className={buttonClass+' w-full'} disabled={saving}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Registar cliente':'Save customer')}</button></form>
       </div>}
 
