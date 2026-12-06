@@ -23,6 +23,12 @@ type CatalogItem = {
   price_mode: 'fixed' | 'from' | 'quote'; availability: 'available' | 'unavailable' | 'on_request';
   created_at: string;
 };
+type CustomerTask = {
+  id: string; business_id: string; customer_id: string | null; title: string;
+  description: string | null; task_type: 'call' | 'email' | 'whatsapp' | 'meeting' | 'follow_up' | 'renewal' | 'other';
+  priority: 'low' | 'normal' | 'high' | 'urgent'; status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  due_at: string; completed_at: string | null; created_at: string;
+};
 
 const inputClass = 'w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#123B66]/20 focus:border-[#123B66]';
 const buttonClass = 'rounded-xl bg-[#08234A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#123B66] disabled:opacity-50';
@@ -39,13 +45,20 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
+  const [tasks, setTasks] = useState<CustomerTask[]>([]);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskDescription, setTaskDescription] = useState('');
+  const [taskDueAt, setTaskDueAt] = useState('');
+  const [taskCustomerId, setTaskCustomerId] = useState('');
+  const [taskType, setTaskType] = useState<CustomerTask['task_type']>('follow_up');
+  const [taskPriority, setTaskPriority] = useState<CustomerTask['priority']>('normal');
   const [requestResponses, setRequestResponses] = useState<Record<string, string>>({});
   const [requestQuotes, setRequestQuotes] = useState<Record<string, string>>({});
   const [activeConversationId, setActiveConversationId] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [replyText, setReplyText] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
-  const [section, setSection] = useState<'leads' | 'customers' | 'catalog' | 'requests' | 'messages'>('leads');
+  const [section, setSection] = useState<'leads' | 'customers' | 'catalog' | 'requests' | 'messages' | 'tasks'>('leads');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -82,6 +95,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       setLeads([]);
       setCatalog([]);
       setServiceRequests([]);
+      setTasks([]);
       if (profileRole === 'customer') {
         setLoading(true);
         setError('');
@@ -131,7 +145,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
     setLoading(true);
     setError('');
-    const [customerRes, leadRes, catalogRes, conversationsRes, requestsRes] = await Promise.all([
+    const [customerRes, leadRes, catalogRes, conversationsRes, requestsRes, tasksRes] = await Promise.all([
       supabase.from('business_customers')
         .select('id,business_id,full_name,company_name,email,phone,country,status,segment,created_at')
         .eq('business_id', id).order('created_at', { ascending: false }),
@@ -147,8 +161,11 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       supabase.from('customer_service_requests')
         .select('id,business_id,customer_id,catalog_item_id,request_type,item_name_snapshot,quantity,customer_message,status,business_response,quoted_amount_aoa,customer_name_snapshot,customer_phone_snapshot,customer_email_snapshot,created_at,updated_at')
         .eq('business_id', id).order('created_at', { ascending: false }),
+      supabase.from('business_customer_tasks')
+        .select('id,business_id,customer_id,title,description,task_type,priority,status,due_at,completed_at,created_at')
+        .eq('business_id', id).order('due_at', { ascending: true }),
     ]);
-    const firstError = customerRes.error || leadRes.error || catalogRes.error || conversationsRes.error || requestsRes.error;
+    const firstError = customerRes.error || leadRes.error || catalogRes.error || conversationsRes.error || requestsRes.error || tasksRes.error;
     if (firstError) setError(firstError.message);
     setCustomers((customerRes.data || []) as Customer[]);
     setLeads((leadRes.data || []) as Lead[]);
@@ -157,6 +174,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     const requestRows = (requestsRes.data || []) as ServiceRequest[];
     setConversations(conversationRows);
     setServiceRequests(requestRows);
+    setTasks((tasksRes.data || []) as CustomerTask[]);
     setRequestResponses(Object.fromEntries(requestRows.map((request) => [request.id, request.business_response || ''])));
     setRequestQuotes(Object.fromEntries(requestRows.map((request) => [request.id, request.quoted_amount_aoa == null ? '' : String(request.quoted_amount_aoa)])));
     setActiveConversationId((current) =>
@@ -283,6 +301,40 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     await loadCRM(businessId);
   };
 
+  const addTask = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!businessId || taskTitle.trim().length < 2 || !taskDueAt) return;
+    setSaving(true); setError(''); setNotice('');
+    const { error: insertError } = await supabase.from('business_customer_tasks').insert({
+      business_id: businessId,
+      customer_id: taskCustomerId || null,
+      title: taskTitle.trim(),
+      description: taskDescription.trim() || null,
+      task_type: taskType,
+      priority: taskPriority,
+      status: 'pending',
+      due_at: new Date(taskDueAt).toISOString(),
+    });
+    setSaving(false);
+    if (insertError) { setError(insertError.message); return; }
+    setTaskTitle(''); setTaskDescription(''); setTaskDueAt(''); setTaskCustomerId('');
+    setTaskType('follow_up'); setTaskPriority('normal');
+    setNotice(pt ? 'Tarefa criada com sucesso.' : 'Task created successfully.');
+    await loadCRM(businessId);
+  };
+
+  const updateTaskStatus = async (taskId: string, status: CustomerTask['status']) => {
+    setSaving(true); setError(''); setNotice('');
+    const { data: updatedTask, error: updateError } = await supabase.from('business_customer_tasks')
+      .update({ status, completed_at: status === 'completed' ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
+      .eq('id', taskId).eq('business_id', businessId).select('id').maybeSingle();
+    setSaving(false);
+    if (updateError) { setError(updateError.message); return; }
+    if (!updatedTask) { setError(pt ? 'Não foi possível actualizar a tarefa.' : 'The task could not be updated.'); return; }
+    setNotice(pt ? 'Estado da tarefa actualizado.' : 'Task status updated.');
+    await loadCRM(businessId);
+  };
+
   const addCatalogItem = async (event: React.FormEvent) => {
     event.preventDefault(); if (!businessId || itemName.trim().length < 2 || itemDescription.trim().length < 2) return;
     setSaving(true); setError(''); setNotice('');
@@ -390,7 +442,7 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
     <div className="flex flex-wrap gap-2 mb-5">
       {!isCustomer && <>
-        {([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#F2A900] px-4 py-2 text-sm font-bold text-[#08234A]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}</button>)}
+        {([{id:'leads',label:pt?'Leads':'Leads'},{id:'customers',label:pt?'Clientes':'Customers'},{id:'catalog',label:pt?'Produtos & Serviços':'Products & Services'},{id:'tasks',label:pt?'Tarefas & Seguimentos':'Tasks & Follow-ups'}] as const).map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={section===item.id ? 'rounded-xl bg-[#F2A900] px-4 py-2 text-sm font-bold text-[#08234A]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{item.label}{item.id==='tasks' ? ` (${tasks.filter(task=>task.status!=='completed'&&task.status!=='cancelled').length})` : ''}</button>)}
       </>}
       <button onClick={() => setSection('requests')} className={section==='requests' ? 'rounded-xl bg-[#F2A900] px-4 py-2 text-sm font-bold text-[#08234A]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{isCustomer ? (pt?'Pedidos comerciais':'Business requests') : (pt?'Pedidos de clientes':'Customer requests')} ({serviceRequests.length})</button>
       <button onClick={() => setSection('messages')} className={section==='messages' ? 'rounded-xl bg-[#F2A900] px-4 py-2 text-sm font-bold text-[#08234A]' : 'rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600'}>{pt?'Mensagens':'Messages'} ({conversations.length})</button>
@@ -404,6 +456,15 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
           </div>
           {lead.subject && <p className="text-sm font-semibold mt-3">{lead.subject}</p>}<p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{lead.message}</p><p className="text-[11px] uppercase tracking-wide text-gray-400 mt-3">{({website:pt?'Site': 'Website', whatsapp_click:'WhatsApp', phone_click:pt?'Clique no telefone':'Phone click'} as Record<string,string>)[lead.source] || lead.source} · {pt?'Prioridade':'Priority'}: {({low:pt?'Baixa':'Low',normal:pt?'Normal':'Normal',high:pt?'Alta':'High',urgent:pt?'Urgente':'Urgent'} as Record<string,string>)[lead.priority] || lead.priority}</p>
         </article>)}
+      </div>}
+
+      {!isCustomer && section==='tasks' && <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5">
+        <div className="space-y-3">
+          {tasks.length===0 ? <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">{pt?'Ainda não existem tarefas ou seguimentos.':'No tasks or follow-ups yet.'}</div> : tasks.map((task)=><article key={task.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-[#08234A]">{task.title}</h3><p className="text-xs text-gray-500 mt-1">{task.customer_id ? customers.find(customer=>customer.id===task.customer_id)?.full_name || (pt?'Cliente associado':'Linked customer') : (pt?'Tarefa geral':'General task')} · {new Date(task.due_at).toLocaleString(dateLocale)}</p>{task.description && <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">{task.description}</p>}<p className="text-[10px] uppercase tracking-wide text-gray-400 mt-2">{task.task_type.replace('_',' ')} · {pt?'Prioridade':'Priority'}: {task.priority}</p></div><select aria-label={pt?'Estado da tarefa':'Task status'} className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs" value={task.status} disabled={saving} onChange={(e)=>void updateTaskStatus(task.id,e.target.value as CustomerTask['status'])}><option value="pending">{pt?'Pendente':'Pending'}</option><option value="in_progress">{pt?'Em curso':'In progress'}</option><option value="completed">{pt?'Concluída':'Completed'}</option><option value="cancelled">{pt?'Cancelada':'Cancelled'}</option></select></div>
+          </article>)}
+        </div>
+        <form onSubmit={addTask} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3 h-fit"><h3 className="font-bold text-[#08234A]">{pt?'Criar tarefa / seguimento':'Create task / follow-up'}</h3><input className={inputClass} required minLength={2} maxLength={180} value={taskTitle} onChange={(e)=>setTaskTitle(e.target.value)} placeholder={pt?'Título da tarefa *':'Task title *'}/><textarea className={inputClass} rows={3} maxLength={3000} value={taskDescription} onChange={(e)=>setTaskDescription(e.target.value)} placeholder={pt?'Descrição ou próxima acção':'Description or next action'}/><select className={inputClass} value={taskCustomerId} onChange={(e)=>setTaskCustomerId(e.target.value)}><option value="">{pt?'Sem cliente associado':'No linked customer'}</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.full_name}</option>)}</select><select className={inputClass} value={taskType} onChange={(e)=>setTaskType(e.target.value as CustomerTask['task_type'])}><option value="follow_up">{pt?'Seguimento':'Follow-up'}</option><option value="call">{pt?'Chamada':'Call'}</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="meeting">{pt?'Reunião':'Meeting'}</option><option value="renewal">{pt?'Renovação':'Renewal'}</option><option value="other">{pt?'Outro':'Other'}</option></select><select className={inputClass} value={taskPriority} onChange={(e)=>setTaskPriority(e.target.value as CustomerTask['priority'])}><option value="low">{pt?'Baixa':'Low'}</option><option value="normal">{pt?'Normal':'Normal'}</option><option value="high">{pt?'Alta':'High'}</option><option value="urgent">{pt?'Urgente':'Urgent'}</option></select><label className="block text-xs font-semibold text-gray-600">{pt?'Data e hora de vencimento *':'Due date and time *'}<input type="datetime-local" required value={taskDueAt} onChange={(e)=>setTaskDueAt(e.target.value)} className={inputClass+' mt-1'}/></label><button className={buttonClass+' w-full'} disabled={saving}>{saving?(pt?'A guardar…':'Saving…'):(pt?'Criar tarefa':'Create task')}</button></form>
       </div>}
 
       {!isCustomer && section==='customers' && <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5">
