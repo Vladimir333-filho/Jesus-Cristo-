@@ -687,10 +687,9 @@ export default function App() {
               {isPlatformAdmin ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {[
-                    {id:'directory',title:lang==='pt'?'Empresas':'Businesses',description:lang==='pt'?'Consultar o directório e acompanhar o estado das empresas verificadas.':'Review the directory and verified business status.'},
-                    {id:'opportunities',title:lang==='pt'?'Oportunidades':'Opportunities',description:lang==='pt'?'Acompanhar oportunidades publicadas e o fluxo de participação.':'Monitor published opportunities and participation.'},
-                    {id:'investors',title:lang==='pt'?'Investidores':'Investors',description:lang==='pt'?'Acompanhar perfis e pedidos de interesse de investimento.':'Monitor investor profiles and investment interest.'},
-                    {id:'events',title:lang==='pt'?'Eventos e delegações':'Events and delegations',description:lang==='pt'?'Supervisionar actividades, eventos e delegações comerciais.':'Supervise activities, events and business delegations.'},
+                    {id:'directory',title:lang==='pt'?'Directório de Empresas':'Business Directory',description:lang==='pt'?'Consultar empresas aprovadas e verificadas, sem alterar a gestão comercial.':'Review approved and verified businesses without taking over commercial management.'},
+                    {id:'registration',title:lang==='pt'?'Verificação de Empresas':'Business Verification',description:lang==='pt'?'Analisar candidaturas, documentos, decisões de aprovação e registos de auditoria.':'Review applications, documents, approval decisions and audit records.'},
+                    {id:'investors',title:lang==='pt'?'Investidores & Conexões':'Investors & Connections',description:lang==='pt'?'Verificar perfis de investidores e acompanhar pedidos de conexão entre empresas e investidores.':'Verify investor profiles and oversee business-investor connection requests.'},
                   ].map((item)=>(
                     <article key={item.id} className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col">
                       <h3 className="font-bold text-[#F2A900]">{item.title}</h3>
