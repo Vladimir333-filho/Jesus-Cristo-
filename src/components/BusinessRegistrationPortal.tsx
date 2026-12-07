@@ -557,6 +557,18 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     return b.status === adminStatusFilter;
   });
 
+  if (permissions.profile?.role === 'customer') {
+    return (
+      <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white border border-amber-200 rounded-2xl p-10 text-center shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-5 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><Lock className="w-7 h-7" /></div>
+          <h1 className="text-2xl font-serif font-bold text-[#08234A]">{lang === 'pt' ? 'Área reservada à gestão empresarial' : 'Business management area'}</h1>
+          <p className="text-sm text-gray-600 max-w-xl mx-auto mt-3">{lang === 'pt' ? 'A conta Cliente pode consultar empresas, enviar pedidos e comunicar com empresas verificadas, mas não pode registar empresas nem gerir processos empresariais.' : 'Customer accounts can browse businesses, submit requests and communicate with verified businesses, but cannot register or manage businesses.'}</p>
+        </div>
+      </section>
+    );
+  }
+
   if (!user) {
     return (
       <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
