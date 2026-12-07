@@ -10,6 +10,7 @@ import { HeroCinematic } from './components/HeroCinematic';
 import { BusinessRegistrationPortal } from './components/BusinessRegistrationPortal';
 import { CRMPortal } from './components/CRMPortal';
 import { CustomerMessagesPortal } from './components/CustomerMessagesPortal';
+import { InvestorConnectionsPortal } from './components/InvestorConnectionsPortal';
 import { BusinessPublicProfile } from './components/BusinessPublicProfile';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { fetchActiveCountries, getBusinessSectorLabel, syncOwnProfileAfterSignup } from './services/businessRegistration';
@@ -642,17 +643,11 @@ export default function App() {
         )}
 
         {currentTab === 'investors' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Rede Privada de Investidores' : 'Private Investor Network'}</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              {lang === 'pt' ? 'Perfis de investidores privados por defeito, com verificação obrigatória administrada pela plataforma.' : 'Investor profiles are private by default and require platform verification.'}
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Lock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Perfis de Investidor Protegidos por RLS' : 'Investor Profiles Protected by RLS'}</h3>
-              <p className="text-sm text-gray-500">{lang === 'pt' ? 'Os perfis de investimento são privados por defeito e requerem autenticação e autorização.' : 'Investment profiles are private by default and require authentication and authorisation.'}</p>
-            </div>
-          </div>
+          <InvestorConnectionsPortal
+            userId={user?.id || ''}
+            lang={lang}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
         )}
 
         {currentTab === 'events' && (
