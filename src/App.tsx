@@ -124,8 +124,9 @@ export default function App() {
       setCurrentTab('customer_messages');
       return;
     }
-    if (!isCustomer && currentTab === 'customer_messages' && profileRole && profileRole !== 'business_owner') {
-      setCurrentTab('dashboard');
+    if (!isCustomer && currentTab === 'customer_messages' && profileRole) {
+      setCurrentTab(profileRole === 'business_owner' ? 'crm' : 'dashboard');
+      return;
     }
     if (profileRole && profileRole !== 'business_owner' && !isPlatformAdmin && currentTab === 'crm') {
       setCurrentTab('dashboard');
