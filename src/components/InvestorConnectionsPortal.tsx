@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Building2, Check, Clock3, Handshake, LockKeyhole, RefreshCw, Send, ShieldCheck, UserRound, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { InvestorProfileApplication } from './InvestorProfileApplication';
 
 type Business = { id: string; name: string; category?: string | null; country_code?: string | null; province?: string | null; status?: string; verification_status?: string };
 type Investor = { id: string; user_id: string; investor_type: string; organisation_name: string | null; country_code: string; bio: string; visibility: string; verification_status: string; investment_min?: number | null; investment_max?: number | null; currency?: string };
@@ -112,6 +113,7 @@ export const InvestorConnectionsPortal: React.FC<Props> = ({ userId, lang, onOpe
   if (!userId) return <div className="max-w-4xl mx-auto px-4 py-20 text-center"><LockKeyhole className="w-12 h-12 mx-auto text-gray-300 mb-4"/><h2 className="text-xl font-bold text-[#08234A]">{pt ? 'Entre para aceder à rede de conexões' : 'Sign in to access the connections network'}</h2><button onClick={onOpenAuth} className="mt-5 rounded-xl bg-[#08234A] px-5 py-3 text-white font-bold">{pt ? 'Entrar' : 'Sign in'}</button></div>;
 
   return <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <InvestorProfileApplication userId={userId} lang={lang} onSaved={() => { void load(); }} />
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div><span className="text-xs font-bold tracking-widest text-[#B47B00] uppercase">{pt ? 'Connect Africa · Rede privada' : 'Connect Africa · Private network'}</span><h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#08234A] mt-2">{pt ? 'Conexões entre Empresas e Investidores' : 'Business & Investor Connections'}</h1><p className="text-sm text-gray-600 mt-2 max-w-2xl">{pt ? 'Envie convites directos, acompanhe respostas e estabeleça relações privadas. Só aparecem empresas aprovadas e investidores públicos e verificados.' : 'Send direct invitations, track responses and establish private relationships. Only approved businesses and public verified investors are listed.'}</p></div>
       <button onClick={() => void load()} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-[#08234A]"><RefreshCw className={`w-4 h-4 ${loading?'animate-spin':''}`}/>{pt ? 'Actualizar' : 'Refresh'}</button>
