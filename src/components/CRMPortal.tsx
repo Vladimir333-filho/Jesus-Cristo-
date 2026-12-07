@@ -84,8 +84,8 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     if (profileError) { setError(profileError.message); setLoading(false); return; }
     const role = profile?.role || null;
     setProfileRole(role);
-    if (role === 'customer') {
-      setBusinesses([]); setBusinessId(''); setSection('requests'); setLoading(false); return;
+    if (role !== 'business_owner') {
+      setBusinesses([]); setBusinessId(''); setLoading(false); return;
     }
     const { data, error: queryError } = await supabase.from('businesses')
       .select('id,name').eq('owner_id', userId).order('created_at', { ascending: false });
@@ -469,7 +469,16 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
 
   if (!userId) return <section className="max-w-6xl mx-auto px-4 py-16 text-center"><h2 className="text-2xl font-serif font-bold text-[#08234A] mb-3">CRM Empresarial</h2><p className="text-sm text-gray-600 mb-5">{pt ? 'Inicie sessão para gerir clientes, contactos e catálogo.' : 'Sign in to manage customers, leads and catalog.'}</p><button className={buttonClass} onClick={onOpenAuth}>{pt ? 'Iniciar sessão' : 'Sign in'}</button></section>;
 
-  const isCustomer = profileRole === 'customer';
+  if (!loading && profileRole !== 'business_owner') {
+    return <section className="max-w-5xl mx-auto px-4 py-16">
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-7">
+        <h1 className="text-xl font-bold text-[#08234A]">{pt ? 'Acesso reservado ao gestor de empresas' : 'Business manager access only'}</h1>
+        <p className="text-sm text-gray-700 mt-2">{pt ? 'O CRM Empresarial contém ferramentas internas de gestão de empresas, clientes, leads, catálogo e tarefas. A sua conta não tem permissões para esta área. Utilize o painel correspondente ao seu perfil.' : 'Business CRM contains internal tools for managing companies, customers, leads, catalogues and tasks. Your account is not authorised for this area. Please use the dashboard for your profile.'}</p>
+      </div>
+    </section>;
+  }
+
+  const isCustomer = false;
   const statusLabel = (status: ServiceRequest['status']) => {
     const labels: Record<ServiceRequest['status'], string> = {
       pending: pt ? 'Pendente' : 'Pending',
