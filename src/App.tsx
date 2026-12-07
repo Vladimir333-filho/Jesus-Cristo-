@@ -304,7 +304,7 @@ export default function App() {
           <div>
             <HeroCinematic
               onExplore={() => setCurrentTab('directory')}
-              onRegister={() => setCurrentTab('registration')}
+              onRegister={isCustomer ? undefined : () => setCurrentTab('registration')}
               lang={lang}
             />
 
