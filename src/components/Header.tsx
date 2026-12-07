@@ -74,7 +74,16 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
-  const visibleNavItems = navItems.filter((item) => !isPlatformAdmin || !['registration', 'crm', 'customer_messages'].includes(item.id));
+  const isCustomer = profileRole === 'customer';
+  const isBusinessOwner = profileRole === 'business_owner';
+  const visibleNavItems = navItems.filter((item) => {
+    if (isPlatformAdmin && ['crm', 'customer_messages'].includes(item.id)) return false;
+    if (isCustomer && ['registration', 'crm'].includes(item.id)) return false;
+    if (isBusinessOwner && item.id === 'customer_messages') return false;
+    if (user?.id && !profileRole && ['registration', 'crm', 'customer_messages'].includes(item.id)) return false;
+    if (profileRole && !isPlatformAdmin && !isCustomer && !isBusinessOwner && ['crm', 'customer_messages'].includes(item.id)) return false;
+    return true;
+  });
 
   return (
     <header className="sticky top-0 z-50 bg-[#08234A]/95 backdrop-blur-md border-b border-[#F2A900]/30 text-white shadow-xl">
@@ -115,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span>{lang === 'pt' ? (item.id === 'dashboard' && isPlatformAdmin ? 'Administração' : item.labelPt) : (item.id === 'dashboard' && isPlatformAdmin ? 'Administration' : item.labelEn)}</span>
+                  <span>{lang === 'pt' ? (item.id === 'dashboard' && isPlatformAdmin ? 'Administração' : item.id === 'dashboard' && isCustomer ? 'Minha Conta' : item.labelPt) : (item.id === 'dashboard' && isPlatformAdmin ? 'Administration' : item.id === 'dashboard' && isCustomer ? 'My Account' : item.labelEn)}</span>
                   {item.id === 'registration' && unreadNotificationsCount > 0 && (
                     <span className="font-mono tabular-nums text-[10px] font-bold px-1 rounded bg-[#123B66] text-white">
                       {unreadNotificationsCount}
@@ -199,7 +208,7 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <span className="flex items-center gap-3">
                   <Icon className="w-5 h-5" />
-                  {lang === 'pt' ? item.labelPt : item.labelEn}
+                  {lang === 'pt' ? (item.id === 'dashboard' && isCustomer ? 'Minha Conta' : item.labelPt) : (item.id === 'dashboard' && isCustomer ? 'My Account' : item.labelEn)}
                 </span>
                 {item.id === 'registration' && unreadNotificationsCount > 0 && (
                   <span className="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded bg-[#123B66] text-white">
