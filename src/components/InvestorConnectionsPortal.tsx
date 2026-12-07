@@ -9,7 +9,6 @@ type Props = { userId: string; lang: 'pt' | 'en'; onOpenAuth: () => void };
 
 export const InvestorConnectionsPortal: React.FC<Props> = ({ userId, lang, onOpenAuth }) => {
   const pt = lang === 'pt';
-  const [role, setRole] = useState<string | null>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [investors, setInvestors] = useState<Investor[]>([]);
   const [ownBusinesses, setOwnBusinesses] = useState<Business[]>([]);
@@ -28,21 +27,18 @@ export const InvestorConnectionsPortal: React.FC<Props> = ({ userId, lang, onOpe
     if (!userId) { setLoading(false); return; }
     setLoading(true); setError('');
     try {
-      const [profileRes, businessRes, investorRes, ownBusinessRes, ownInvestorRes, requestRes] = await Promise.all([
-        supabase.from('profiles').select('role').eq('id', userId).maybeSingle(),
+      const [businessRes, investorRes, ownBusinessRes, ownInvestorRes, requestRes] = await Promise.all([
         supabase.from('businesses').select('id,name,category,country_code,province').eq('status','approved').eq('verification_status','verified').order('name'),
         supabase.from('investor_profiles').select('id,user_id,investor_type,organisation_name,country_code,bio,visibility,verification_status,investment_min,investment_max,currency').eq('visibility','public').eq('verification_status','verified').order('created_at',{ascending:false}),
         supabase.from('businesses').select('id,name,category,country_code,province,status,verification_status').eq('owner_id',userId).eq('status','approved').eq('verification_status','verified').order('created_at',{ascending:false}),
         supabase.from('investor_profiles').select('id,user_id,investor_type,organisation_name,country_code,bio,visibility,verification_status,investment_min,investment_max,currency').eq('user_id',userId).maybeSingle(),
         supabase.from('investor_connection_requests').select('id,business_id,investor_profile_id,sender_type,sender_user_id,message,status,created_at,updated_at,responded_at').order('created_at',{ascending:false}).limit(100)
       ]);
-      if (profileRes.error) throw profileRes.error;
       if (businessRes.error) throw businessRes.error;
       if (investorRes.error) throw investorRes.error;
       if (ownBusinessRes.error) throw ownBusinessRes.error;
       if (ownInvestorRes.error && ownInvestorRes.error.code !== 'PGRST116') throw ownInvestorRes.error;
       if (requestRes.error) throw requestRes.error;
-      setRole(profileRes.data?.role || null);
       setBusinesses((businessRes.data || []) as Business[]);
       setInvestors((investorRes.data || []) as Investor[]);
       setOwnBusinesses((ownBusinessRes.data || []) as Business[]);
@@ -56,6 +52,14 @@ export const InvestorConnectionsPortal: React.FC<Props> = ({ userId, lang, onOpe
   }, [userId, pt]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase.channel('investor-connection-requests-' + userId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'investor_connection_requests' }, () => { void load(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, load]);
 
   const businessNames = useMemo(() => new Map([...businesses, ...ownBusinesses].map((b) => [b.id,b.name])), [businesses, ownBusinesses]);
   const investorNames = useMemo(() => new Map([...investors, ...(ownInvestor ? [ownInvestor] : [])].map((i) => [i.id,i.organisation_name || (pt ? 'Investidor individual' : 'Individual investor')])), [investors, ownInvestor, pt]);
