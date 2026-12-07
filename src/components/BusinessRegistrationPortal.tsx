@@ -93,7 +93,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
   const [adminBundles, setAdminBundles] = useState<OwnerBusinessBundle[]>([]);
   const [auditLogs, setAuditLogs] = useState<AccessAuditLog[]>([]);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Registration / Edit Form State
@@ -556,6 +556,18 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
     if (adminStatusFilter === 'in_review') return b.status === 'pending' && b.verification_status === 'under_review';
     return b.status === adminStatusFilter;
   });
+
+  if (user && !permissions.profile) {
+    return (
+      <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+          <Lock className="w-8 h-8 mx-auto text-[#123B66] mb-3" />
+          <h1 className="text-xl font-serif font-bold text-[#08234A]">{lang === 'pt' ? 'A confirmar permissões da conta' : 'Checking account permissions'}</h1>
+          <p className="text-sm text-gray-600 mt-2">{loading ? (lang === 'pt' ? 'A validar o seu perfil antes de abrir esta área…' : 'Validating your profile before opening this area…') : (lang === 'pt' ? 'Não foi possível confirmar as permissões. Actualize a página ou contacte o suporte.' : 'Permissions could not be confirmed. Refresh the page or contact support.')}</p>
+        </div>
+      </section>
+    );
+  }
 
   if (permissions.profile?.role === 'customer') {
     return (
