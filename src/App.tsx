@@ -730,7 +730,7 @@ export default function App() {
                     {lang==='pt'?'A sua conta permite interagir com empresas e sectores através das áreas próprias. Não tem acesso ao CRM, carteira de clientes, leads, catálogo administrativo ou tarefas internas das empresas.':'Your account can interact with businesses and sectors through their dedicated areas. It does not have access to business CRM, customer portfolios, leads, administrative catalogues or internal business tasks.'}
                   </div>
                 </div>
-              ) : (
+              ) : profileRole === 'business_owner' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Leads Comerciais':'Sales Leads'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
                   <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Clientes Activos':'Active Customers'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
@@ -739,6 +739,15 @@ export default function App() {
                   <div className="mt-2 pt-6 border-t border-gray-800 sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-gray-300">{lang==='pt'?'Aceda ao módulo de Registo & Verificação para gerir a submissão da sua empresa.':'Open Registration & Verification to manage your business submission.'}</p>
                     <button onClick={()=>setCurrentTab('registration')} className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0">{lang==='pt'?'Gerir Registo & Verificação':'Manage Registration & Verification'}</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+                  <h3 className="font-bold text-[#F2A900]">{lang==='pt'?'Painel específico do perfil':'Profile-specific workspace'}</h3>
+                  <p className="text-sm text-gray-300 mt-2">{user ? (lang==='pt'?'As permissões da sua conta não incluem a gestão comercial de uma empresa. Utilize apenas as áreas correspondentes ao seu perfil.':'Your account does not include business commercial-management permissions. Please use only the areas assigned to your profile.') : (lang==='pt'?'Inicie sessão para aceder às funções correspondentes à sua conta.':'Sign in to access the functions assigned to your account.')}</p>
+                  <div className="flex flex-wrap gap-3 mt-5">
+                    <button onClick={()=>setCurrentTab('directory')} className="rounded-lg bg-[#F2A900] text-[#08234A] px-4 py-2 text-xs font-bold">{lang==='pt'?'Consultar directório':'Browse directory'}</button>
+                    {!isCustomer && user && <button onClick={()=>setCurrentTab('registration')} className="rounded-lg border border-white/20 px-4 py-2 text-xs font-semibold text-white">{lang==='pt'?'Área de verificação':'Verification area'}</button>}
                   </div>
                 </div>
               )}
