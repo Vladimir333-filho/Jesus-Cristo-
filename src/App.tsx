@@ -37,6 +37,7 @@ export default function App() {
   const [user, setUser] = useState<any>(null);
   const [profileRole, setProfileRole] = useState<string | null>(null);
   const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
+  const isCustomer = profileRole === 'customer';
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -115,10 +116,21 @@ export default function App() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (isPlatformAdmin && ['registration', 'crm', 'customer_messages'].includes(currentTab)) {
+    if (isPlatformAdmin && ['crm', 'customer_messages'].includes(currentTab)) {
+      setCurrentTab('dashboard');
+      return;
+    }
+    if (isCustomer && ['registration', 'crm'].includes(currentTab)) {
+      setCurrentTab('customer_messages');
+      return;
+    }
+    if (!isCustomer && currentTab === 'customer_messages' && profileRole && profileRole !== 'business_owner') {
       setCurrentTab('dashboard');
     }
-  }, [isPlatformAdmin, currentTab]);
+    if (profileRole && profileRole !== 'business_owner' && !isPlatformAdmin && currentTab === 'crm') {
+      setCurrentTab('dashboard');
+    }
+  }, [isPlatformAdmin, isCustomer, profileRole, currentTab]);
 
   const fetchVerifiedBusinesses = async () => {
     setLoadingBusinesses(true);
@@ -661,9 +673,9 @@ export default function App() {
             <div className="bg-[#08234A] text-white rounded-3xl p-8 sm:p-10 shadow-2xl border border-[#F2A900]/30">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-800">
                 <div>
-                  <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider">{isPlatformAdmin ? (lang === 'pt' ? 'Governação da plataforma' : 'Platform governance') : (lang === 'pt' ? 'Painel Executivo Empresarial' : 'Business Executive Dashboard')}</span>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{isPlatformAdmin ? (lang === 'pt' ? 'Administração & Controlo Operacional' : 'Administration & Operations Control') : (lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM')}</h2>
-                  <p className="text-sm text-gray-300 mt-2">{isPlatformAdmin ? (lang === 'pt' ? 'Supervisione o fluxo da plataforma, acompanhe áreas operacionais e consulte os módulos sem assumir a gestão comercial das empresas.' : 'Supervise platform workflows and operational areas without taking over business commercial management.') : (lang === 'pt' ? 'Acompanhe a actividade da sua empresa.' : 'Monitor your business activity.')}</p>
+                  <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider">{isPlatformAdmin ? (lang === 'pt' ? 'Governação da plataforma' : 'Platform governance') : isCustomer ? (lang === 'pt' ? 'Área reservada ao cliente' : 'Customer area') : (lang === 'pt' ? 'Painel Executivo Empresarial' : 'Business Executive Dashboard')}</span>
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold mt-1">{isPlatformAdmin ? (lang === 'pt' ? 'Administração & Controlo Operacional' : 'Administration & Operations Control') : isCustomer ? (lang === 'pt' ? 'A minha conta' : 'My account') : (lang === 'pt' ? 'Gestão de Negócio & CRM' : 'Business Management & CRM')}</h2>
+                  <p className="text-sm text-gray-300 mt-2">{isPlatformAdmin ? (lang === 'pt' ? 'Supervisione o fluxo da plataforma, acompanhe áreas operacionais e consulte os módulos sem assumir a gestão comercial das empresas.' : 'Supervise platform workflows and operational areas without taking over business commercial management.') : isCustomer ? (lang === 'pt' ? 'Consulte empresas, acompanhe os seus pedidos e mantenha as suas conversas num espaço próprio. Não inclui ferramentas de gestão empresarial.' : 'Explore businesses, track your requests and manage conversations in your own space. Business-management tools are not included.') : (lang === 'pt' ? 'Acompanhe a actividade da sua empresa.' : 'Monitor your business activity.')}</p>
                 </div>
                 {user ? (
                   <span className="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
@@ -694,6 +706,27 @@ export default function App() {
                   ))}
                   <div className="sm:col-span-2 lg:col-span-4 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-300">
                     {lang==='pt'?'O ADM não cria empresas, não gere clientes de empresas e não envia mensagens em nome de empresas. As acções de governação e moderação serão disponibilizadas por permissões específicas e registadas na auditoria.':'The platform admin does not create businesses, manage business customers or send messages on behalf of businesses. Governance and moderation actions will be provided through scoped permissions and audit logging.'}
+                  </div>
+                </div>
+              ) : isCustomer ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[
+                    {id:'directory',title:lang==='pt'?'Directório de Empresas':'Business Directory',description:lang==='pt'?'Descubra empresas aprovadas e verificadas e consulte os seus produtos e serviços.':'Discover approved and verified businesses and explore their products and services.'},
+                    {id:'customer_messages',title:lang==='pt'?'As minhas mensagens e pedidos':'My messages and requests',description:lang==='pt'?'Converse com empresas e acompanhe pedidos de informação, reserva ou compra.':'Message businesses and track information, booking or purchase requests.'},
+                    {id:'opportunities',title:lang==='pt'?'Oportunidades':'Opportunities',description:lang==='pt'?'Consulte oportunidades disponíveis ao público e participe quando elegível.':'Explore public opportunities and participate when eligible.'},
+                    {id:'investors',title:lang==='pt'?'Investidores':'Investors',description:lang==='pt'?'Consulte a área de investidores e as condições de participação.':'Explore the investor area and participation requirements.'},
+                    {id:'events',title:lang==='pt'?'Eventos e actividades':'Events and activities',description:lang==='pt'?'Descubra eventos e inscreva-se quando as condições permitirem.':'Discover events and register when eligible.'},
+                  ].map((item)=>(
+                    <article key={item.id} className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col">
+                      <h3 className="font-bold text-[#F2A900]">{item.title}</h3>
+                      <p className="text-sm text-gray-300 mt-2 flex-1">{item.description}</p>
+                      <button onClick={()=>setCurrentTab(item.id)} className="mt-5 self-start rounded-lg bg-[#F2A900] text-[#08234A] px-4 py-2 text-xs font-bold hover:brightness-110">
+                        {lang==='pt'?'Abrir área':'Open area'}
+                      </button>
+                    </article>
+                  ))}
+                  <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-300">
+                    {lang==='pt'?'A sua conta permite interagir com empresas e sectores através das áreas próprias. Não tem acesso ao CRM, carteira de clientes, leads, catálogo administrativo ou tarefas internas das empresas.':'Your account can interact with businesses and sectors through their dedicated areas. It does not have access to business CRM, customer portfolios, leads, administrative catalogues or internal business tasks.'}
                   </div>
                 </div>
               ) : (
@@ -900,8 +933,8 @@ export default function App() {
           lang={lang}
           onClose={() => setSelectedBusiness(null)}
           onOpenAuth={() => setAuthModalOpen(true)}
-          onOpenCRM={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
-          onOpenMessages={() => { setSelectedBusiness(null); setCurrentTab('crm'); }}
+          onOpenCRM={() => { setSelectedBusiness(null); setCurrentTab(isCustomer ? 'customer_messages' : 'crm'); }}
+          onOpenMessages={() => { setSelectedBusiness(null); setCurrentTab(isCustomer ? 'customer_messages' : 'crm'); }}
         />
       )}
 
