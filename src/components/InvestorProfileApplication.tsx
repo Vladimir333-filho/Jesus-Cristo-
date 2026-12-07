@@ -40,6 +40,7 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
     visibility: 'private'
   });
   const [busy, setBusy] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -61,7 +62,7 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
   };
 
   useEffect(() => {
-    load().catch((e: any) => setError(e?.message || (pt ? 'Erro ao carregar perfil de investidor.' : 'Could not load investor profile.')));
+    load().catch((e: any) => setError(e?.message || (pt ? 'Erro ao carregar perfil de investidor.' : 'Could not load investor profile.'))).finally(() => setInitialLoading(false));
   }, [userId, pt]);
 
   const submit = async (event: React.FormEvent) => {
@@ -94,6 +95,19 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
     } finally { setBusy(false); }
   };
 
+  const updateVisibility = async (visibility: 'private' | 'public') => {
+    if (!profile) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const { error: updateError } = await supabase.from('investor_profiles').update({ visibility }).eq('id', profile.id);
+      if (updateError) throw updateError;
+      setNotice(pt ? 'Visibilidade do perfil actualizada.' : 'Profile visibility updated.');
+      await load();
+    } catch (e: any) {
+      setError(e?.message || (pt ? 'Não foi possível actualizar a visibilidade.' : 'Could not update visibility.'));
+    } finally { setBusy(false); }
+  };
+
   const review = async (id: string, status: 'verified' | 'rejected') => {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -109,7 +123,7 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
   return <div className="space-y-5 mb-8">
     {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
     {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
-    {userId && !profile && role !== 'admin' && <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+    {!initialLoading && userId && !profile && role !== 'admin' && <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
       <div className="flex items-center gap-2 mb-2"><UserRound className="w-5 h-5 text-[#123B66]"/><h2 className="text-lg font-bold text-[#08234A]">{pt ? 'Candidatar-me como investidor' : 'Apply as an investor'}</h2></div>
       <p className="mb-4 text-sm text-gray-600">{pt ? 'Crie o seu perfil de investidor. A candidatura começa privada e pendente; só poderá receber convites de empresas depois da verificação e se escolher visibilidade pública.' : 'Create your investor profile. Applications start private and pending; you can receive business invitations only after verification and if you choose public visibility.'}</p>
       <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -126,7 +140,7 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
       </form>
     </section>}
     {profile && <section className="rounded-2xl border border-gray-200 bg-white p-5">
-      <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-[#08234A]">{pt?'O meu perfil de investidor':'My investor profile'}</h2><p className="text-xs text-gray-500 mt-1">{profile.organisation_name || profile.investor_type} · {profile.country_code} · {pt?'Visibilidade':'Visibility'}: {profile.visibility}</p></div><span className={'rounded-full px-3 py-1 text-xs font-bold ' + (profile.verification_status==='verified'?'bg-emerald-50 text-emerald-700':profile.verification_status==='rejected'?'bg-red-50 text-red-700':'bg-amber-50 text-amber-800')}>{profile.verification_status==='verified'?(pt?'Verificado':'Verified'):profile.verification_status==='rejected'?(pt?'Recusado':'Rejected'):(pt?'Em verificação':'Pending review')}</span></div>
+      <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-[#08234A]">{pt?'O meu perfil de investidor':'My investor profile'}</h2><p className="text-xs text-gray-500 mt-1">{profile.organisation_name || profile.investor_type} · {profile.country_code}</p><label className="mt-2 flex items-center gap-2 text-xs text-gray-600">{pt?'Visibilidade':'Visibility'}<select disabled={busy} value={profile.visibility} onChange={e=>void updateVisibility(e.target.value as 'private'|'public')} className="rounded-lg border border-gray-300 px-2 py-1"><option value="private">{pt?'Privado':'Private'}</option><option value="public">{pt?'Público':'Public'}</option></select></label></div><span className={'rounded-full px-3 py-1 text-xs font-bold ' + (profile.verification_status==='verified'?'bg-emerald-50 text-emerald-700':profile.verification_status==='rejected'?'bg-red-50 text-red-700':'bg-amber-50 text-amber-800')}>{profile.verification_status==='verified'?(pt?'Verificado':'Verified'):profile.verification_status==='rejected'?(pt?'Recusado':'Rejected'):(pt?'Em verificação':'Pending review')}</span></div>
     </section>}
     {role === 'admin' && <section className="rounded-2xl border border-[#F2A900]/40 bg-white p-5 sm:p-6 shadow-sm">
       <div className="flex items-center gap-2 mb-4"><ShieldCheck className="w-5 h-5 text-[#B47B00]"/><h2 className="text-lg font-bold text-[#08234A]">{pt?'Verificação de investidores':'Investor verification'}</h2></div>
