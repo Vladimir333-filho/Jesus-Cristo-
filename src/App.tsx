@@ -24,6 +24,7 @@ import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
 import { TalentProfilesPortal } from './components/TalentProfilesPortal';
 import { InvestmentOpportunitiesPortal } from './components/InvestmentOpportunitiesPortal';
 import { AdminPaymentsPortal } from './components/AdminPaymentsPortal';
+import { AdminReviewsPortal } from './components/AdminReviewsPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -730,6 +731,7 @@ export default function App() {
                   </div>
                   <div className="sm:col-span-2 lg:col-span-4"><PlatformGovernanceOverview lang={lang} /></div>
                   <div className="sm:col-span-2 lg:col-span-4"><AdminPaymentsPortal userId={user?.id || ''} role={profileRole} lang={lang} /></div>
+                  <div className="sm:col-span-2 lg:col-span-4"><AdminReviewsPortal role={profileRole} lang={lang} /></div>
                 </div>
               ) : isModerator ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
