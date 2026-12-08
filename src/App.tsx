@@ -20,6 +20,7 @@ import { HCaptchaWidget } from './components/HCaptchaWidget';
 import { PlatformGovernanceOverview } from './components/PlatformGovernanceOverview';
 import { BusinessOpportunitiesPortal } from './components/BusinessOpportunitiesPortal';
 import { EventsPortal } from './components/EventsPortal';
+import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -657,6 +658,14 @@ export default function App() {
           <EventsPortal
             userId={user?.id || ''}
             email={user?.email || ''}
+            lang={lang}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        )}
+
+        {currentTab === 'delegations' && (
+          <TradeDelegationsPortal
+            userId={user?.id || ''}
             lang={lang}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
