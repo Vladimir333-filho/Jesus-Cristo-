@@ -73,6 +73,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [businessMetrics, setBusinessMetrics] = useState({ leads: 0, customers: 0, requests: 0, documents: 0, loading: false, error: false });
 
   // Derived filter options
   const availableCountries = Array.from(new Set(verifiedBusinesses.map(b => b.country_code))).filter(Boolean);
@@ -126,6 +127,47 @@ export default function App() {
       });
     return () => { active = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    let active = true;
+    const loadBusinessMetrics = async () => {
+      if (profileRole !== 'business_owner' || !user?.id) {
+        setBusinessMetrics({ leads: 0, customers: 0, requests: 0, documents: 0, loading: false, error: false });
+        return;
+      }
+      setBusinessMetrics((current) => ({ ...current, loading: true, error: false }));
+      const { data: ownedBusinesses, error: businessesError } = await supabase
+        .from('businesses').select('id').eq('owner_id', user.id);
+      if (!active) return;
+      if (businessesError) {
+        setBusinessMetrics({ leads: 0, customers: 0, requests: 0, documents: 0, loading: false, error: true });
+        return;
+      }
+      const businessIds = (ownedBusinesses || []).map((business) => business.id);
+      if (!businessIds.length) {
+        setBusinessMetrics({ leads: 0, customers: 0, requests: 0, documents: 0, loading: false, error: false });
+        return;
+      }
+      const [leadsResult, customersResult, requestsResult, documentsResult] = await Promise.all([
+        supabase.from('leads').select('id', { count: 'exact', head: true }).in('business_id', businessIds),
+        supabase.from('business_customers').select('id', { count: 'exact', head: true }).in('business_id', businessIds).eq('status', 'active'),
+        supabase.from('customer_service_requests').select('id', { count: 'exact', head: true }).in('business_id', businessIds),
+        supabase.from('business_documents').select('id', { count: 'exact', head: true }).in('business_id', businessIds),
+      ]);
+      if (!active) return;
+      const failed = [leadsResult, customersResult, requestsResult, documentsResult].some((result) => result.error);
+      setBusinessMetrics({
+        leads: leadsResult.count ?? 0,
+        customers: customersResult.count ?? 0,
+        requests: requestsResult.count ?? 0,
+        documents: documentsResult.count ?? 0,
+        loading: false,
+        error: failed,
+      });
+    };
+    void loadBusinessMetrics();
+    return () => { active = false; };
+  }, [profileRole, user?.id]);
 
   useEffect(() => {
     if (isPlatformAdmin && ['crm', 'customer_messages'].includes(currentTab)) {
@@ -780,10 +822,10 @@ export default function App() {
                 </div>
               ) : profileRole === 'business_owner' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Leads Comerciais':'Sales Leads'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Clientes Activos':'Active Customers'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Encomendas / Pedidos':'Orders / Requests'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">0</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'A aguardar dados reais':'Waiting for real data'}</p></div>
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Documentos Legais':'Legal Documents'}</p><p className="text-3xl font-bold text-emerald-400 mt-2">{lang==='pt'?'Seguro':'Secure'}</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'Bucket privado RLS':'Private RLS storage'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Leads Comerciais':'Sales Leads'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">{businessMetrics.loading ? '…' : businessMetrics.error ? '—' : businessMetrics.leads}</p><p className="text-xs text-gray-400 mt-1">{businessMetrics.error ? (lang==='pt'?'Não foi possível carregar':'Could not load') : (lang==='pt'?'Total no CRM':'Total in CRM')}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Clientes Activos':'Active Customers'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">{businessMetrics.loading ? '…' : businessMetrics.error ? '—' : businessMetrics.customers}</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'Clientes com estado activo':'Customers marked active'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Pedidos de Clientes':'Customer Requests'}</p><p className="text-3xl font-bold text-[#F2A900] mt-2">{businessMetrics.loading ? '…' : businessMetrics.error ? '—' : businessMetrics.requests}</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'Pedidos recebidos na plataforma':'Requests received on the platform'}</p></div>
+                  <div className="bg-white/5 border border-white/10 rounded-2xl p-6"><p className="text-xs text-gray-400 uppercase">{lang==='pt'?'Documentos Submetidos':'Documents Submitted'}</p><p className="text-3xl font-bold text-emerald-400 mt-2">{businessMetrics.loading ? '…' : businessMetrics.error ? '—' : businessMetrics.documents}</p><p className="text-xs text-gray-400 mt-1">{lang==='pt'?'Registos documentais da empresa':'Business document records'}</p></div>
                   <div className="mt-2 pt-6 border-t border-gray-800 sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-gray-300">{lang==='pt'?'Aceda ao módulo de Registo & Verificação para gerir a submissão da sua empresa.':'Open Registration & Verification to manage your business submission.'}</p>
                     <button onClick={()=>setCurrentTab('registration')} className="bg-[#F2A900] text-[#08234A] px-5 py-2.5 rounded-xl font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap shrink-0">{lang==='pt'?'Gerir Registo & Verificação':'Manage Registration & Verification'}</button>
