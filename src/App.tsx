@@ -23,6 +23,7 @@ import { EventsPortal } from './components/EventsPortal';
 import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
 import { TalentProfilesPortal } from './components/TalentProfilesPortal';
 import { InvestmentOpportunitiesPortal } from './components/InvestmentOpportunitiesPortal';
+import { AdminPaymentsPortal } from './components/AdminPaymentsPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -728,6 +729,7 @@ export default function App() {
                     {lang==='pt'?'O ADM não cria empresas, não gere clientes de empresas e não envia mensagens em nome de empresas. As acções de governação e moderação serão disponibilizadas por permissões específicas e registadas na auditoria.':'The platform admin does not create businesses, manage business customers or send messages on behalf of businesses. Governance and moderation actions will be provided through scoped permissions and audit logging.'}
                   </div>
                   <div className="sm:col-span-2 lg:col-span-4"><PlatformGovernanceOverview lang={lang} /></div>
+                  <div className="sm:col-span-2 lg:col-span-4"><AdminPaymentsPortal userId={user?.id || ''} role={profileRole} lang={lang} /></div>
                 </div>
               ) : isModerator ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
