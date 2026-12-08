@@ -37,7 +37,8 @@ export default function App() {
   const [lang, setLang] = useState<'pt' | 'en'>('pt');
   const [user, setUser] = useState<any>(null);
   const [profileRole, setProfileRole] = useState<string | null>(null);
-  const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
+  const isPlatformAdmin = profileRole === 'admin';
+  const isModerator = profileRole === 'moderator';
   const isCustomer = profileRole === 'customer';
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
@@ -121,7 +122,7 @@ export default function App() {
       setCurrentTab('dashboard');
       return;
     }
-    if (isCustomer && ['registration', 'crm'].includes(currentTab)) {
+    if ((isCustomer || isModerator) && ['registration', 'crm', 'customer_messages'].includes(currentTab)) {
       setCurrentTab('customer_messages');
       return;
     }
