@@ -15,6 +15,7 @@ export const InvestorSecuritySettings: React.FC<Props> = ({ userId, lang }) => {
   const [verifyCode, setVerifyCode] = useState('');
   const [challengeCode, setChallengeCode] = useState('');
   const [challengeId, setChallengeId] = useState('');
+  const [pendingRemovalId, setPendingRemovalId] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -54,14 +55,14 @@ export const InvestorSecuritySettings: React.FC<Props> = ({ userId, lang }) => {
 
   const verifyEnrollment = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!factorId || !/^\\d{6}$/.test(verifyCode)) return;
+    if (!factorId || !/^\d{6}$/.test(verifyCode)) return;
     setBusy(true); setError(''); setNotice('');
     try {
       const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
       if (challengeError) throw challengeError;
       const { error: verifyError } = await supabase.auth.mfa.verify({
         factorId,
-        challengeId: challenge.data.id,
+        challengeId: challenge.id,
         code: verifyCode,
       });
       if (verifyError) throw verifyError;
@@ -89,13 +90,22 @@ export const InvestorSecuritySettings: React.FC<Props> = ({ userId, lang }) => {
 
   const verifyChallenge = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!factorId || !challengeId || !/^\\d{6}$/.test(challengeCode)) return;
+    if (!factorId || !challengeId || !/^\d{6}$/.test(challengeCode)) return;
     setBusy(true); setError(''); setNotice('');
     try {
       const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId, code: challengeCode });
       if (verifyError) throw verifyError;
       setChallengeId(''); setChallengeCode('');
-      setNotice(pt ? 'Identidade confirmada pela aplicação autenticadora.' : 'Identity confirmed by authenticator app.');
+      if (pendingRemovalId) {
+        const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: pendingRemovalId });
+        if (removeError) throw removeError;
+        await supabase.auth.refreshSession();
+        setPendingRemovalId('');
+        setFactorId('');
+        setNotice(pt ? 'Aplicação autenticadora removida após confirmação.' : 'Authenticator removed after verification.');
+      } else {
+        setNotice(pt ? 'Identidade confirmada pela aplicação autenticadora.' : 'Identity confirmed by authenticator app.');
+      }
       await loadFactors();
     } catch (e: any) {
       setError(e?.message || (pt ? 'Código inválido ou expirado.' : 'Invalid or expired code.'));
@@ -104,16 +114,8 @@ export const InvestorSecuritySettings: React.FC<Props> = ({ userId, lang }) => {
 
   const removeFactor = async (id: string) => {
     if (!window.confirm(pt ? 'Tem a certeza de que pretende remover esta aplicação autenticadora?' : 'Are you sure you want to remove this authenticator?')) return;
-    setBusy(true); setError(''); setNotice('');
-    try {
-      const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: id });
-      if (removeError) throw removeError;
-      await supabase.auth.refreshSession();
-      setNotice(pt ? 'Aplicação autenticadora removida.' : 'Authenticator removed.');
-      await loadFactors();
-    } catch (e: any) {
-      setError(e?.message || (pt ? 'Não foi possível remover o factor. Confirme a sessão com o código actual.' : 'Could not remove factor. Verify the session with the current code.'));
-    } finally { setBusy(false); }
+    setPendingRemovalId(id);
+    await beginChallenge(id);
   };
 
   const verifiedFactors = factors.filter((factor) => factor.status === 'verified');
@@ -132,10 +134,10 @@ export const InvestorSecuritySettings: React.FC<Props> = ({ userId, lang }) => {
         <p className="text-xs text-gray-600 mt-3">{pt ? 'Se não conseguir ler o QR Code, introduza manualmente esta chave na aplicação:' : 'If you cannot scan the QR code, manually enter this key in your app:'}</p>
         <p className="mt-1 break-all rounded-lg bg-gray-50 p-2 font-mono text-xs select-all">{secret}</p>
         <label className="mt-4 mb-1 block text-xs font-semibold text-gray-700">{pt ? '2. Código de 6 dígitos' : '2. 6-digit code'}</label>
-        <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={verifyCode} onChange={(e) => setVerifyCode(e.target.value.replace(/\\D/g,'').slice(0,6))} className="w-full rounded-lg border border-gray-300 p-3 font-mono tracking-[0.4em]" placeholder="000000"/>
+        <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={verifyCode} onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g,'').slice(0,6))} className="w-full rounded-lg border border-gray-300 p-3 font-mono tracking-[0.4em]" placeholder="000000"/>
         <div className="mt-3 flex justify-end gap-2"><button type="button" disabled={busy} onClick={() => { setFactorId(''); setQrCode(''); setSecret(''); setVerifyCode(''); }} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">{pt ? 'Cancelar' : 'Cancel'}</button><button type="submit" disabled={busy || verifyCode.length !== 6} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? (pt ? 'A verificar…' : 'Verifying…') : (pt ? 'Activar factor' : 'Enable factor')}</button></div>
       </form>}
-      {challengeId && <form onSubmit={verifyChallenge} className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4"><label className="mb-1 block text-xs font-semibold text-blue-900">{pt ? 'Código actual da aplicação autenticadora' : 'Current authenticator code'}</label><input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={challengeCode} onChange={(e) => setChallengeCode(e.target.value.replace(/\\D/g,'').slice(0,6))} className="w-full rounded-lg border border-blue-200 bg-white p-3 font-mono tracking-[0.4em]" placeholder="000000"/><div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => { setChallengeId(''); setChallengeCode(''); }} className="rounded-lg border border-blue-200 px-3 py-2 text-sm">{pt ? 'Cancelar' : 'Cancel'}</button><button type="submit" disabled={busy || challengeCode.length !== 6} className="rounded-lg bg-[#08234A] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{pt ? 'Confirmar' : 'Verify'}</button></div></form>}
+      {challengeId && <form onSubmit={verifyChallenge} className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4"><label className="mb-1 block text-xs font-semibold text-blue-900">{pt ? 'Código actual da aplicação autenticadora' : 'Current authenticator code'}</label><input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={challengeCode} onChange={(e) => setChallengeCode(e.target.value.replace(/\D/g,'').slice(0,6))} className="w-full rounded-lg border border-blue-200 bg-white p-3 font-mono tracking-[0.4em]" placeholder="000000"/><div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => { setChallengeId(''); setChallengeCode(''); setPendingRemovalId(''); }} className="rounded-lg border border-blue-200 px-3 py-2 text-sm">{pt ? 'Cancelar' : 'Cancel'}</button><button type="submit" disabled={busy || challengeCode.length !== 6} className="rounded-lg bg-[#08234A] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{pt ? 'Confirmar' : 'Verify'}</button></div></form>}
       <p className="mt-4 text-xs text-gray-500">{pt ? 'A autenticação por e-mail continua associada à sua conta ACAB. O código de e-mail para confirmações adicionais será activado na próxima etapa; não use o código permanente do investidor como palavra-passe.' : 'Email authentication remains linked to your ACAB account. The email code for additional confirmations will be enabled in the next step; never use your permanent investor ID as a password.'}</p>
     </>}
   </section>;
