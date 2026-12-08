@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Briefcase, RefreshCw, Send } from 'lucide-react';
+import { RefreshCw, Send } from 'lucide-react';
 
 type Opportunity = { id:string; business_id:string; title:string; description:string; sector:string; opportunity_type:string; target_country_codes:string[]; budget_min:number|null; budget_max:number|null; currency:string; deadline:string|null; visibility:string; status:string; created_at:string };
 type Business = { id:string; name:string };
@@ -8,7 +8,7 @@ type Props = { userId:string; lang:'pt'|'en'; role:string|null; onOpenAuth:()=>v
 
 export const BusinessOpportunitiesPortal:React.FC<Props>=({userId,lang,role,onOpenAuth})=>{
  const pt=lang==='pt'; const [items,setItems]=useState<Opportunity[]>([]); const [mine,setMine]=useState<Business[]>([]);
- const [requests,setRequests]=useState<any[]>([]); const [selected,setSelected]=useState(''); const [message,setMessage]=useState('');
+ const [selected,setSelected]=useState(''); const [message,setMessage]=useState('');
  const [form,setForm]=useState({business_id:'',title:'',description:'',sector:'Agricultura',opportunity_type:'partnership',target_country_codes:'AO',budget_min:'',budget_max:'',currency:'USD',deadline:'',visibility:'public'});
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [notice,setNotice]=useState('');
  const load=useCallback(async()=>{
