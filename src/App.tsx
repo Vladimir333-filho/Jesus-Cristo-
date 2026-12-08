@@ -21,6 +21,7 @@ import { PlatformGovernanceOverview } from './components/PlatformGovernanceOverv
 import { BusinessOpportunitiesPortal } from './components/BusinessOpportunitiesPortal';
 import { EventsPortal } from './components/EventsPortal';
 import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
+import { TalentProfilesPortal } from './components/TalentProfilesPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -666,6 +667,15 @@ export default function App() {
         {currentTab === 'delegations' && (
           <TradeDelegationsPortal
             userId={user?.id || ''}
+            lang={lang}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        )}
+
+        {currentTab === 'talents' && (
+          <TalentProfilesPortal
+            userId={user?.id || ''}
+            role={profileRole}
             lang={lang}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
