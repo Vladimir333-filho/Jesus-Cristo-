@@ -18,6 +18,8 @@ import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckC
 import { Business, Country } from './types';
 import { HCaptchaWidget } from './components/HCaptchaWidget';
 import { PlatformGovernanceOverview } from './components/PlatformGovernanceOverview';
+import { BusinessOpportunitiesPortal } from './components/BusinessOpportunitiesPortal';
+import { EventsPortal } from './components/EventsPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -635,17 +637,12 @@ export default function App() {
         )}
 
         {currentTab === 'opportunities' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Oportunidades Comerciais & Connect Africa' : 'Business Opportunities & Connect Africa'}</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              {lang === 'pt' ? 'Módulo conectado às tabelas' : 'Module connected to tables'} <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">business_opportunities</code> {lang === 'pt' ? 'e' : 'and'} <code className="bg-gray-100 px-2 py-1 rounded text-xs text-[#123B66]">opportunity_participants</code>.
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Sem oportunidades publicadas no momento' : 'No opportunities published yet'}</h3>
-              <p className="text-sm text-gray-500">{lang === 'pt' ? 'As oportunidades transfronteiriças aparecerão aqui quando forem criadas por empresas verificadas.' : 'Cross-border opportunities will appear here when created by verified businesses.'}</p>
-            </div>
-          </div>
+          <BusinessOpportunitiesPortal
+            userId={user?.id || ''}
+            role={profileRole}
+            lang={lang}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
         )}
 
         {currentTab === 'investors' && (
@@ -657,17 +654,12 @@ export default function App() {
         )}
 
         {currentTab === 'events' && (
-          <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-serif font-bold text-[#08234A] mb-4">{lang === 'pt' ? 'Eventos, Talentos & Delegações Comerciais' : 'Events, Talent & Business Delegations'}</h1>
-            <p className="text-gray-600 text-sm max-w-xl mx-auto mb-8">
-              {lang === 'pt' ? 'Gestão de missões empresariais, agendas, delegações e perfis profissionais verificados.' : 'Management of business missions, schedules, delegations and verified professional profiles.'}
-            </p>
-            <div className="bg-white rounded-2xl shadow-xl p-12 border border-gray-200">
-              <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{lang === 'pt' ? 'Nenhum evento agendado' : 'No events scheduled'}</h3>
-              <p className="text-sm text-gray-500">{lang === 'pt' ? 'Consulte mais tarde para verificar os próximos roteiros de delegações comerciais.' : 'Check back later for upcoming business delegation itineraries.'}</p>
-            </div>
-          </div>
+          <EventsPortal
+            userId={user?.id || ''}
+            email={user?.email || ''}
+            lang={lang}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
         )}
 
         {currentTab === 'dashboard' && (
