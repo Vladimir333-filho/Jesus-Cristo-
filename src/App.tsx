@@ -23,6 +23,7 @@ import { EventsPortal } from './components/EventsPortal';
 import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
 import { TalentProfilesPortal } from './components/TalentProfilesPortal';
 import { InvestmentOpportunitiesPortal } from './components/InvestmentOpportunitiesPortal';
+import { InvestorMfaGate } from './components/InvestorMfaGate';
 import { AdminPaymentsPortal } from './components/AdminPaymentsPortal';
 import { AdminReviewsPortal } from './components/AdminReviewsPortal';
 import { AdminCommissionsPortal } from './components/AdminCommissionsPortal';
@@ -652,18 +653,20 @@ export default function App() {
         )}
 
         {currentTab === 'investors' && (
-          <>
-            <InvestorConnectionsPortal
-              userId={user?.id || ''}
-              lang={lang}
-              onOpenAuth={() => setAuthModalOpen(true)}
-            />
-            <InvestmentOpportunitiesPortal
-              userId={user?.id || ''}
-              lang={lang}
-              onOpenAuth={() => setAuthModalOpen(true)}
-            />
-          </>
+          <InvestorMfaGate userId={user?.id || ''} lang={lang}>
+            <>
+              <InvestorConnectionsPortal
+                userId={user?.id || ''}
+                lang={lang}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
+              <InvestmentOpportunitiesPortal
+                userId={user?.id || ''}
+                lang={lang}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
+            </>
+          </InvestorMfaGate>
         )}
 
         {currentTab === 'events' && (
