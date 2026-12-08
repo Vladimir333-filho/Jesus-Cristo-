@@ -22,6 +22,7 @@ import { BusinessOpportunitiesPortal } from './components/BusinessOpportunitiesP
 import { EventsPortal } from './components/EventsPortal';
 import { TradeDelegationsPortal } from './components/TradeDelegationsPortal';
 import { TalentProfilesPortal } from './components/TalentProfilesPortal';
+import { InvestmentOpportunitiesPortal } from './components/InvestmentOpportunitiesPortal';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -648,11 +649,18 @@ export default function App() {
         )}
 
         {currentTab === 'investors' && (
-          <InvestorConnectionsPortal
-            userId={user?.id || ''}
-            lang={lang}
-            onOpenAuth={() => setAuthModalOpen(true)}
-          />
+          <>
+            <InvestorConnectionsPortal
+              userId={user?.id || ''}
+              lang={lang}
+              onOpenAuth={() => setAuthModalOpen(true)}
+            />
+            <InvestmentOpportunitiesPortal
+              userId={user?.id || ''}
+              lang={lang}
+              onOpenAuth={() => setAuthModalOpen(true)}
+            />
+          </>
         )}
 
         {currentTab === 'events' && (
