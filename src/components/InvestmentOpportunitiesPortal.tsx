@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
-import {RefreshCw,TrendingUp,Send,Plus} from 'lucide-react';
+import {RefreshCw,Send} from 'lucide-react';
 type Investor={id:string;user_id:string;investor_type:string;organisation_name:string|null;country_code:string;verification_status:string;visibility:string};
 type Opportunity={id:string;investor_profile_id:string;created_by:string;title:string;description:string;sector:string;country_codes:string[];amount_min:number|null;amount_max:number|null;currency:string;investment_type:string;deadline:string|null;status:string;created_at:string};
 type Interest={id:string;opportunity_id:string;investor_profile_id:string;requester_user_id:string;message:string;status:string;created_at:string};
