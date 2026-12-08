@@ -25,7 +25,7 @@ export const BusinessOpportunitiesPortal:React.FC<Props>=({userId,lang,role,onOp
   finally{setLoading(false);}
  },[userId,role]);
  useEffect(()=>{void load();},[load]);
- useEffect(()=>{if(!userId||!selected){setRequests([]);return;} void supabase.from('opportunity_participants').select('id,status,message,created_at,business_id').eq('opportunity_id',selected).then(({data,error})=>{if(!error)setRequests(data||[]);});},[userId,selected]);
+
  const create=async(e:React.FormEvent)=>{e.preventDefault();if(!userId){onOpenAuth();return;}setBusy(true);setError('');setNotice('');
  try{
   const payload={business_id:form.business_id,created_by:userId,title:form.title.trim(),description:form.description.trim(),sector:form.sector.trim(),opportunity_type:form.opportunity_type,target_country_codes:form.target_country_codes.split(',').map(v=>v.trim().toUpperCase()).filter(Boolean),budget_min:form.budget_min===''?null:Number(form.budget_min),budget_max:form.budget_max===''?null:Number(form.budget_max),currency:form.currency,deadline:form.deadline||null,visibility:form.visibility,status:'published',published_at:new Date().toISOString()};
