@@ -122,8 +122,12 @@ export default function App() {
       setCurrentTab('dashboard');
       return;
     }
-    if ((isCustomer || isModerator) && ['registration', 'crm', 'customer_messages'].includes(currentTab)) {
+    if (isCustomer && ['registration', 'crm'].includes(currentTab)) {
       setCurrentTab('customer_messages');
+      return;
+    }
+    if (isModerator && ['registration', 'crm', 'customer_messages'].includes(currentTab)) {
+      setCurrentTab('dashboard');
       return;
     }
     if (!isCustomer && currentTab === 'customer_messages' && profileRole) {
@@ -306,7 +310,7 @@ export default function App() {
           <div>
             <HeroCinematic
               onExplore={() => setCurrentTab('directory')}
-              onRegister={isCustomer ? undefined : () => setCurrentTab('registration')}
+              onRegister={isCustomer || isModerator ? undefined : () => setCurrentTab('registration')}
               lang={lang}
             />
 
@@ -704,6 +708,25 @@ export default function App() {
                     {lang==='pt'?'O ADM não cria empresas, não gere clientes de empresas e não envia mensagens em nome de empresas. As acções de governação e moderação serão disponibilizadas por permissões específicas e registadas na auditoria.':'The platform admin does not create businesses, manage business customers or send messages on behalf of businesses. Governance and moderation actions will be provided through scoped permissions and audit logging.'}
                   </div>
                 </div>
+              ) : isModerator ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[
+                    {id:'directory',title:lang==='pt'?'Directório público':'Public directory',description:lang==='pt'?'Consultar empresas aprovadas e verificadas, sem alterar os seus registos.':'Review approved and verified businesses without changing their records.'},
+                    {id:'opportunities',title:lang==='pt'?'Oportunidades':'Opportunities',description:lang==='pt'?'Consultar oportunidades disponíveis na plataforma.':'Review opportunities available on the platform.'},
+                    {id:'events',title:lang==='pt'?'Eventos e actividades':'Events and activities',description:lang==='pt'?'Consultar eventos e actividades publicados.':'Review published events and activities.'},
+                  ].map((item)=>(
+                    <article key={item.id} className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col">
+                      <h3 className="font-bold text-[#F2A900]">{item.title}</h3>
+                      <p className="text-sm text-gray-300 mt-2 flex-1">{item.description}</p>
+                      <button onClick={()=>setCurrentTab(item.id)} className="mt-5 self-start rounded-lg bg-[#F2A900] text-[#08234A] px-4 py-2 text-xs font-bold hover:brightness-110">
+                        {lang==='pt'?'Consultar':'Open'}
+                      </button>
+                    </article>
+                  ))}
+                  <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-300">
+                    {lang==='pt'?'O perfil de moderador tem acesso limitado à consulta e acompanhamento. Não pode criar empresas, aprovar registos, alterar perfis, gerir CRM ou executar decisões administrativas globais.':'The moderator profile has limited review access. It cannot create businesses, approve registrations, change profiles, manage CRM or perform global administrative decisions.'}
+                  </div>
+                </div>
               ) : isCustomer ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {[
@@ -742,7 +765,7 @@ export default function App() {
                   <p className="text-sm text-gray-300 mt-2">{user ? (lang==='pt'?'As permissões da sua conta não incluem a gestão comercial de uma empresa. Utilize apenas as áreas correspondentes ao seu perfil.':'Your account does not include business commercial-management permissions. Please use only the areas assigned to your profile.') : (lang==='pt'?'Inicie sessão para aceder às funções correspondentes à sua conta.':'Sign in to access the functions assigned to your account.')}</p>
                   <div className="flex flex-wrap gap-3 mt-5">
                     <button onClick={()=>setCurrentTab('directory')} className="rounded-lg bg-[#F2A900] text-[#08234A] px-4 py-2 text-xs font-bold">{lang==='pt'?'Consultar directório':'Browse directory'}</button>
-                    {!isCustomer && user && <button onClick={()=>setCurrentTab('registration')} className="rounded-lg border border-white/20 px-4 py-2 text-xs font-semibold text-white">{lang==='pt'?'Área de verificação':'Verification area'}</button>}
+                    {!isCustomer && !isModerator && user && <button onClick={()=>setCurrentTab('registration')} className="rounded-lg border border-white/20 px-4 py-2 text-xs font-semibold text-white">{lang==='pt'?'Área de verificação':'Verification area'}</button>}
                   </div>
                 </div>
               )}
