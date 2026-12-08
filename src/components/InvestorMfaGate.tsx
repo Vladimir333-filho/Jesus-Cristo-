@@ -48,7 +48,7 @@ export const InvestorMfaGate: React.FC<Props> = ({ userId, lang, children }) => 
 
   const verify = async (event: FormEvent) => {
     event.preventDefault();
-    if (!factorId || !challengeId || !/^\\d{6}$/.test(code)) return;
+    if (!factorId || !challengeId || !/^\d{6}$/.test(code)) return;
     setBusy(true); setError('');
     try {
       const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId, code });
@@ -71,7 +71,7 @@ export const InvestorMfaGate: React.FC<Props> = ({ userId, lang, children }) => 
       {error && <div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
       <form onSubmit={verify}>
         <label className="mb-2 block text-sm font-semibold text-gray-700"><Smartphone className="inline h-4 w-4 mr-1"/>{pt ? 'Introduza o código de 6 dígitos da aplicação autenticadora' : 'Enter the 6-digit code from your authenticator app'}</label>
-        <input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\\D/g, '').slice(0, 6))} className="w-full rounded-xl border border-gray-300 p-3 text-center font-mono text-xl tracking-[0.5em]" placeholder="000000"/>
+        <input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full rounded-xl border border-gray-300 p-3 text-center font-mono text-xl tracking-[0.5em]" placeholder="000000"/>
         <button type="submit" disabled={busy || code.length !== 6 || !challengeId} className="mt-4 w-full rounded-xl bg-[#08234A] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? (pt ? 'A confirmar…' : 'Verifying…') : (pt ? 'Confirmar e continuar' : 'Verify and continue')}</button>
       </form>
       <p className="mt-3 text-xs text-gray-500">{pt ? 'O acesso aos dados e operações de investidores fica bloqueado até à validação do segundo factor.' : 'Access to investor data and actions remains blocked until the second factor is verified.'}</p>
