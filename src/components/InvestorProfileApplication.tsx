@@ -56,7 +56,7 @@ export const InvestorProfileApplication: React.FC<Props> = ({ userId, lang, onSa
     setRole(profileResult.data?.role || null);
     setProfile((ownResult.data || null) as InvestorProfile | null);
     if (profileResult.data?.role === 'admin') {
-      const pendingResult = await supabase.from('investor_profiles').select('id,user_id,investor_type,organisation_name,country_code,bio,website,contact_email,contact_phone,investment_min,investment_max,currency,visibility,verification_status').eq('verification_status','pending').order('created_at',{ascending:true});
+      const pendingResult = await supabase.from('investor_profiles').select('id,investor_code,user_id,investor_type,organisation_name,country_code,bio,website,contact_email,contact_phone,investment_min,investment_max,currency,visibility,verification_status').eq('verification_status','pending').order('created_at',{ascending:true});
       if (pendingResult.error) throw pendingResult.error;
       setPending((pendingResult.data || []) as InvestorProfile[]);
     }
