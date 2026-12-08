@@ -16,7 +16,7 @@ export const AdminCommissionsPortal:React.FC<Props>=({role,lang})=>{
   setLoading(true);setError('');
   const [cr,br]=await Promise.all([
    supabase.from('commissions').select('id,business_id,base_amount_aoa,rate_percent,commission_amount_aoa,status,created_at').order('created_at',{ascending:false}),
-   supabase.from('businesses').select('id,name').order('name',{ascending:true})
+   supabase.from('businesses').select('id,name').eq('status','approved').eq('verification_status','verified').order('name',{ascending:true})
   ]);
   if(cr.error)setError(cr.error.message);else setRows((cr.data||[]) as Commission[]);
   if(br.error)setError(v=>v? v+' · '+br.error!.message:br.error!.message);else setBusinesses((br.data||[]) as BusinessOption[]);
