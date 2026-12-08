@@ -73,11 +73,13 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'dashboard', labelPt: 'Painel', labelEn: 'Dashboard', icon: ShieldCheck },
   ];
 
-  const isPlatformAdmin = profileRole === 'admin' || profileRole === 'moderator';
+  const isPlatformAdmin = profileRole === 'admin';
+  const isModerator = profileRole === 'moderator';
   const isCustomer = profileRole === 'customer';
   const isBusinessOwner = profileRole === 'business_owner';
   const visibleNavItems = navItems.filter((item) => {
     if (isPlatformAdmin && ['crm', 'customer_messages'].includes(item.id)) return false;
+    if (isModerator && ['registration', 'crm', 'customer_messages'].includes(item.id)) return false;
     if (isCustomer && ['registration', 'crm'].includes(item.id)) return false;
     if (isBusinessOwner && item.id === 'customer_messages') return false;
     if (user?.id && !profileRole && ['registration', 'crm', 'customer_messages'].includes(item.id)) return false;
