@@ -17,6 +17,7 @@ import { fetchActiveCountries, getBusinessSectorLabel, syncOwnProfileAfterSignup
 import { Building2, Briefcase, TrendingUp, Calendar, ShieldCheck, Search, CheckCircle, ExternalLink, ArrowRight, Lock, User, Mail, Phone, Globe, Award, Inbox, MapPin, X, AlertTriangle } from 'lucide-react';
 import { Business, Country } from './types';
 import { HCaptchaWidget } from './components/HCaptchaWidget';
+import { PlatformGovernanceOverview } from './components/PlatformGovernanceOverview';
 
 const SIGNUP_COUNTRY_OPTIONS_FALLBACK: Array<{ code: string; name_pt: string; name_en: string }> = [
   { code: 'AO', name_pt: 'Angola', name_en: 'Angola' },
@@ -707,6 +708,7 @@ export default function App() {
                   <div className="sm:col-span-2 lg:col-span-4 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-300">
                     {lang==='pt'?'O ADM não cria empresas, não gere clientes de empresas e não envia mensagens em nome de empresas. As acções de governação e moderação serão disponibilizadas por permissões específicas e registadas na auditoria.':'The platform admin does not create businesses, manage business customers or send messages on behalf of businesses. Governance and moderation actions will be provided through scoped permissions and audit logging.'}
                   </div>
+                  <div className="sm:col-span-2 lg:col-span-4"><PlatformGovernanceOverview lang={lang} /></div>
                 </div>
               ) : isModerator ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
