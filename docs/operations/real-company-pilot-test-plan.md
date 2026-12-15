@@ -129,3 +129,29 @@ A empresa só deve receber convite para operar quando o seu registo e aprovaçã
 6. Executar o percurso completo com uma conta proprietária e uma conta cliente separadas, verificando a mensagem inicial, a resposta, o orçamento e a privacidade perante ADM/moderador.
 
 Até estes seis pontos passarem, a ACAB continua em fase de preparação e não deve ser anunciada como pronta para receber empresas-piloto reais.
+
+## Actualização de reactivação e validação — 15 de dezembro de 2026
+
+### Estado confirmado após reactivação do Supabase
+- Projecto Angola Connect: ACTIVE_HEALTHY (PostgreSQL 17).
+- Os dados existentes foram preservados: 5 perfis, 2 empresas, 2 leads, 1 cliente CRM, 2 pedidos comerciais, 0 conversas e 0 mensagens.
+- RLS continua activo nas tabelas críticas: businesses, business_customers, leads, customer_service_requests, conversations e conversation_messages.
+- A restrição única UNIQUE (business_id, customer_id) continua presente em conversations.
+
+### Simulações de leitura RLS (transacções revertidas, sem alterar dados)
+- Proprietário: 2 empresas, 2 leads, 1 cliente CRM e 2 pedidos visíveis; 0 conversas/mensagens.
+- Cliente: 0 leads, 0 clientes CRM, 0 pedidos, 0 conversas e 0 mensagens visíveis para a conta testada. A consulta pública de empresas devolveu 1 registo.
+- ADM: 0 leads, 0 clientes CRM, 0 conversas e 0 mensagens privadas; 2 pedidos comerciais visíveis para gestão da plataforma.
+- Estas são simulações de leitura com o papel PostgreSQL authenticated, não substituem testes de navegador com sessões reais separadas nem validam inserções de ponta a ponta.
+
+### Correcção de sincronização em tempo real
+- Foi confirmado que customer_service_requests ainda não fazia parte da publicação supabase_realtime.
+- Aplicada a migração add_customer_service_requests_to_realtime para incluir essa tabela na publicação.
+- Actualizado CustomerMessagesPortal.tsx para subscrever alterações dos pedidos do próprio cliente e recarregar o acompanhamento quando a empresa altera estado, resposta ou orçamento.
+- A tabela mantém RLS activo; a subscrição filtra por customer_id do utilizador autenticado. A migração não altera dados comerciais existentes.
+
+### Bloqueio para teste ponta-a-ponta
+- As duas empresas existentes continuam com estado suspended e verificação unverified; não podem ser usadas como empresas públicas elegíveis para pedidos de clientes.
+- Não foram alterados os estados das empresas nem criados dados fictícios.
+- É necessário aprovar/verificar uma empresa-piloto legítima e usar uma conta cliente separada para confirmar pedido, mensagem inicial, resposta da empresa, orçamento, actualização em tempo real e isolamento ADM.
+- A alteração foi feita apenas na branch de trabalho e deverá ser validada na nova pré-visualização Vercel. Produção permanece inalterada.
