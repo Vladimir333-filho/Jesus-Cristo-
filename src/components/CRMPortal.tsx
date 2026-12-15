@@ -394,16 +394,51 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       setError(pt ? 'Indique um orçamento válido em Kz.' : 'Enter a valid quote amount in AOA.');
       setSaving(false); return;
     }
+    const responseText = (requestResponses[requestId] || '').trim();
+    const currentRequest = serviceRequests.find((request) => request.id === requestId);
+    const responseChanged = responseText !== (currentRequest?.business_response || '');
+    const quoteChanged = quoteValue !== (currentRequest?.quoted_amount_aoa ?? null);
     const { data: updatedRequest, error: updateError } = await supabase.from('customer_service_requests').update({
       status,
-      business_response: (requestResponses[requestId] || '').trim() || null,
+      business_response: responseText || null,
       quoted_amount_aoa: quoteValue,
       updated_at: new Date().toISOString()
     }).eq('id', requestId).eq('business_id', businessId).select('id').maybeSingle();
+    if (updateError) { setSaving(false); setError(updateError.message); return; }
+    if (!updatedRequest) { setSaving(false); setError(pt ? 'Não foi possível actualizar o pedido. Verifique as permissões da empresa.' : 'The request was not updated. Check the business permissions.'); return; }
+
+    // Mirror a changed business reply/quote into the same private conversation.
+    let inboxSynced = true;
+    if (responseChanged || quoteChanged) {
+      try {
+        const { data: conversation, error: conversationError } = await supabase.from('conversations')
+          .select('id,status').eq('business_id', businessId).eq('customer_id', currentRequest?.customer_id || '').maybeSingle();
+        if (conversationError) throw conversationError;
+        if (conversation?.id && conversation.status === 'open') {
+          const replyParts = [
+            responseText,
+            quoteValue !== null ? (pt ? 'Orçamento: ' : 'Quote: ') + Number(quoteValue).toLocaleString(pt ? 'pt-AO' : 'en-GB') + ' Kz' : '',
+          ].filter(Boolean);
+          if (replyParts.length) {
+            const { error: messageError } = await supabase.from('conversation_messages').insert({
+              conversation_id: conversation.id,
+              sender_id: userId,
+              body: (pt ? 'Resposta ao pedido comercial:\n\n' : 'Reply to your business request:\n\n') + replyParts.join('\n\n'),
+            });
+            if (messageError) throw messageError;
+          }
+        } else if (responseText || quoteValue !== null) {
+          inboxSynced = false;
+        }
+      } catch (syncError) {
+        inboxSynced = false;
+        console.error('Business response inbox sync failed:', syncError);
+      }
+    }
     setSaving(false);
-    if (updateError) { setError(updateError.message); return; }
-    if (!updatedRequest) { setError(pt ? 'Não foi possível actualizar o pedido. Verifique as permissões da empresa.' : 'The request was not updated. Check the business permissions.'); return; }
-    setNotice(pt ? 'Pedido e resposta actualizados.' : 'Request and response updated.');
+    setNotice(inboxSynced
+      ? (pt ? 'Pedido actualizado. A resposta e o orçamento foram enviados para a conversa do cliente.' : 'Request updated. The reply and quote were sent to the customer conversation.')
+      : (pt ? 'Pedido actualizado, mas a resposta não foi sincronizada com a conversa. O cliente continua a poder consultar a resposta no pedido.' : 'Request updated, but the reply could not be synced to the conversation. The customer can still view it on the request.'));
     await loadCRM(businessId);
   };
 
