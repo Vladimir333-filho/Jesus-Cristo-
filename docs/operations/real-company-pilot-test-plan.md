@@ -155,3 +155,13 @@ Até estes seis pontos passarem, a ACAB continua em fase de preparação e não 
 - Não foram alterados os estados das empresas nem criados dados fictícios.
 - É necessário aprovar/verificar uma empresa-piloto legítima e usar uma conta cliente separada para confirmar pedido, mensagem inicial, resposta da empresa, orçamento, actualização em tempo real e isolamento ADM.
 - A alteração foi feita apenas na branch de trabalho e deverá ser validada na nova pré-visualização Vercel. Produção permanece inalterada.
+### Correcção adicional de permissões territoriais — 15 de dezembro de 2026
+- A auditoria detectou uma conta com perfil Cliente que tinha uma atribuição activa de connect_manager; essa combinação permitia consultar uma empresa suspensa através do âmbito territorial.
+- A função can_manage_connect_country passou a exigir simultaneamente uma atribuição activa e o perfil moderator.
+- A política de leitura de businesses passou a usar essa função, evitando uma verificação paralela que ignorava o perfil.
+- Foi criado um trigger que impede futuras atribuições activas de gestão territorial a perfis que não sejam moderator.
+- A aceitação de convites territoriais agora exige email confirmado e perfil moderator previamente autorizado pelo ADM.
+- A atribuição inválida encontrada foi revogada e registada em access_audit. O perfil do utilizador não foi alterado.
+- Teste RLS: a conta Cliente passou a ter can_manage_connect_country=false e 0 empresas visíveis; ADM manteve can_manage_connect_country=true e acesso às 2 empresas.
+- Teste temporário dentro de transacção revertida: ao simular a conta como moderator e activar a atribuição, o helper autorizou o país e mostrou apenas 1 empresa do âmbito; a transacção foi revertida, sem alterar o perfil real.
+- A correcção não promove contas de clientes nem concede permissões automaticamente. O ADM deve autorizar o perfil moderator antes de atribuir gestão territorial.
