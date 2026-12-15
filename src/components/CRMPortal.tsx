@@ -436,9 +436,11 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
       }
     }
     setSaving(false);
-    setNotice(inboxSynced
-      ? (pt ? 'Pedido actualizado. A resposta e o orçamento foram enviados para a conversa do cliente.' : 'Request updated. The reply and quote were sent to the customer conversation.')
-      : (pt ? 'Pedido actualizado, mas a resposta não foi sincronizada com a conversa. O cliente continua a poder consultar a resposta no pedido.' : 'Request updated, but the reply could not be synced to the conversation. The customer can still view it on the request.'));
+    setNotice(responseChanged || quoteChanged
+      ? (inboxSynced
+        ? (pt ? 'Pedido actualizado. A resposta e/ou o orçamento foram enviados para a conversa do cliente.' : 'Request updated. The changed reply and/or quote were sent to the customer conversation.')
+        : (pt ? 'Pedido actualizado, mas a resposta não foi sincronizada com a conversa. O cliente continua a poder consultar a resposta no pedido.' : 'Request updated, but the reply could not be synced to the conversation. The customer can still view it on the request.'))
+      : (pt ? 'Estado do pedido actualizado.' : 'Request status updated.'));
     await loadCRM(businessId);
   };
 
