@@ -127,11 +127,70 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
         customer_email_snapshot: userEmail || null,
       });
       if (requestError) throw requestError;
+
+      // Link the commercial request to the private inbox so the business can reply in one place.
+      const requestSummary = [
+        pt ? 'NOVO PEDIDO COMERCIAL' : 'NEW BUSINESS REQUEST',
+        pt ? 'Tipo' : 'Type',
+        requestType === 'purchase' ? (pt ? 'Compra' : 'Purchase') : requestType === 'booking' ? (pt ? 'Reserva' : 'Booking') : (pt ? 'Informação' : 'Information'),
+        item?.name ? (pt ? 'Item' : 'Item') + ': ' + item.name : '',
+        (pt ? 'Quantidade' : 'Quantity') + ': ' + Math.max(1, Math.min(10000, Number(requestQuantity) || 1)),
+        body,
+      ].filter(Boolean).join('\n');
+      let linkedConversationId = conversationId;
+      let linkedConversationStatus = conversationStatus;
+      try {
+        if (!linkedConversationId) {
+          const { data: existingConversation, error: lookupError } = await supabase
+            .from('conversations').select('id,status')
+            .eq('business_id', business.id).eq('customer_id', userId).maybeSingle();
+          if (lookupError) throw lookupError;
+          linkedConversationId = existingConversation?.id || null;
+          linkedConversationStatus = existingConversation?.status || null;
+        }
+        if (!linkedConversationId) {
+          const { data: createdConversation, error: createError } = await supabase
+            .from('conversations').insert({
+              business_id: business.id,
+              customer_id: userId,
+              customer_name: profile.full_name || profileName || null,
+              subject: (item?.name ? (pt ? 'Pedido: ' : 'Request: ') + item.name : (pt ? 'Pedido comercial' : 'Business request')).slice(0, 150),
+              status: 'open',
+            }).select('id').single();
+          if (createError) {
+            if (createError.code !== '23505') throw createError;
+            const { data: raced, error: raceError } = await supabase
+              .from('conversations').select('id,status')
+              .eq('business_id', business.id).eq('customer_id', userId).single();
+            if (raceError) throw raceError;
+            linkedConversationId = raced.id;
+            linkedConversationStatus = raced.status;
+          } else {
+            linkedConversationId = createdConversation.id;
+            linkedConversationStatus = 'open';
+          }
+        }
+        if (linkedConversationId && linkedConversationStatus === 'open') {
+          const { error: messageError } = await supabase.from('conversation_messages').insert({
+            conversation_id: linkedConversationId,
+            sender_id: userId,
+            body: requestSummary.slice(0, 4000),
+          });
+          if (messageError) throw messageError;
+          setConversationId(linkedConversationId);
+          setConversationStatus('open');
+        }
+      } catch (linkError) {
+        console.error('Request-to-inbox linking failed:', linkError);
+      }
+
       setRequestMessage('');
       setRequestItemId('');
       setRequestQuantity(1);
       setRequestSuccess(true);
-      setRequestFeedback(pt ? 'Pedido enviado. A empresa poderá responder no seu painel e a resposta ficará disponível nas suas mensagens.' : 'Request sent. The business can respond from its workspace and the reply will appear in your messages.');
+      setRequestFeedback(linkedConversationId && linkedConversationStatus !== 'open'
+        ? (pt ? 'Pedido enviado. A conversa anterior está arquivada ou bloqueada; a empresa terá de a reabrir para continuar a comunicação.' : 'Request sent. The previous conversation is archived or blocked; the business must reopen it to continue messaging.')
+        : (pt ? 'Pedido enviado e encaminhado para a caixa de entrada da empresa. A resposta ficará disponível nas suas mensagens.' : 'Request sent and forwarded to the business inbox. The reply will appear in your messages.'));
     } catch (requestError: any) {
       setRequestSuccess(false);
       setRequestFeedback(requestError?.message || (pt ? 'Não foi possível enviar o pedido.' : 'Could not submit the request.'));
