@@ -139,6 +139,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       ].filter(Boolean).join('\n');
       let linkedConversationId = conversationId;
       let linkedConversationStatus = conversationStatus;
+      let inboxLinked = false;
       try {
         if (!linkedConversationId) {
           const { data: existingConversation, error: lookupError } = await supabase
@@ -179,6 +180,7 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
           if (messageError) throw messageError;
           setConversationId(linkedConversationId);
           setConversationStatus('open');
+          inboxLinked = true;
         }
       } catch (linkError) {
         console.error('Request-to-inbox linking failed:', linkError);
@@ -189,8 +191,10 @@ export const BusinessPublicProfile: React.FC<BusinessPublicProfileProps> = ({
       setRequestQuantity(1);
       setRequestSuccess(true);
       setRequestFeedback(linkedConversationId && linkedConversationStatus !== 'open'
-        ? (pt ? 'Pedido enviado. A conversa anterior está arquivada ou bloqueada; a empresa terá de a reabrir para continuar a comunicação.' : 'Request sent. The previous conversation is archived or blocked; the business must reopen it to continue messaging.')
-        : (pt ? 'Pedido enviado e encaminhado para a caixa de entrada da empresa. A resposta ficará disponível nas suas mensagens.' : 'Request sent and forwarded to the business inbox. The reply will appear in your messages.'));
+        ? (pt ? 'Pedido registado. A conversa anterior está arquivada ou bloqueada; a empresa terá de a reabrir para continuar a comunicação. O pedido continua visível no seu painel.' : 'Request recorded. The previous conversation is archived or blocked; the business must reopen it to continue messaging. The request remains visible in your account.')
+        : inboxLinked
+          ? (pt ? 'Pedido enviado e encaminhado para a caixa de entrada da empresa. A resposta ficará disponível nas suas mensagens.' : 'Request sent and forwarded to the business inbox. The reply will appear in your messages.')
+          : (pt ? 'Pedido registado, mas não foi possível encaminhá-lo para a conversa. Pode consultar o pedido e a empresa poderá responder pelo painel de pedidos.' : 'Request recorded, but it could not be forwarded to the conversation. You can track it here and the business can reply from its requests panel.'));
     } catch (requestError: any) {
       setRequestSuccess(false);
       setRequestFeedback(requestError?.message || (pt ? 'Não foi possível enviar o pedido.' : 'Could not submit the request.'));
