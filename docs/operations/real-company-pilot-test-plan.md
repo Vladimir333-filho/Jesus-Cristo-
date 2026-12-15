@@ -165,3 +165,9 @@ Até estes seis pontos passarem, a ACAB continua em fase de preparação e não 
 - Teste RLS: a conta Cliente passou a ter can_manage_connect_country=false e 0 empresas visíveis; ADM manteve can_manage_connect_country=true e acesso às 2 empresas.
 - Teste temporário dentro de transacção revertida: ao simular a conta como moderator e activar a atribuição, o helper autorizou o país e mostrou apenas 1 empresa do âmbito; a transacção foi revertida, sem alterar o perfil real.
 - A correcção não promove contas de clientes nem concede permissões automaticamente. O ADM deve autorizar o perfil moderator antes de atribuir gestão territorial.
+### Teste técnico ponta-a-ponta CRM — 15 de dezembro de 2026
+- A primeira execução revelou que as políticas RLS existiam, mas faltavam privilégios SQL INSERT/UPDATE do papel authenticated em conversations e conversation_messages.
+- Aplicada a migração grant_authenticated_crm_conversation_operations: INSERT e UPDATE concedidos nessas duas tabelas; o acesso continua limitado pelas políticas RLS de participantes.
+- Repetido o fluxo dentro de uma transacção revertida: conta Cliente criou pedido, conversa e mensagem inicial; proprietário actualizou o pedido com resposta e orçamento AOA 12.500 e inseriu a resposta privada; Cliente leu o próprio pedido, conversa e ambas as mensagens.
+- Resultado de leitura final: 1 pedido com resposta, 1 conversa e 2 mensagens. A transacção foi revertida; nenhum registo de teste permaneceu.
+- O teste confirma a autorização SQL/RLS e a sequência de operações da base de dados. Não confirma ainda a interface do browser, notificações Realtime ao vivo ou sessões autenticadas reais.
