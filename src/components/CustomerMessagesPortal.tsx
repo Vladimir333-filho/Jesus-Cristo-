@@ -80,6 +80,18 @@ export const CustomerMessagesPortal: React.FC<{ userId: string; lang: 'pt' | 'en
     return () => { void supabase.removeChannel(channel); };
   }, [userId, loadConversations]);
 
+  // Keep the customer's request tracker in sync when a business updates a request.
+  useEffect(() => {
+    if (!userId || role !== 'customer') return;
+    const channel = supabase.channel(`customer-requests-${userId}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'customer_service_requests',
+        filter: `customer_id=eq.${userId}`
+      }, () => { void loadConversations(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, role, loadConversations]);
+
   useEffect(() => {
     if (!activeId) return;
     const channel = supabase.channel(`customer-messages-${userId}-${activeId}`)
