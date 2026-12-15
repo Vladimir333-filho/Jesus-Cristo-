@@ -94,3 +94,38 @@ Estes dados não permitem concluir que os fluxos comerciais completos já passar
 ## Critério de entrada da primeira empresa-piloto
 
 A empresa só deve receber convite para operar quando o seu registo e aprovação estiverem funcionais, o proprietário conseguir trabalhar no CRM, um cliente externo conseguir enviar pedido e trocar mensagens, e os limites de acesso entre empresa, cliente e ADM estiverem confirmados.
+
+
+## Actualização de integração — 15 de dezembro de 2026
+
+### Alterações implementadas no código da pré-visualização
+
+- Ao submeter um pedido comercial no perfil público, a aplicação tenta localizar ou criar a conversa privada entre o cliente e a empresa e inserir a mensagem inicial com tipo, item, quantidade e texto do pedido.
+- Se houver uma corrida na criação da conversa e a base de dados devolver conflito de unicidade, o código volta a procurar a conversa existente.
+- Se a conversa estiver arquivada/bloqueada, ou se a ligação à caixa de entrada falhar, o pedido comercial permanece registado. A interface informa explicitamente que não foi encaminhado para a conversa; a empresa ainda pode responder no painel de pedidos.
+- Quando a empresa altera a resposta ou o orçamento, o CRM tenta enviar essa resposta/orçamento para a conversa privada aberta do cliente.
+- A remoção de uma resposta/orçamento já não é apresentada falsamente como uma mensagem enviada. O cliente é orientado para consultar a alteração no acompanhamento do pedido.
+- Se a sincronização com a conversa falhar, o registo do pedido continua a ser actualizado e a interface informa que a resposta permanece consultável no acompanhamento do pedido.
+
+### Estado de validação
+
+- Commit de integração inicial: `6052c7f2b382be1342ae75060dcaf27a0806a065`.
+- Commit de sincronização da resposta CRM: `c17e3c6c004f5b75551ac581b766639e17d8e33d`.
+- Commit de precisão dos avisos ao utilizador: `4f52c68ca032c2fd054ea542bef6a9abee0fdefe`.
+- Commit mais recente da integração anterior: `783bbf45766bb28084a9b47db66566eefc4b1cd5`.
+- Correcção adicional de mensagens de resposta removidas: commit registado no histórico da branch após esta actualização do plano.
+- Pré-visualização Vercel da branch: https://angola-connect-africa-business-r2g5siizh.vercel.app — estado READY, ambiente preview.
+- Produção: não alterada.
+
+**Ainda não aprovado como teste de aceitação concluído.** Em 15 de dezembro, a ligação de gestão ao Supabase voltou a responder que a base de dados poderia não estar acessível. Por isso, ainda não foi possível confirmar as políticas RLS, colunas obrigatórias, restrição única `(business_id, customer_id)`, nem testar o percurso com sessões separadas de proprietário e cliente. Não foram criados registos fictícios nem alterados dados reais.
+
+### Critério técnico pendente para desbloquear o teste
+
+1. Confirmar que o cliente autenticado pode inserir uma conversa apenas para si e para uma empresa elegível, sem poder atribuir-se outra identidade.
+2. Confirmar que o cliente autenticado pode inserir mensagens apenas na conversa em que é participante.
+3. Confirmar que o proprietário só pode consultar conversas da sua empresa e inserir mensagens como o próprio utilizador.
+4. Confirmar a restrição única por empresa/cliente ou outra garantia equivalente contra conversas duplicadas.
+5. Confirmar que as políticas de leitura e actualização de `customer_service_requests` isolam o cliente e a empresa destinatária.
+6. Executar o percurso completo com uma conta proprietária e uma conta cliente separadas, verificando a mensagem inicial, a resposta, o orçamento e a privacidade perante ADM/moderador.
+
+Até estes seis pontos passarem, a ACAB continua em fase de preparação e não deve ser anunciada como pronta para receber empresas-piloto reais.
