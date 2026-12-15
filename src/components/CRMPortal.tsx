@@ -407,9 +407,10 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     if (updateError) { setSaving(false); setError(updateError.message); return; }
     if (!updatedRequest) { setSaving(false); setError(pt ? 'Não foi possível actualizar o pedido. Verifique as permissões da empresa.' : 'The request was not updated. Check the business permissions.'); return; }
 
-    // Mirror a changed business reply/quote into the same private conversation.
+    // Mirror a changed customer-facing reply/quote into the same private conversation.
     let inboxSynced = true;
-    if (responseChanged || quoteChanged) {
+    const hasCustomerFacingReply = Boolean(responseText || quoteValue !== null);
+    if ((responseChanged || quoteChanged) && hasCustomerFacingReply) {
       try {
         const { data: conversation, error: conversationError } = await supabase.from('conversations')
           .select('id,status').eq('business_id', businessId).eq('customer_id', currentRequest?.customer_id || '').maybeSingle();
@@ -419,15 +420,13 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
             responseText,
             quoteValue !== null ? (pt ? 'Orçamento: ' : 'Quote: ') + Number(quoteValue).toLocaleString(pt ? 'pt-AO' : 'en-GB') + ' Kz' : '',
           ].filter(Boolean);
-          if (replyParts.length) {
-            const { error: messageError } = await supabase.from('conversation_messages').insert({
-              conversation_id: conversation.id,
-              sender_id: userId,
-              body: (pt ? 'Resposta ao pedido comercial:\n\n' : 'Reply to your business request:\n\n') + replyParts.join('\n\n'),
-            });
-            if (messageError) throw messageError;
-          }
-        } else if (responseText || quoteValue !== null) {
+          const { error: messageError } = await supabase.from('conversation_messages').insert({
+            conversation_id: conversation.id,
+            sender_id: userId,
+            body: (pt ? 'Resposta ao pedido comercial:\n\n' : 'Reply to your business request:\n\n') + replyParts.join('\n\n'),
+          });
+          if (messageError) throw messageError;
+        } else {
           inboxSynced = false;
         }
       } catch (syncError) {
@@ -437,9 +436,11 @@ export const CRMPortal: React.FC<{ userId: string; lang: 'pt' | 'en'; onOpenAuth
     }
     setSaving(false);
     setNotice(responseChanged || quoteChanged
-      ? (inboxSynced
-        ? (pt ? 'Pedido actualizado. A resposta e/ou o orçamento foram enviados para a conversa do cliente.' : 'Request updated. The changed reply and/or quote were sent to the customer conversation.')
-        : (pt ? 'Pedido actualizado, mas a resposta não foi sincronizada com a conversa. O cliente continua a poder consultar a resposta no pedido.' : 'Request updated, but the reply could not be synced to the conversation. The customer can still view it on the request.'))
+      ? (!hasCustomerFacingReply
+        ? (pt ? 'Pedido actualizado. A resposta/orçamento foi removido; o cliente verá a alteração no acompanhamento do pedido.' : 'Request updated. The reply/quote was cleared; the customer will see the change in the request tracker.')
+        : inboxSynced
+          ? (pt ? 'Pedido actualizado. A resposta e/ou o orçamento foram enviados para a conversa do cliente.' : 'Request updated. The changed reply and/or quote were sent to the customer conversation.')
+          : (pt ? 'Pedido actualizado, mas a resposta não foi sincronizada com a conversa. O cliente continua a poder consultar a resposta no pedido.' : 'Request updated, but the reply could not be synced to the conversation. The customer can still view the response on the request.'))
       : (pt ? 'Estado do pedido actualizado.' : 'Request status updated.'));
     await loadCRM(businessId);
   };
