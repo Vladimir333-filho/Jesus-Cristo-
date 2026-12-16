@@ -1,0 +1,51 @@
+# ACAB — Auditoria visual desktop e responsividade
+
+Data: 17 de Dezembro de 2026  
+Branch: `work/desktop-design-audit-2026-12`
+
+## Objectivo
+
+Auditar e corrigir problemas de apresentação nos painéis do ACAB, com prioridade para ecrãs desktop, sem alterar regras de negócio, permissões, dados ou publicação de produção.
+
+## Componentes incluídos na revisão estática
+
+- Aplicação principal, cabeçalho, navegação e rodapé.
+- Registo e verificação de empresas.
+- CRM empresarial e mensagens de clientes.
+- Directório e perfil público de empresas.
+- Painel de governação e painéis administrativos de pagamentos, comissões e avaliações.
+- Oportunidades comerciais e de investimento.
+- Rede de investidores, perfil de investidor e autenticação adicional.
+- Eventos, delegações comerciais e perfis de talentos.
+
+## Problemas confirmados e correcções nesta fase
+
+1. **Navegação desktop comprimida:** os onze destinos de navegação eram apresentados na mesma linha que a marca e os controlos da conta. Em larguras desktop intermédias, isso podia comprimir ou fazer desaparecer opções. A navegação passou para uma segunda linha própria, horizontalmente percorrível, mantendo os itens acessíveis.
+2. **Fundação visual global:** adicionadas salvaguardas de largura mínima, prevenção de overflow de elementos de formulário, foco visível, comportamento para movimento reduzido e regras base de imagem/vídeo.
+3. **Links do rodapé sem correspondência de perfil:** os links CRM e Mensagens eram apresentados independentemente do perfil. Agora respeitam o perfil autenticado: CRM apenas para proprietário de empresa; Mensagens apenas para cliente; visitantes continuam a poder ver os destinos que pedem autenticação.
+4. **Destino errado no rodapé:** o link com o rótulo “Delegações e Roteiros” apontava para Eventos. Foram separados os destinos de Eventos e Delegações Comerciais.
+
+## Verificações automatizadas
+
+- A branch de trabalho deriva da branch de desenvolvimento CRM, não da produção.
+- O preview Vercel foi criado para a branch de auditoria.
+- O build/estado Vercel reportou READY para a primeira versão de correcção do cabeçalho e estilos globais.
+- O CI reportou estado success para esse commit.
+- Não foram encontrados registos de erro/aviso de runtime no intervalo consultado; isto não substitui teste visual no browser.
+
+## Matriz de validação visual ainda necessária
+
+| Área | Desktop 1280×800 | Desktop 1440×900 | Desktop 1920×1080 | Tablet | Mobile |
+|---|---|---|---|---|---|
+| Cabeçalho, navegação e rodapé | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Directório e perfil público | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Registo e verificação | Pendente | Pendente | Pendente | Pendente | Pendente |
+| CRM e pedidos | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Mensagens de clientes | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Painel ADM e governação | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Investidores e MFA | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Oportunidades, eventos, delegações e talentos | Pendente | Pendente | Pendente | Pendente | Pendente |
+
+## Limites desta fase
+
+A revisão de código não comprova por si só que todos os painéis renderizam correctamente com sessões reais, dados longos, anexos, modais e permissões distintas. É necessário completar a inspecção no browser com contas autorizadas para cada perfil e registar capturas dos estados relevantes. Nenhuma alteração foi publicada em produção.
