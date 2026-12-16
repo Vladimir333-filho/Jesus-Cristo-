@@ -4,9 +4,13 @@ import { Handshake, TrendingUp, Globe2, Diamond, Shield, Mail, MapPin } from 'lu
 interface FooterProps {
   lang: 'pt' | 'en';
   onNavigate: (tab: string) => void;
+  isAuthenticated: boolean;
+  profileRole: string | null;
 }
 
-export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ lang, onNavigate, isAuthenticated, profileRole }) => {
+  const canOpenCRM = !isAuthenticated || profileRole === 'business_owner';
+  const canOpenCustomerMessages = !isAuthenticated || profileRole === 'customer';
   const pillars = [
     { icon: Handshake, title: lang === 'pt' ? 'Parcerias' : 'Partnerships', desc: lang === 'pt' ? 'Alianças comerciais estratégicas' : 'Strategic commercial alliances' },
     { icon: TrendingUp, title: lang === 'pt' ? 'Negócios' : 'Business', desc: lang === 'pt' ? 'Oportunidades de investimento real' : 'Real investment opportunities' },
@@ -64,9 +68,10 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               <li><button type="button" onClick={() => onNavigate('directory')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Directório Verificado' : 'Verified Directory'}</button></li>
               <li><button type="button" onClick={() => onNavigate('opportunities')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Oportunidades de Negócio' : 'Business Opportunities'}</button></li>
               <li><button type="button" onClick={() => onNavigate('investors')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Rede de Investidores' : 'Investor Network'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Delegações e Roteiros' : 'Delegations & Itineraries'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('crm')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Área Empresarial / CRM' : 'Business Workspace / CRM'}</button></li>
-              <li><button type="button" onClick={() => onNavigate('customer_messages')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Mensagens e Pedidos' : 'Messages & Requests'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('events')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Eventos' : 'Events'}</button></li>
+              <li><button type="button" onClick={() => onNavigate('delegations')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Delegações Comerciais' : 'Trade Delegations'}</button></li>
+              {canOpenCRM && <li><button type="button" onClick={() => onNavigate('crm')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Área Empresarial / CRM' : 'Business Workspace / CRM'}</button></li>}
+              {canOpenCustomerMessages && <li><button type="button" onClick={() => onNavigate('customer_messages')} className="hover:text-[#F2A900] transition-colors text-left">{lang === 'pt' ? 'Mensagens e Pedidos' : 'Messages & Requests'}</button></li>}
             </ul>
           </div>
 
