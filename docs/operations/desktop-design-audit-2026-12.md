@@ -24,6 +24,8 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 2. **Fundação visual global:** adicionadas salvaguardas de largura mínima, prevenção de overflow de elementos de formulário, foco visível, comportamento para movimento reduzido e regras base de imagem/vídeo.
 3. **Links do rodapé sem correspondência de perfil:** os links CRM e Mensagens eram apresentados independentemente do perfil. Agora respeitam o perfil autenticado: CRM apenas para proprietário de empresa; Mensagens apenas para cliente; visitantes continuam a poder ver os destinos que pedem autenticação.
 4. **Destino errado no rodapé:** o link com o rótulo “Delegações e Roteiros” apontava para Eventos. Foram separados os destinos de Eventos e Delegações Comerciais.
+5. **Grelhas não adaptáveis:** encontrados blocos de três e duas colunas sem breakpoint em oportunidades comerciais, oportunidades de investimento, candidatura de investidor e delegações. As grelhas agora passam a uma coluna em ecrãs pequenos e abrem progressivamente em ecrãs maiores.
+6. **Modais de conteúdo alto:** a janela de convite de investidores e a pré-visualização de documentos empresariais podiam exceder a altura útil do ecrã. Agora têm limite de altura e scroll interno/vertical para não esconder os controlos.
 
 ## Verificações automatizadas
 
