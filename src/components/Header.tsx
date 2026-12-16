@@ -92,10 +92,10 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-50 bg-[#08234A]/95 backdrop-blur-md border-b border-[#F2A900]/30 text-white shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
           
           {/* Logo Brand */}
-          <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setCurrentTab('home')}>
+          <div className="order-1 flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setCurrentTab('home')}>
             <div className="h-12 w-auto bg-white/10 p-1 rounded-lg border border-[#F2A900]/40 flex items-center justify-center overflow-hidden">
               <img 
                 src="/logo.png" 
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1">
+          <nav aria-label={lang === 'pt' ? 'Navegação principal' : 'Main navigation'} tabIndex={0} className="acab-desktop-nav order-3 hidden w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:flex">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -140,7 +140,7 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Actions & Language & User */}
-          <div className="hidden sm:flex items-center gap-4">
+          <div className="order-2 ml-auto hidden shrink-0 items-center gap-3 lg:flex">
             <button
               onClick={changeLanguage}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-600 bg-white/5 text-xs font-semibold text-gray-300 hover:border-[#F2A900] hover:text-[#F2A900] transition-colors"
@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Mobile & Tablet menu button */}
-          <div className="flex items-center lg:hidden">
+          <div className="order-2 ml-auto flex items-center lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-md text-gray-300 hover:text-white hover:bg-white/10 focus:outline-none"
