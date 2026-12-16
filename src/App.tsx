@@ -1039,7 +1039,7 @@ export default function App() {
       )}
 
       {/* Footer */}
-      <Footer lang={lang} onNavigate={(tab) => { setCurrentTab(tab); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+      <Footer lang={lang} isAuthenticated={Boolean(user?.id)} profileRole={profileRole} onNavigate={(tab) => { setCurrentTab(tab); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
 
     </div>
   );
