@@ -849,8 +849,8 @@ export default function App() {
 
       {/* Auth Modal */}
       {authModalOpen && (
-        <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative border border-gray-100 my-8">
+        <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center">
+          <div className="my-4 max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl relative sm:my-8 sm:p-8">
             <button
               onClick={() => setAuthModalOpen(false)}
               className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 font-bold text-lg"
