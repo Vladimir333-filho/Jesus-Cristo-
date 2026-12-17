@@ -57,10 +57,12 @@ BEGIN
     NULLIF(btrim(p_public->>'email'), ''),
     NULLIF(btrim(p_public->>'website'), ''),
     ARRAY(SELECT jsonb_array_elements_text(COALESCE(p_public->'services', '[]'::jsonb))),
-    COALESCE(
-      ARRAY(SELECT jsonb_array_elements_text(COALESCE(p_public->'languages', '[]'::jsonb))),
-      ARRAY['pt']::text[]
-    ),
+    CASE
+      WHEN jsonb_typeof(p_public->'languages') = 'array'
+           AND jsonb_array_length(p_public->'languages') > 0
+        THEN ARRAY(SELECT jsonb_array_elements_text(p_public->'languages'))
+      ELSE ARRAY['pt']::text[]
+    END,
     'pending',
     'unverified',
     'free',
