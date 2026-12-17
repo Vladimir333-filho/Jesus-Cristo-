@@ -683,19 +683,8 @@ export async function adminReviewDocument(
     throw new Error(error?.message || 'Erro ao actualizar o estado do documento.');
   }
 
-  await recordAccessAuditEvent({
-    actorId: adminId,
-    action: `document_${nextStatus}`,
-    resource: 'business_documents',
-    resourceId: doc.id,
-    countryCode,
-    metadata: {
-      business_id: doc.business_id,
-      document_type: doc.document_type,
-      previous_status: doc.status,
-      next_status: nextStatus,
-    },
-  });
+  // The database trigger audit_business_document_review writes access_audit
+  // inside the same transaction as this update; do not insert a duplicate client event.
 
   return data as BusinessDocument;
 }
@@ -734,23 +723,8 @@ export async function adminTransitionBusinessState(params: {
     throw new Error(error?.message || 'Erro ao actualizar estado de verificação da empresa.');
   }
 
-  await recordAccessAuditEvent({
-    actorId: adminId,
-    action: isPublishing
-      ? 'business_approved_and_verified'
-      : `business_state_${nextStatus}_${nextVerificationStatus}`,
-    resource: 'businesses',
-    resourceId: business.id,
-    countryCode: business.country_code,
-    metadata: {
-      business_name: business.name,
-      previous_status: business.status,
-      next_status: nextStatus,
-      previous_verification: business.verification_status,
-      next_verification: nextVerificationStatus,
-      reason: reason || null,
-    },
-  });
+  // The database trigger audit_business_governance_change writes access_audit
+  // inside the same transaction as this update; do not insert a duplicate client event.
 
   return data as Business;
 }
