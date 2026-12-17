@@ -35,18 +35,22 @@ export const PlatformGovernanceOverview: React.FC<Props> = ({ lang }) => {
     setLoading(true);
     setError('');
     try {
-      const requests = await Promise.all([
-        supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('businesses').select('id', { count: 'exact', head: true }),
-        supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'suspended'),
-        supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'approved').eq('verification_status', 'verified'),
-        supabase.from('investor_profiles').select('id', { count: 'exact', head: true }).eq('verification_status', 'pending'),
-        supabase.from('business_documents').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-        supabase.from('access_audit').select('id', { count: 'exact', head: true }),
-      ]);
-
-      const failed = requests.find((result) => result.error);
-      if (failed?.error) throw failed.error;
+      const metricQueries = [
+        { label: lang === 'pt' ? 'Contas registadas' : 'Registered accounts', query: supabase.from('profiles').select('id', { count: 'exact', head: true }) },
+        { label: lang === 'pt' ? 'Empresas registadas' : 'Registered businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }) },
+        { label: lang === 'pt' ? 'Empresas suspensas' : 'Suspended businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'suspended') },
+        { label: lang === 'pt' ? 'Empresas verificadas' : 'Verified businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'approved').eq('verification_status', 'verified') },
+        { label: lang === 'pt' ? 'Investidores por verificar' : 'Investors awaiting review', query: supabase.from('investor_profiles').select('id', { count: 'exact', head: true }).eq('verification_status', 'pending') },
+        { label: lang === 'pt' ? 'Documentos por rever' : 'Documents awaiting review', query: supabase.from('business_documents').select('id', { count: 'exact', head: true }).eq('status', 'pending') },
+        { label: lang === 'pt' ? 'Registos de auditoria' : 'Audit events', query: supabase.from('access_audit').select('id', { count: 'exact', head: true }) },
+      ];
+      const requests = await Promise.all(metricQueries.map(({ query }) => query));
+      const failedIndex = requests.findIndex((result) => result.error);
+      if (failedIndex !== -1) {
+        const failedResult = requests[failedIndex];
+        const failedLabel = metricQueries[failedIndex].label;
+        throw new Error(`${failedLabel}: ${failedResult.error?.message || 'consulta recusada'}`);
+      }
 
       setCounts({
         accounts: requests[0].count || 0,
@@ -91,7 +95,7 @@ export const PlatformGovernanceOverview: React.FC<Props> = ({ lang }) => {
         </button>
       </div>
       {error && <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-xs text-red-200">{error}</div>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {!error && !loading && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
@@ -104,7 +108,8 @@ export const PlatformGovernanceOverview: React.FC<Props> = ({ lang }) => {
             </article>
           );
         })}
-      </div>
+      </div>}
+      {error && <p className="mb-4 text-xs text-gray-300">{lang === 'pt' ? 'Os valores foram ocultados para evitar apresentar falhas de consulta como se fossem zeros reais. Tente actualizar novamente.' : 'Values are hidden so query failures are not presented as real zero counts. Please refresh and try again.'}</p>}
       <p className="mt-4 text-[11px] text-gray-400">{lang === 'pt' ? 'Os indicadores são apenas de consulta. As decisões de aprovação, suspensão e gestão de perfis continuam sujeitas a permissões específicas e registo de auditoria.' : 'These metrics are read-only. Approval, suspension and profile-management decisions remain subject to dedicated permissions and audit logging.'}</p>
     </section>
   );
