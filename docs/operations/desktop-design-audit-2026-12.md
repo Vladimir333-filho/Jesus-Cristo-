@@ -36,6 +36,15 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 11. **Formulário de registo empresarial:** a barra de separadores ocupa a largura disponível e permite quebra de linha, evitando que os rótulos longos aumentem a largura mínima da página.
 12. **Grelhas auxiliares do CRM:** tarefas, clientes e catálogo passam a usar o layout lateral apenas em ecrãs extra largos; em larguras intermédias, o formulário fica abaixo da lista para preservar espaço útil.
 
+## Terceira ronda — administração e ecossistema
+
+13. **Conexões entre empresas e investidores:** os dois painéis passam a usar duas colunas apenas em ecrãs extra largos; os cartões de convite permitem quebra de linha sem comprimir os botões.
+14. **Delegações comerciais:** o detalhe da missão passa a usar duas colunas em larguras intermédias e três apenas em ecrãs muito largos; cabeçalhos, objectivos e descrições longas podem quebrar linha.
+15. **Oportunidades de investimento:** descrições longas quebram palavras/URLs; o conjunto de montantes mínimo/máximo e moeda ocupa a largura total do formulário em desktop para evitar três campos comprimidos numa meia coluna.
+16. **Eventos:** cabeçalhos e descrições dos cartões passam a permitir quebra de linha.
+17. **Moderação de avaliações:** comentários extensos já não forçam a largura do cartão.
+18. **Perfis profissionais e de investidores:** cabeçalhos passam a aceitar quebra de linha; biografias longas não alargam os cartões.
+
 ## Verificações automatizadas
 
 - A branch de trabalho deriva da branch de desenvolvimento CRM, não da produção.
