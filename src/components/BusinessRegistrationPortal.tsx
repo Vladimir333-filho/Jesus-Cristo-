@@ -649,7 +649,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
       </div>
 
       {/* Segmented Navigation Bar */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-gray-100 rounded-xl mb-8 w-fit">
+      <div className="flex w-full flex-wrap items-center gap-2 p-1.5 bg-gray-100 rounded-xl mb-8">
         {!permissions.isStrictAdmin && (
         <button
           onClick={() => setSubTab('register')}
