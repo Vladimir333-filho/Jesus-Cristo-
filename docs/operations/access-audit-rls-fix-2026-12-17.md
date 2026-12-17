@@ -32,3 +32,9 @@ A alteração foi aplicada à base de dados activa para fechar a exposição RLS
 ## Alinhamento da interface de governação
 
 O serviço `fetchCurrentUserPermissions` também foi ajustado para só considerar países atribuídos quando o perfil continua `moderator` e a atribuição tem `manager_role` autorizado (`national_admin` ou `connect_manager`). A consola deixa de ser apresentada a contas despromovidas que conservem uma atribuição antiga. Esta validação frontend melhora a coerência da interface; a política RLS continua a ser a barreira de segurança efectiva.
+
+## Registo empresarial atómico
+
+Foi criada e aplicada a função `public.register_business_with_private(jsonb,jsonb)`, chamada pelo serviço `registerBusinessWithPrivate`. A função usa `SECURITY INVOKER` (não contorna RLS), exige sessão autenticada e perfil `business_owner`, deriva `owner_id` de `auth.uid()` e insere a empresa e os dados legais em `business_private` na mesma transacção PostgreSQL. Se qualquer inserção falhar, ambas são revertidas. O frontend deixou de fazer dois inserts independentes.
+
+A função foi concedida apenas a `authenticated`; EXECUTE foi revogado de `PUBLIC` e `anon`. A migração aplicada é `20261217220000_atomic_business_registration`. Ainda falta executar um teste de integração autenticado com uma conta de empresa de teste e confirmar o rollback perante uma falha simulada; não foi criada empresa de teste nem alterado qualquer registo real.
