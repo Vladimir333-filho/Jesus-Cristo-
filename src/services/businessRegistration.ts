@@ -362,64 +362,76 @@ export async function updatePendingBusinessWithPrivate(
   privatePayload: BusinessPrivatePayload
 ): Promise<OwnerBusinessBundle> {
   const cleanWebsite = sanitizePublicUrl(payload.website);
+  const publicPayload = {
+    name: payload.name.trim(),
+    country_code: payload.country_code,
+    province: payload.province.trim(),
+    municipality: payload.municipality?.trim() || null,
+    address: payload.address?.trim() || null,
+    category: payload.category.trim(),
+    subcategory: payload.subcategory?.trim() || null,
+    description: payload.description.trim(),
+    description_en: payload.description_en?.trim() || null,
+    whatsapp: payload.whatsapp?.trim() || null,
+    phone: payload.phone?.trim() || null,
+    email: payload.email?.trim() || null,
+    website: cleanWebsite || null,
+    services: payload.services,
+    languages: payload.languages.length > 0 ? payload.languages : ['pt'],
+  };
 
-  // Strictly satisfies businesses_owner_update RLS policy for pending/rejected resubmissions
-  const { data: updatedBusiness, error: businessError } = await supabase
-    .from('businesses')
-    .update({
-      name: payload.name.trim(),
-      country_code: payload.country_code,
-      province: payload.province.trim(),
-      municipality: payload.municipality?.trim() || null,
-      address: payload.address?.trim() || null,
-      category: payload.category.trim(),
-      subcategory: payload.subcategory?.trim() || null,
-      description: payload.description.trim(),
-      description_en: payload.description_en?.trim() || null,
-      whatsapp: payload.whatsapp?.trim() || null,
-      phone: payload.phone?.trim() || null,
-      email: payload.email?.trim() || null,
-      website: cleanWebsite || null,
-      services: payload.services,
-      languages: payload.languages.length > 0 ? payload.languages : ['pt'],
-      status: 'pending',
-      verification_status: 'unverified',
-      plan: 'free',
-      is_featured: false,
-    })
-    .eq('id', businessId)
-    .eq('owner_id', ownerId)
-    .select(BUSINESS_OWNER_FIELDS)
-    .single();
+  // Public profile and private legal data are saved in one DB transaction.
+  // The RPC derives the owner from auth.uid() and never changes governance fields.
+  const { data: updatedId, error: updateError } = await supabase.rpc(
+    'update_business_registration_with_private',
+    {
+      p_business_id: businessId,
+      p_public: publicPayload,
+      p_private: {
+        nif: privatePayload.nif.trim() || null,
+        license_number: privatePayload.license_number.trim() || null,
+        owner_notes: privatePayload.owner_notes?.trim() || null,
+      },
+    }
+  );
 
-  if (businessError || !updatedBusiness) {
+  if (updateError || !updatedId) {
     throw new Error(
-      businessError?.message ||
-        'Apenas empresas pendentes ou rejeitadas (não verificadas) podem ser editadas e resubmetidas pelo proprietário.'
+      updateError?.message ||
+        'Não foi possível actualizar os dados. Apenas o proprietário pode editar empresas pendentes ou rejeitadas ainda não verificadas.'
     );
   }
 
-  const { data: updatedPrivate, error: privateError } = await supabase
-    .from('business_private')
-    .upsert({
-      business_id: businessId,
-      nif: privatePayload.nif.trim() || null,
-      license_number: privatePayload.license_number.trim() || null,
-      owner_notes: privatePayload.owner_notes?.trim() || null,
-      updated_at: new Date().toISOString(),
-    })
-    .select(BUSINESS_PRIVATE_FIELDS)
+  const { data: updatedBusiness, error: businessReadError } = await supabase
+    .from('businesses')
+    .select(BUSINESS_OWNER_FIELDS)
+    .eq('id', businessId)
+    .eq('owner_id', ownerId)
     .single();
 
-  if (privateError) {
-    throw new Error(privateError.message);
+  if (businessReadError || !updatedBusiness) {
+    throw new Error(businessReadError?.message || 'Dados actualizados, mas não foi possível recarregar o perfil da empresa.');
   }
 
-  const { data: docs } = await supabase
+  const { data: updatedPrivate, error: privateReadError } = await supabase
+    .from('business_private')
+    .select(BUSINESS_PRIVATE_FIELDS)
+    .eq('business_id', businessId)
+    .single();
+
+  if (privateReadError) {
+    throw new Error(`Dados actualizados, mas não foi possível recarregar os dados legais: ${privateReadError.message}`);
+  }
+
+  const { data: docs, error: docsError } = await supabase
     .from('business_documents')
     .select(BUSINESS_DOCUMENT_FIELDS)
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
+
+  if (docsError) {
+    throw new Error(`Dados actualizados, mas não foi possível carregar os documentos: ${docsError.message}`);
+  }
 
   return {
     business: updatedBusiness as Business,
