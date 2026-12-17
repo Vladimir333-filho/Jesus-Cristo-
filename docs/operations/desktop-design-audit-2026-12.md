@@ -28,6 +28,14 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 6. **Modais de conteúdo alto:** a janela de convite de investidores e a pré-visualização de documentos empresariais podiam exceder a altura útil do ecrã. Agora têm limite de altura e scroll interno/vertical para não esconder os controlos.
 7. **Modal de autenticação:** formulários de registo/recuperação podiam ficar cortados em ecrãs desktop com pouca altura. O modal agora alinha pelo topo quando necessário e permite scroll interno sem perder os botões.
 
+## Segunda ronda — CRM, mensagens e registo
+
+8. **Caixa de entrada do CRM em larguras intermédias:** a grelha de conversas passou a abrir em duas colunas apenas em ecrãs extra largos; em ecrãs menores, a lista de conversas fica limitada em altura e pode ser percorrida sem empurrar a conversa activa para baixo.
+9. **Mensagens longas:** o texto das mensagens passa a quebrar palavras/URLs muito extensas, evitando alargar cartões e colunas.
+10. **Compositor de mensagens do cliente:** o formulário passa a empilhar a caixa de texto e o botão em ecrãs estreitos, mantendo-os lado a lado quando existe espaço.
+11. **Formulário de registo empresarial:** a barra de separadores ocupa a largura disponível e permite quebra de linha, evitando que os rótulos longos aumentem a largura mínima da página.
+12. **Grelhas auxiliares do CRM:** tarefas, clientes e catálogo passam a usar o layout lateral apenas em ecrãs extra largos; em larguras intermédias, o formulário fica abaixo da lista para preservar espaço útil.
+
 ## Verificações automatizadas
 
 - A branch de trabalho deriva da branch de desenvolvimento CRM, não da produção.
