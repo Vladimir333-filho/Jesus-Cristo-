@@ -53,6 +53,14 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 
 20. **Moderação de avaliações (\`AdminReviewsPortal.tsx\`):** as decisões de aprovação/rejeição passaram a confirmar primeiro a sessão ADM, obter o país da empresa associada e gravar a acção em `access_audit` com actor, recurso, estado anterior/seguinte e classificação. Se a actualização da avaliação tiver sucesso mas o registo de auditoria falhar, o painel apresenta explicitamente o estado parcial e orienta a não repetir a decisão. A operação continua protegida pela política RLS da base de dados.
 
+## Sexta ronda — segurança do registo e documentos empresariais
+
+21. **Cofre de documentos:** a configuração activa confirma o bucket `business-documents` como privado, com limite de 10 MB e MIME PDF/JPG/PNG. As políticas de Storage e de `business_documents` limitam leitura e links assinados ao proprietário da empresa e ao ADM estrito. Gestores de país e moderadores não recebem acesso aos documentos legais.
+22. **Dados fiscais privados:** a política activa de `business_private` limita o acesso ao proprietário e ao ADM estrito. A consulta de governação no código foi alinhada com esta regra: moderadores e gestores de país deixam de tentar carregar NIF, licença e notas privadas. O RLS da base de dados continua a ser a barreira efectiva.
+23. **Criação de empresas:** a política `businesses_owner_create` exige perfil `business_owner`, proprietário igual a `auth.uid()` e estado inicial pendente/não verificado/plano free/não destacado. O formulário também bloqueia a conta ADM. A autorização efectiva continua na base de dados, não apenas no botão.
+24. **Auditoria duplicada:** a base de dados já possui triggers que gravam `access_audit` na mesma transacção das alterações de estado de empresas e revisão de documentos. O código repetia a inserção manual depois do UPDATE, podendo criar dois eventos por decisão e um falso erro parcial se a segunda inserção falhasse. Foram removidas essas inserções redundantes; a trilha passa a depender do trigger transaccional existente.
+25. **Limitação de uploads ainda aberta:** os ficheiros são carregados antes da criação dos respectivos registos/metadados. Se o passo seguinte falhar, podem ficar objectos sem referência na Storage. A limpeza automática não foi acrescentada porque as políticas actuais não concedem DELETE ao proprietário no bucket de documentos; alargar essa permissão sem uma política de propriedade cuidadosamente testada seria inseguro. Também existe possibilidade de a criação da empresa ter sucesso e o upsert de `business_private` falhar, deixando um registo empresarial parcial. Uma operação atómica requer RPC/transacção no servidor e migração própria; não foi alterada a base de dados nesta ronda.
+
 ## Verificações automatizadas e publicação
 
 - A branch de trabalho é `work/desktop-design-audit-2026-12`; as alterações permanecem isoladas da produção.
