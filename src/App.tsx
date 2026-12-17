@@ -412,7 +412,7 @@ export default function App() {
                   {filteredBusinesses.slice(0, 3).map((b) => (
                     <div key={b.id} className="bg-white rounded-2xl border border-gray-200/80 shadow-lg hover:shadow-xl transition-all p-6 flex flex-col justify-between group">
                       <div>
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                           <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                             <CheckCircle className="w-3.5 h-3.5" /> Verified
                           </span>
@@ -611,7 +611,7 @@ export default function App() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 mb-3">
+                      <div className="flex min-w-0 items-center gap-3 mb-3">
                         <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-[#123B66] text-lg shrink-0 overflow-hidden">
                           {b.logo_url ? (
                             <img src={b.logo_url} alt={b.name} className="w-full h-full object-cover" />
@@ -619,7 +619,7 @@ export default function App() {
                             b.name[0]
                           )}
                         </div>
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <h3 className="text-lg font-bold font-serif text-[#08234A] group-hover:text-[#123B66] transition-colors line-clamp-1">
                             {b.name}
                           </h3>
@@ -647,11 +647,11 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="pt-5 mt-5 border-t border-gray-100 flex items-center justify-between">
-                      <span className="text-[11px] text-gray-400 flex items-center gap-1">
+                    <div className="pt-5 mt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 text-[11px] text-gray-400 flex items-center gap-1 break-words">
                         <MapPin className="w-3 h-3" /> {b.municipality || b.province}
                       </span>
-                      <span className="text-xs font-bold text-[#123B66] group-hover:underline flex items-center gap-1">
+                      <span className="shrink-0 text-xs font-bold text-[#123B66] group-hover:underline flex items-center gap-1">
                         {lang === 'pt' ? 'Ver Perfil Completo' : 'View Full Profile'} <ExternalLink className="w-3.5 h-3.5" />
                       </span>
                     </div>
