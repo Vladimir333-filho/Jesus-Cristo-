@@ -299,61 +299,58 @@ export async function registerBusinessWithPrivate(
   const cleanWebsite = sanitizePublicUrl(payload.website);
   const slug = buildUniqueSlug(payload.name);
 
-  // Strictly enforces businesses_owner_create RLS policy
-  const { data: insertedBusiness, error: businessError } = await supabase
-    .from('businesses')
-    .insert({
-      owner_id: ownerId,
-      name: payload.name.trim(),
-      slug,
-      country_code: payload.country_code,
-      province: payload.province.trim(),
-      municipality: payload.municipality?.trim() || null,
-      address: payload.address?.trim() || null,
-      category: payload.category.trim(),
-      subcategory: payload.subcategory?.trim() || null,
-      description: payload.description.trim(),
-      description_en: payload.description_en?.trim() || null,
-      whatsapp: payload.whatsapp?.trim() || null,
-      phone: payload.phone?.trim() || null,
-      email: payload.email?.trim() || null,
-      website: cleanWebsite || null,
-      services: payload.services,
-      languages: payload.languages.length > 0 ? payload.languages : ['pt'],
-      status: 'pending',
-      verification_status: 'unverified',
-      plan: 'free',
-      is_featured: false,
-    })
-    .select(BUSINESS_OWNER_FIELDS)
-    .single();
+  // A single SECURITY INVOKER RPC inserts the public business row and its
+  // private legal data in one PostgreSQL transaction. RLS remains enforced.
+  const { data: businessId, error: registrationError } = await supabase.rpc(
+    'register_business_with_private',
+    {
+      p_public: {
+        ...payload,
+        name: payload.name.trim(),
+        slug,
+        website: cleanWebsite || null,
+      },
+      p_private: {
+        nif: privatePayload.nif.trim(),
+        license_number: privatePayload.license_number.trim(),
+        owner_notes: privatePayload.owner_notes?.trim() || null,
+      },
+    }
+  );
 
-  if (businessError || !insertedBusiness) {
-    throw new Error(businessError?.message || 'Não foi possível registar a empresa.');
+  if (registrationError || !businessId) {
+    throw new Error(registrationError?.message || 'Não foi possível concluir o registo empresarial.');
   }
 
-  const business = insertedBusiness as Business;
-
-  // Save sensitive legal identifiers exclusively in business_private (RLS owner/admin protected)
-  const { data: insertedPrivate, error: privateError } = await supabase
-    .from('business_private')
-    .upsert({
-      business_id: business.id,
-      nif: privatePayload.nif.trim() || null,
-      license_number: privatePayload.license_number.trim() || null,
-      owner_notes: privatePayload.owner_notes?.trim() || null,
-      updated_at: new Date().toISOString(),
-    })
-    .select(BUSINESS_PRIVATE_FIELDS)
+  const { data: business, error: businessReadError } = await supabase
+    .from('businesses')
+    .select(BUSINESS_OWNER_FIELDS)
+    .eq('id', businessId)
+    .eq('owner_id', ownerId)
     .single();
 
-  if (privateError) {
-    throw new Error(`Empresa criada, mas erro ao guardar dados legais privados: ${privateError.message}`);
+  if (businessReadError || !business) {
+    throw new Error(
+      businessReadError?.message ||
+        'Registo criado, mas não foi possível carregar o resumo da empresa. Actualize a página.'
+    );
+  }
+
+  const { data: privateData, error: privateReadError } = await supabase
+    .from('business_private')
+    .select(BUSINESS_PRIVATE_FIELDS)
+    .eq('business_id', businessId)
+    .single();
+
+  if (privateReadError) {
+    throw new Error(
+      `Registo criado, mas não foi possível carregar os dados fiscais privados: ${privateReadError.message}`
+    );
   }
 
   return {
-    business,
-    privateData: (insertedPrivate as BusinessPrivate) || null,
+    business: business as Business,
+    privateData: (privateData as BusinessPrivate) || null,
     documents: [],
   };
 }
