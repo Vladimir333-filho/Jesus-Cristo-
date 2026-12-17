@@ -38,3 +38,21 @@ O serviço `fetchCurrentUserPermissions` também foi ajustado para só considera
 Foi criada e aplicada a função `public.register_business_with_private(jsonb,jsonb)`, chamada pelo serviço `registerBusinessWithPrivate`. A função usa `SECURITY INVOKER` (não contorna RLS), exige sessão autenticada e perfil `business_owner`, deriva `owner_id` de `auth.uid()` e insere a empresa e os dados legais em `business_private` na mesma transacção PostgreSQL. Se qualquer inserção falhar, ambas são revertidas. O frontend deixou de fazer dois inserts independentes.
 
 A função foi concedida apenas a `authenticated`; EXECUTE foi revogado de `PUBLIC` e `anon`. A migração aplicada é `20261217220000_atomic_business_registration`. Ainda falta executar um teste de integração autenticado com uma conta de empresa de teste e confirmar o rollback perante uma falha simulada; não foi criada empresa de teste nem alterado qualquer registo real.
+
+## Cofre de documentos e fotografias das empresas
+
+A auditoria confirmou que os buckets mantêm os limites esperados: `business-documents` é privado (PDF/JPG/PNG, 10 MB) e `business-photos` é público (JPG/PNG/WEBP, 5 MB). As políticas Storage verificam a primeira pasta do caminho contra o ID da empresa e o proprietário autenticado; os documentos privados só podem ser lidos pelo proprietário ou ADM estrito.
+
+Foram corrigidos os seguintes pontos no serviço `businessRegistration.ts`:
+
+- O envio de documentos valida a categoria contra a lista oficial, deriva a extensão do MIME permitido e usa nomes de ficheiro não previsíveis.
+- Se o upload do documento tiver sucesso mas a inserção dos metadados falhar, o frontend tenta remover o objecto órfão.
+- Foi aplicada a política Storage `business_documents_owner_orphan_cleanup`: o proprietário só pode apagar ficheiros do seu próprio directório empresarial quando ainda não existe uma linha correspondente em `business_documents`. Não concede eliminação de documentos registados.
+- Fotografias usam extensão derivada do MIME, nomes únicos e `upsert=false`; a associação à empresa exige sessão válida e correspondência simultânea do ID da empresa e do proprietário. Se a associação falhar, o upload é compensado com tentativa de remoção do ficheiro.
+- Os ficheiros existentes não foram apagados nem alterados.
+
+A política de limpeza foi aplicada à base de dados activa e consultada depois da aplicação. O frontend foi actualizado no commit `e3b2f31b980ffddb0aea943270fefd805c014d08`; preview Vercel `https://angola-connect-africa-business-q23nvkob3.vercel.app` ficou `READY`. Isto confirma build/deploy de preview, não um teste autenticado de upload nem validação visual no browser.
+
+### Limites ainda pendentes
+
+Ainda falta testar com uma conta real de proprietário: upload de documento válido, rejeição de MIME/tamanho/categoria inválidos, simulação de falha ao gravar metadados e confirmação de que o objecto órfão é removido. Também falta testar upload/associação de logótipo e capa. Não foi usado nenhum documento real, não foi criada empresa de teste e a produção não foi alterada.
