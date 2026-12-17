@@ -224,12 +224,16 @@ export async function fetchCurrentUserPermissions(userId: string): Promise<UserP
 
   const isStrictAdmin = role === 'admin';
   const isModerator = role === 'moderator';
-  const isCountryManager =
-    role === 'national_admin' ||
-    role === 'connect_manager' ||
-    assignments.some((a) => ['national_admin', 'connect_manager'].includes(a.manager_role));
+  // Country-management assignments are valid only while the account retains
+  // the moderator profile and the assignment carries an explicitly supported role.
+  const authorizedAssignments = isModerator
+    ? assignments.filter((a) => ['national_admin', 'connect_manager'].includes(a.manager_role))
+    : [];
+  const isCountryManager = authorizedAssignments.length > 0;
 
-  const assignedCountries = Array.from(new Set(assignments.map((a) => a.country_code).filter(Boolean)));
+  const assignedCountries = Array.from(
+    new Set(authorizedAssignments.map((a) => a.country_code).filter(Boolean))
+  );
 
   return {
     profile,
@@ -238,7 +242,7 @@ export async function fetchCurrentUserPermissions(userId: string): Promise<UserP
     isModerator,
     isCountryManager,
     assignedCountries,
-    canViewVerificationConsole: isStrictAdmin || isModerator || isCountryManager,
+    canViewVerificationConsole: isStrictAdmin || (isModerator && assignedCountries.length > 0),
     // Security rule: restrict approval/rejection/suspension strictly to global admin until server-side audit exists
     canMutateVerification: isStrictAdmin,
     canAccessAudit: isStrictAdmin || (isModerator && assignedCountries.length > 0),
