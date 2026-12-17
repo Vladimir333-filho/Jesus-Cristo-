@@ -40,7 +40,9 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 
 - A branch de trabalho deriva da branch de desenvolvimento CRM, não da produção.
 - O preview Vercel foi criado para a branch de auditoria.
-- O build/estado Vercel reportou READY para a primeira versão de correcção do cabeçalho e estilos globais.
+- O preview Vercel mais recente da segunda ronda está READY: `https://angola-connect-africa-business-c8n4hejui.vercel.app` (commit `998d6fe0a1a3bd42a7e5352de9ad0a42b6e36abf`).
+- Os eventos de build confirmam `vite build` concluído com sucesso (`✓ built in 1.26s`). Foi emitido apenas um aviso de configuração npm (`cache-dir`), sem falha do build.
+- O estado READY comprova compilação e disponibilização do preview; não comprova validação visual nem testes de fluxo com sessões reais.
 - O CI reportou estado success para esse commit.
 - Não foram encontrados registos de erro/aviso de runtime no intervalo consultado; isto não substitui teste visual no browser.
 
