@@ -1003,7 +1003,7 @@ export default function App() {
 
               <button
                 type="submit"
-                disabled={!supabaseConfigStatus.configured || isAuthSubmitting || !captchaToken}
+                disabled={!supabaseConfigStatus.configured || isAuthSubmitting || (authMode !== 'updatePassword' && !captchaToken)}
                 className="w-full bg-[#08234A] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg hover:bg-[#123B66] transition-colors disabled:opacity-50"
               >
                 {isAuthSubmitting ? (lang === 'pt' ? 'A processar...' : 'Processing...') : authMode === 'signin' ? (lang === 'pt' ? 'Entrar no Sistema' : 'Sign In') : authMode === 'signup' ? (lang === 'pt' ? 'Criar Registo' : 'Create Account') : authMode === 'recovery' ? (lang === 'pt' ? 'Enviar link de recuperação' : 'Send recovery link') : (lang === 'pt' ? 'Actualizar palavra-passe' : 'Update password')}
