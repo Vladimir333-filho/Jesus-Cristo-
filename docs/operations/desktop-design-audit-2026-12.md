@@ -45,13 +45,18 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 17. **Moderação de avaliações (`AdminReviewsPortal.tsx`):** comentários extensos já não forçam a largura do cartão.
 18. **Perfis profissionais e de investidores (`TalentProfilesPortal.tsx` e `InvestorProfileApplication.tsx`):** cabeçalhos passam a aceitar quebra de linha; biografias longas não alargam os cartões.
 
+## Quarta ronda — autenticação e recuperação
+
+19. **Recuperação de palavra-passe (\`App.tsx\`):** o formulário de definição de nova palavra-passe não apresenta CAPTCHA, como previsto, mas o botão de submissão exigia indevidamente um token CAPTCHA. A condição foi alinhada com a validação do formulário: CAPTCHA continua obrigatório em início de sessão, registo e pedido de recuperação; fica dispensado apenas na definição da nova palavra-passe após o fluxo autenticado de recuperação.
+
 ## Verificações automatizadas e publicação
 
 - A branch de trabalho é `work/desktop-design-audit-2026-12`; as alterações permanecem isoladas da produção.
-- Preview mais recente: `https://angola-connect-africa-business-j950k4z4b.vercel.app`.
-- Deployment: `dpl_2ibGHZYXFSavTwq79n6hxSHuJv8p`, estado **READY**, alvo **preview**.
-- Commit: `f6165c66c5c84a6ab8b2ddcb660fcec12049f0fe` — “Document third-round admin and ecosystem visual fixes”.
-- Os eventos de build confirmam Vite com `1727 modules transformed`; o deployment terminou em READY. Foi reportado apenas um aviso de configuração npm (`cache-dir`), não uma falha de compilação.
+- Preview mais recente: `https://angola-connect-africa-business-clpppw383.vercel.app`.
+- Deployment: `dpl_BmuuDFj57jhMhvEpiFV5DMZsnisN`, estado **READY**, alvo **preview**.
+- Commit de código: `c9ff66fc5646b29039d6637c1fc61c1c2ce19d97` — “Fix password recovery submit without CAPTCHA token”.
+- O commit anterior `55557f0346b055d5037be01ab92604efe2bb23e0` actualizou este relatório com a terceira ronda.
+- O deployment de código terminou em READY. O build anterior confirmou Vite com `1727 modules transformed`; o aviso npm (`cache-dir`) é de configuração e não foi uma falha de compilação.
 - Um deployment READY confirma build e disponibilização do preview; não comprova validação visual nem testes de fluxo com sessões reais.
 - Nenhuma alteração foi publicada em produção.
 
