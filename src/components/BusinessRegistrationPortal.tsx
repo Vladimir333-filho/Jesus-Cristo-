@@ -359,8 +359,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             ? (lang === 'pt' ? `${editingBusinessId ? 'Registo actualizado' : 'Empresa registada'} com estado pendente, mas com avisos nos anexos: ${warnings.join(' | ')}` : `${editingBusinessId ? 'Registration updated' : 'Business registered'} with pending status, but there were attachment warnings: ${warnings.join(' | ')}`)
             : editingBusinessId
             ? lang === 'pt'
-              ? 'Registo empresarial actualizado com sucesso. Aguarda validação administrativa.'
-              : 'Business registration updated. Pending administrative review.'
+              ? 'Correcções guardadas com sucesso. O estado de rejeição mantém-se até a equipa administrativa reabrir a análise; a edição não aprova nem altera o estado da empresa.'
+              : 'Corrections saved. The rejected status remains until the administration reopens the review; editing does not approve or change the business status.'
             : lang === 'pt'
             ? 'Empresa registada com sucesso! Dados fiscais guardados no cofre privado e candidatura submetida para verificação.'
             : 'Business registered successfully! Fiscal data stored in private vault and submitted for verification.',
@@ -1242,8 +1242,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-gray-500">
               {lang === 'pt'
-                ? 'Ao submeter ou resubmeter, o registo fica como status = pending e verification_status = unverified conforme política RLS.'
-                : 'On submission or resubmission, registration is set to status = pending and verification_status = unverified per RLS policy.'}
+                ? 'Os dados de empresas pendentes ou rejeitadas ainda não verificadas podem ser corrigidos. A edição não altera o estado de governação; empresas rejeitadas continuam rejeitadas até a Administração reabrir a análise.'
+                : 'Pending or rejected, unverified business details can be corrected. Editing never changes governance status; rejected businesses remain rejected until Administration reopens the review.'}
             </p>
             <button
               type="submit"
@@ -1335,8 +1335,8 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
                           <Edit3 className="w-3.5 h-3.5" />
                           {business.status === 'rejected'
                             ? lang === 'pt'
-                              ? 'Corrigir & Resubmeter'
-                              : 'Edit & Resubmit'
+                              ? 'Corrigir Dados'
+                              : 'Correct Details'
                             : lang === 'pt'
                             ? 'Editar Registo'
                             : 'Edit'}
