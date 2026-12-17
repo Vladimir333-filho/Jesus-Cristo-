@@ -56,3 +56,23 @@ A política de limpeza foi aplicada à base de dados activa e consultada depois 
 ### Limites ainda pendentes
 
 Ainda falta testar com uma conta real de proprietário: upload de documento válido, rejeição de MIME/tamanho/categoria inválidos, simulação de falha ao gravar metadados e confirmação de que o objecto órfão é removido. Também falta testar upload/associação de logótipo e capa. Não foi usado nenhum documento real, não foi criada empresa de teste e a produção não foi alterada.
+
+## Edição e correcção de empresas pendentes/rejeitadas
+
+Foi identificado que `updatePendingBusinessWithPrivate` tentava alterar `status`, `verification_status`, `plan` e `is_featured` durante a edição do proprietário. O trigger `guard_business_critical_fields` bloqueia correctamente estas alterações para não administradores; por isso, a edição podia falhar mesmo quando a política RLS permitia editar os campos do proprietário.
+
+Foi criada e aplicada a função `public.update_business_registration_with_private(uuid,jsonb,jsonb)` na migração `20261217223000_atomic_business_resubmission`. A função:
+
+- usa `SECURITY INVOKER`, `search_path = ''` e mantém RLS activa;
+- exige sessão autenticada e perfil `business_owner`;
+- bloqueia a linha da empresa e confirma que pertence a `auth.uid()`;
+- só permite editar empresas `pending` ou `rejected` ainda não verificadas;
+- actualiza apenas campos descritivos/de contacto e grava os dados fiscais na mesma transacção;
+- não altera proprietário, estado, verificação, plano nem destaque;
+- só concede EXECUTE a `authenticated`, revogando de `PUBLIC` e `anon`.
+
+O frontend passou a chamar esta RPC em vez de fazer dois writes independentes. A interface também foi corrigida: uma empresa rejeitada pode corrigir os dados, mas permanece rejeitada até a Administração reabrir a análise. A edição do proprietário nunca aprova nem reclassifica a empresa.
+
+Verificação SQL após aplicação: a função existe, `prosecdef=false`, `search_path=''`, EXECUTE para `authenticated` e sem EXECUTE para `anon`. A política RLS de `business_private` confirma acesso do proprietário à empresa relacionada.
+
+Limite: falta teste integrado autenticado com uma conta de proprietário, incluindo confirmação de rollback se a gravação dos dados privados falhar. Não foram alteradas empresas reais nem estados de governação.
