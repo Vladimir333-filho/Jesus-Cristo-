@@ -601,12 +601,12 @@ export async function fetchBusinessesForGovernance(
 
   const ids = businessList.map((b) => b.id);
 
-  // Only global admin or moderator (RLS is_platform_admin) may read business_private;
-  // only global admin (is_platform_admin_only) may read business_documents.
-  const privatePromise =
-    permissions.isStrictAdmin || permissions.isModerator
-      ? supabase.from('business_private').select(BUSINESS_PRIVATE_FIELDS).in('business_id', ids)
-      : Promise.resolve({ data: [], error: null });
+  // The live business_private RLS policy grants governance access only to
+  // the strict platform admin; moderators and country managers must not read
+  // tax identifiers or private owner notes.
+  const privatePromise = permissions.isStrictAdmin
+    ? supabase.from('business_private').select(BUSINESS_PRIVATE_FIELDS).in('business_id', ids)
+    : Promise.resolve({ data: [], error: null });
 
   const docsPromise = permissions.isStrictAdmin
     ? supabase
