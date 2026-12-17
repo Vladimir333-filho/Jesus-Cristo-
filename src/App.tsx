@@ -597,12 +597,21 @@ export default function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredBusinesses.map((b) => (
                   <div 
-                    key={b.id} 
+                    key={b.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={lang === 'pt' ? `Abrir perfil de ${b.name}` : `Open profile for ${b.name}`}
                     onClick={() => setSelectedBusiness(b)}
-                    className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all p-6 flex flex-col justify-between cursor-pointer group"
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedBusiness(b);
+                      }
+                    }}
+                    className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all p-6 flex flex-col justify-between cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A900]"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                           <CheckCircle className="w-3.5 h-3.5" /> Verified
                         </span>
