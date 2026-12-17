@@ -49,6 +49,10 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 
 19. **Recuperação de palavra-passe (\`App.tsx\`):** o formulário de definição de nova palavra-passe não apresenta CAPTCHA, como previsto, mas o botão de submissão exigia indevidamente um token CAPTCHA. A condição foi alinhada com a validação do formulário: CAPTCHA continua obrigatório em início de sessão, registo e pedido de recuperação; fica dispensado apenas na definição da nova palavra-passe após o fluxo autenticado de recuperação.
 
+## Quinta ronda — governação e trilha de auditoria
+
+20. **Moderação de avaliações (\`AdminReviewsPortal.tsx\`):** as decisões de aprovação/rejeição passaram a confirmar primeiro a sessão ADM, obter o país da empresa associada e gravar a acção em `access_audit` com actor, recurso, estado anterior/seguinte e classificação. Se a actualização da avaliação tiver sucesso mas o registo de auditoria falhar, o painel apresenta explicitamente o estado parcial e orienta a não repetir a decisão. A operação continua protegida pela política RLS da base de dados.
+
 ## Verificações automatizadas e publicação
 
 - A branch de trabalho é `work/desktop-design-audit-2026-12`; as alterações permanecem isoladas da produção.
