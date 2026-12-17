@@ -241,7 +241,7 @@ export async function fetchCurrentUserPermissions(userId: string): Promise<UserP
     canViewVerificationConsole: isStrictAdmin || isModerator || isCountryManager,
     // Security rule: restrict approval/rejection/suspension strictly to global admin until server-side audit exists
     canMutateVerification: isStrictAdmin,
-    canAccessAudit: isStrictAdmin || assignedCountries.length > 0,
+    canAccessAudit: isStrictAdmin || (isModerator && assignedCountries.length > 0),
   };
 }
 
@@ -733,7 +733,7 @@ export async function fetchAuditLogs(
   permissions: UserPermissions,
   countryFilter?: string
 ): Promise<AccessAuditLog[]> {
-  if (!permissions.canAccessAudit) {
+  if (!permissions.canAccessAudit || (!permissions.isStrictAdmin && !permissions.isModerator)) {
     return [];
   }
 
