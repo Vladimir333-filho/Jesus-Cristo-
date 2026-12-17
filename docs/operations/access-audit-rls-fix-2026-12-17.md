@@ -28,3 +28,7 @@ A política aplica-se apenas a `SELECT` e ao papel `authenticated`. Não foi con
 A inspecção SQL confirma a política instalada e o contrato da função. Ainda falta um teste negativo/positivo com sessões reais de moderador activo, moderador despromovido e ADM, porque não foram criadas nem alteradas contas reais para o teste. Não declarar a validação de sessão completa até esses testes.
 
 A alteração foi aplicada à base de dados activa para fechar a exposição RLS; não houve publicação em produção do frontend nem alteração de dados empresariais.
+
+## Alinhamento da interface de governação
+
+O serviço `fetchCurrentUserPermissions` também foi ajustado para só considerar países atribuídos quando o perfil continua `moderator` e a atribuição tem `manager_role` autorizado (`national_admin` ou `connect_manager`). A consola deixa de ser apresentada a contas despromovidas que conservem uma atribuição antiga. Esta validação frontend melhora a coerência da interface; a política RLS continua a ser a barreira de segurança efectiva.
