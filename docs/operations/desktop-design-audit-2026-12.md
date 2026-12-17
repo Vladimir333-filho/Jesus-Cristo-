@@ -26,6 +26,7 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 4. **Destino errado no rodapé:** o link com o rótulo “Delegações e Roteiros” apontava para Eventos. Foram separados os destinos de Eventos e Delegações Comerciais.
 5. **Grelhas não adaptáveis:** encontrados blocos de três e duas colunas sem breakpoint em oportunidades comerciais, oportunidades de investimento, candidatura de investidor e delegações. As grelhas agora passam a uma coluna em ecrãs pequenos e abrem progressivamente em ecrãs maiores.
 6. **Modais de conteúdo alto:** a janela de convite de investidores e a pré-visualização de documentos empresariais podiam exceder a altura útil do ecrã. Agora têm limite de altura e scroll interno/vertical para não esconder os controlos.
+7. **Modal de autenticação:** formulários de registo/recuperação podiam ficar cortados em ecrãs desktop com pouca altura. O modal agora alinha pelo topo quando necessário e permite scroll interno sem perder os botões.
 
 ## Verificações automatizadas
 
@@ -40,6 +41,7 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 | Área | Desktop 1280×800 | Desktop 1440×900 | Desktop 1920×1080 | Tablet | Mobile |
 |---|---|---|---|---|---|
 | Cabeçalho, navegação e rodapé | Pendente | Pendente | Pendente | Pendente | Pendente |
+| Modal de autenticação e formulários longos | Pendente | Pendente | Pendente | Pendente | Pendente |
 | Directório e perfil público | Pendente | Pendente | Pendente | Pendente | Pendente |
 | Registo e verificação | Pendente | Pendente | Pendente | Pendente | Pendente |
 | CRM e pedidos | Pendente | Pendente | Pendente | Pendente | Pendente |
