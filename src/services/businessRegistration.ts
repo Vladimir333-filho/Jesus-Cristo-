@@ -441,12 +441,17 @@ export async function uploadBusinessPhoto(
     throw new Error('A imagem excede o limite máximo de 5 MB.');
   }
 
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
-  const filePath = `${businessId}/${kind}_${Date.now()}.${ext}`;
+  const extByType: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+  };
+  const ext = extByType[file.type];
+  const filePath = `${businessId}/${kind}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('business-photos')
-    .upload(filePath, file, { upsert: true });
+    .upload(filePath, file, { upsert: false });
 
   if (uploadError) {
     throw new Error(`Erro no envio da imagem (business-photos): ${uploadError.message}`);
@@ -473,13 +478,24 @@ export async function uploadBusinessPhoto(
           is_featured: false,
         };
 
-  const { error: updateErr } = await supabase
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) {
+    await supabase.storage.from('business-photos').remove([filePath]);
+    throw new Error('Sessão inválida. Entre novamente antes de associar a fotografia.');
+  }
+
+  const { data: updatedBusiness, error: updateErr } = await supabase
     .from('businesses')
     .update(updatePatch)
-    .eq('id', businessId);
+    .eq('id', businessId)
+    .eq('owner_id', authData.user.id)
+    .select('id')
+    .maybeSingle();
 
-  if (updateErr) {
-    throw new Error(`Imagem carregada, mas erro ao associar à empresa: ${updateErr.message}`);
+  if (updateErr || !updatedBusiness) {
+    const { error: cleanupError } = await supabase.storage.from('business-photos').remove([filePath]);
+    const cleanupNote = cleanupError ? ' A limpeza do ficheiro também falhou; será necessária revisão administrativa.' : '';
+    throw new Error(`Não foi possível associar a fotografia à empresa.${cleanupNote} ${updateErr?.message || ''}`.trim());
   }
 
   return publicUrl;
@@ -498,8 +514,17 @@ export async function submitPrivateDocument(
     throw new Error('O documento excede o limite máximo de 10 MB.');
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const storagePath = `${businessId}/${Date.now()}_${safeName}`;
+  if (!DOCUMENT_TYPES.some((item) => item.value === documentType)) {
+    throw new Error('Tipo de documento inválido. Seleccione uma categoria da lista.');
+  }
+
+  const extByType: Record<string, string> = {
+    'application/pdf': 'pdf',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+  };
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'documento';
+  const storagePath = `${businessId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName.replace(/\.[^.]+$/, '')}.${extByType[file.type]}`;
 
   const { error: uploadError } = await supabase.storage
     .from('business-documents')
@@ -524,7 +549,15 @@ export async function submitPrivateDocument(
     .single();
 
   if (insertError || !docRecord) {
-    throw new Error(insertError?.message || 'Erro ao registar metadados do documento.');
+    // Compensate the Storage upload if the database metadata insert failed.
+    // The Storage DELETE policy permits owners to remove only unregistered orphan files.
+    const { error: cleanupError } = await supabase.storage
+      .from('business-documents')
+      .remove([storagePath]);
+    const cleanupNote = cleanupError
+      ? ' A limpeza automática do ficheiro falhou; será necessária revisão administrativa.'
+      : '';
+    throw new Error(`Erro ao registar metadados do documento.${cleanupNote} ${insertError?.message || ''}`.trim());
   }
 
   return docRecord as BusinessDocument;
