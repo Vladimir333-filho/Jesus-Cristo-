@@ -38,22 +38,22 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 
 ## Terceira ronda — administração e ecossistema
 
-13. **Conexões entre empresas e investidores:** os dois painéis passam a usar duas colunas apenas em ecrãs extra largos; os cartões de convite permitem quebra de linha sem comprimir os botões.
-14. **Delegações comerciais:** o detalhe da missão passa a usar duas colunas em larguras intermédias e três apenas em ecrãs muito largos; cabeçalhos, objectivos e descrições longas podem quebrar linha.
-15. **Oportunidades de investimento:** descrições longas quebram palavras/URLs; o conjunto de montantes mínimo/máximo e moeda ocupa a largura total do formulário em desktop para evitar três campos comprimidos numa meia coluna.
-16. **Eventos:** cabeçalhos e descrições dos cartões passam a permitir quebra de linha.
-17. **Moderação de avaliações:** comentários extensos já não forçam a largura do cartão.
-18. **Perfis profissionais e de investidores:** cabeçalhos passam a aceitar quebra de linha; biografias longas não alargam os cartões.
+13. **Conexões entre empresas e investidores (`InvestorConnectionsPortal.tsx`):** os dois painéis passam a usar duas colunas apenas em ecrãs extra largos; os cartões de convite permitem quebra de linha sem comprimir os botões.
+14. **Delegações comerciais (`TradeDelegationsPortal.tsx`):** o detalhe da missão passa a usar duas colunas em larguras intermédias e três apenas em ecrãs muito largos; cabeçalhos, objectivos e descrições longas podem quebrar linha.
+15. **Oportunidades de investimento (`InvestmentOpportunitiesPortal.tsx`):** descrições longas quebram palavras/URLs; o conjunto de montantes mínimo/máximo e moeda ocupa a largura total do formulário em desktop para evitar três campos comprimidos numa meia coluna.
+16. **Eventos (`EventsPortal.tsx`):** cabeçalhos e descrições dos cartões passam a permitir quebra de linha.
+17. **Moderação de avaliações (`AdminReviewsPortal.tsx`):** comentários extensos já não forçam a largura do cartão.
+18. **Perfis profissionais e de investidores (`TalentProfilesPortal.tsx` e `InvestorProfileApplication.tsx`):** cabeçalhos passam a aceitar quebra de linha; biografias longas não alargam os cartões.
 
-## Verificações automatizadas
+## Verificações automatizadas e publicação
 
-- A branch de trabalho deriva da branch de desenvolvimento CRM, não da produção.
-- O preview Vercel foi criado para a branch de auditoria.
-- O preview Vercel mais recente da segunda ronda está READY: `https://angola-connect-africa-business-c8n4hejui.vercel.app` (commit `998d6fe0a1a3bd42a7e5352de9ad0a42b6e36abf`).
-- Os eventos de build confirmam `vite build` concluído com sucesso (`✓ built in 1.26s`). Foi emitido apenas um aviso de configuração npm (`cache-dir`), sem falha do build.
-- O estado READY comprova compilação e disponibilização do preview; não comprova validação visual nem testes de fluxo com sessões reais.
-- O CI reportou estado success para esse commit.
-- Não foram encontrados registos de erro/aviso de runtime no intervalo consultado; isto não substitui teste visual no browser.
+- A branch de trabalho é `work/desktop-design-audit-2026-12`; as alterações permanecem isoladas da produção.
+- Preview mais recente: `https://angola-connect-africa-business-j950k4z4b.vercel.app`.
+- Deployment: `dpl_2ibGHZYXFSavTwq79n6hxSHuJv8p`, estado **READY**, alvo **preview**.
+- Commit: `f6165c66c5c84a6ab8b2ddcb660fcec12049f0fe` — “Document third-round admin and ecosystem visual fixes”.
+- Os eventos de build confirmam Vite com `1727 modules transformed`; o deployment terminou em READY. Foi reportado apenas um aviso de configuração npm (`cache-dir`), não uma falha de compilação.
+- Um deployment READY confirma build e disponibilização do preview; não comprova validação visual nem testes de fluxo com sessões reais.
+- Nenhuma alteração foi publicada em produção.
 
 ## Matriz de validação visual ainda necessária
 
@@ -71,4 +71,4 @@ Auditar e corrigir problemas de apresentação nos painéis do ACAB, com priorid
 
 ## Limites desta fase
 
-A revisão de código não comprova por si só que todos os painéis renderizam correctamente com sessões reais, dados longos, anexos, modais e permissões distintas. É necessário completar a inspecção no browser com contas autorizadas para cada perfil e registar capturas dos estados relevantes. Nenhuma alteração foi publicada em produção.
+A revisão de código não comprova por si só que todos os painéis renderizam correctamente com sessões reais, dados longos, anexos, modais e permissões distintas. É necessário completar a inspecção no browser com contas autorizadas para cada perfil e registar capturas dos estados relevantes. O percurso de aceitação CRM `empresa → cliente → pedido → mensagem → resposta` também continua dependente de validação end-to-end no browser com contas reais distintas. Nenhuma alteração foi publicada em produção.
