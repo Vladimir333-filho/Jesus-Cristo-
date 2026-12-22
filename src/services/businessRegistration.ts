@@ -121,7 +121,7 @@ export interface BusinessRegistrationPayload {
 
 export interface BusinessPrivatePayload {
   nif: string;
-  license_number: string;
+  license_number?: string;
   owner_notes?: string;
 }
 
@@ -312,7 +312,7 @@ export async function registerBusinessWithPrivate(
       },
       p_private: {
         nif: privatePayload.nif.trim(),
-        license_number: privatePayload.license_number.trim(),
+        license_number: privatePayload.license_number?.trim() || null,
         owner_notes: privatePayload.owner_notes?.trim() || null,
       },
     }
