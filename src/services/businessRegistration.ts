@@ -389,7 +389,7 @@ export async function updatePendingBusinessWithPrivate(
       p_public: publicPayload,
       p_private: {
         nif: privatePayload.nif.trim() || null,
-        license_number: privatePayload.license_number.trim() || null,
+        license_number: privatePayload.license_number?.trim() || null,
         owner_notes: privatePayload.owner_notes?.trim() || null,
       },
     }
