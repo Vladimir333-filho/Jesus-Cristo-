@@ -1132,11 +1132,12 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               </div>
             </div>
 
+            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Identificação fiscal: o NIF ou identificador fiscal equivalente é necessário para associar a candidatura à entidade. O alvará/licença é opcional nesta fase; se ainda não existir ou não for aplicável, deixe o campo vazio.' : 'Tax identity: the Tax ID or equivalent is required to associate the application with the entity. The commercial license is optional at this stage; leave it blank if it has not been issued or does not apply.'}</p>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {scope === 'national'
-              <p className="md:col-span-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Identificação fiscal: o NIF ou identificador fiscal equivalente é necessário para associar a candidatura à entidade. O alvará/licença é opcional nesta fase; se ainda não existir ou não for aplicável, deixe o campo vazio.' : 'Tax identity: the Tax ID or equivalent is required to associate the application with the entity. The commercial license is optional at this stage; leave it blank if it has not been issued or does not apply.'}</p>
                     ? (lang === 'pt' ? 'NIF (Número de Identificação Fiscal) *' : 'Tax Identification Number (TIN) *')
                     : lang === 'pt'
                     ? 'Identificador Fiscal Internacional (Tax ID / VAT) *'
