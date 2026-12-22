@@ -280,12 +280,12 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
 
     setFeedback(null);
 
-    if (!name.trim() || !province.trim() || !description.trim() || !nif.trim() || !licenseNumber.trim()) {
+    if (!name.trim() || !province.trim() || !description.trim() || !nif.trim()) {
       setFeedback({
         type: 'error',
         text:
           lang === 'pt'
-            ? 'Preencha todos os campos obrigatórios: Nome, Província/Região, Descrição, NIF/Registo Fiscal e Licença/Alvará.'
+            ? 'Preencha os campos obrigatórios: Nome, Província/Região, Descrição e NIF/Registo Fiscal. O número de alvará e os anexos podem ser enviados posteriormente, quando aplicáveis.'
             : 'Please complete all required fields: Name, Province/Region, Description, Tax ID, and Commercial License.',
       });
       return;
@@ -318,7 +318,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
 
       const privatePayload = {
         nif,
-        license_number: licenseNumber,
+        license_number: licenseNumber.trim(),
         owner_notes: ownerNotes,
       };
 
@@ -846,6 +846,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {lang === 'pt' ? 'Denominação Social / Nome da Empresa *' : 'Company Legal / Brand Name *'}
+              <p className="md:col-span-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Identificação e localização: indique o nome legal, o país e a região onde a empresa está estabelecida. Estes dados permitem identificar a entidade e encaminhar a validação para o território correcto.' : 'Identity and location: enter the legal name, country and region where the company is established. These details identify the entity and route verification to the correct territory.'}</p>
                 </label>
                 <input
                   type="text"
@@ -993,6 +994,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {lang === 'pt' ? 'Descrição Institucional (Português) *' : 'Institutional Description (Portuguese) *'}
+              <p className="md:col-span-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Actividade e apresentação: explique o que a empresa faz, que produtos ou serviços oferece e em que mercados actua. Esta informação ajuda clientes e parceiros a compreender a empresa quando o perfil for aprovado.' : 'Activity and presentation: explain what the company does, which products or services it offers, and which markets it serves. This helps customers and partners understand the company after approval.'}</p>
                 </label>
                 <textarea
                   required
@@ -1064,6 +1066,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <p className="sm:col-span-2 lg:col-span-4 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Contactos comerciais: indique os canais que clientes, fornecedores e parceiros podem utilizar para contactar a empresa. Preencha apenas os contactos oficiais e actualizados.' : 'Business contacts: provide the channels customers, suppliers and partners can use to reach the company. Use only official, up-to-date contact details.'}</p>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">WhatsApp</label>
                 <input
@@ -1118,13 +1121,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <h2 className="text-xl font-serif font-bold text-[#08234A]">
                   {lang === 'pt'
-                    ? '03. Cofre Legal Privado (Confidencial · Tabela business_private)'
-                    : '03. Private Legal Vault (Confidential)'}
+                    ? '03. Dados Fiscais e Legais Privados (Confidenciais)'
+                    : '03. Private Tax & Legal Details (Confidential)'}
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">
                   {lang === 'pt'
-                    ? 'Estes identificadores são protegidos por RLS estrita e nunca são expostos no Directório Público. Visíveis apenas ao proprietário e administradores de verificação.'
-                    : 'Protected by strict RLS and never exposed in the Public Directory. Visible only to the owner and verification administrators.'}
+                    ? 'Para que serve: estes dados ajudam a confirmar a identidade fiscal da empresa durante a validação. São confidenciais, protegidos por permissões e nunca aparecem no Directório Público. O NIF é obrigatório; o número de alvará só deve ser preenchido se a empresa já o possuir.'
+                    : 'Purpose: these details help verify the company’s tax identity. They are confidential and never shown in the Public Directory. Tax ID is required; provide a license number only if the company already has one.'}
                 </p>
               </div>
             </div>
@@ -1133,6 +1136,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {scope === 'national'
+              <p className="md:col-span-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Identificação fiscal: o NIF ou identificador fiscal equivalente é necessário para associar a candidatura à entidade. O alvará/licença é opcional nesta fase; se ainda não existir ou não for aplicável, deixe o campo vazio.' : 'Tax identity: the Tax ID or equivalent is required to associate the application with the entity. The commercial license is optional at this stage; leave it blank if it has not been issued or does not apply.'}</p>
                     ? (lang === 'pt' ? 'NIF (Número de Identificação Fiscal) *' : 'Tax Identification Number (TIN) *')
                     : lang === 'pt'
                     ? 'Identificador Fiscal Internacional (Tax ID / VAT) *'
@@ -1151,14 +1155,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {scope === 'national'
-                    ? (lang === 'pt' ? 'Número de Alvará / Licença Comercial *' : 'Commercial License Number *')
+                    ? (lang === 'pt' ? 'Número de Alvará / Licença Comercial (Opcional)' : 'Commercial License Number (Optional)')
                     : lang === 'pt'
-                    ? 'Registo Comercial / Licença Operacional *'
-                    : 'Commercial Registry / Operating License *'}
+                    ? 'Registo Comercial / Licença Operacional (Opcional)'
+                    : 'Commercial Registry / Operating License (Optional)'}
                 </label>
                 <input
                   type="text"
-                  required
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder={scope === 'national' ? (lang === "pt" ? "Ex: ALV-LDA-2026-8841" : "E.g. ALV-LDA-2026-8841") : (lang === "pt" ? "Ex: CIPC-2026/112233/07" : "E.g. CIPC-2026/112233/07")}
@@ -1190,13 +1193,13 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             <div>
               <h2 className="text-xl font-serif font-bold text-[#08234A]">
                 {lang === 'pt'
-                  ? '04. Anexos Legais e Logótipo (Opcional agora, obrigatório para aprovação)'
-                  : '04. Legal Attachments & Logo'}
+                  ? '04. Documentos Comprovativos e Logótipo (Opcional nesta fase)'
+                  : '04. Supporting Documents & Logo (Optional at this stage)'}
               </h2>
               <p className="text-xs text-gray-500 mt-1">
                 {lang === 'pt'
-                  ? 'Pode anexar ou actualizar o logótipo (JPG/PNG/WEBP até 5 MB) e um documento legal comprovativo (PDF/JPG/PNG até 10 MB).'
-                  : 'You may attach or update a logo (up to 5 MB) and a legal verification document (PDF/JPG/PNG up to 10 MB).'}
+                  ? 'Para que serve: os anexos ajudam a equipa a confirmar os dados da empresa. Pode enviar o alvará ou outro documento disponível agora, ou deixar esta secção vazia e enviar mais tarde. A equipa poderá solicitar documentos específicos conforme a actividade e as regras aplicáveis. Logótipo: JPG/PNG/WEBP até 5 MB; documentos: PDF/JPG/PNG até 10 MB.'
+                  : 'Purpose: attachments help the team verify company details. Upload a license or another available document now, or leave this section empty and provide it later. The team may request specific documents depending on the activity and applicable rules. Logo: JPG/PNG/WEBP up to 5 MB; documents: PDF/JPG/PNG up to 10 MB.'}
               </p>
             </div>
 
