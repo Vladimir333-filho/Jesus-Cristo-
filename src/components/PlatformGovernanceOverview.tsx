@@ -40,7 +40,7 @@ export const PlatformGovernanceOverview: React.FC<Props> = ({ lang }) => {
         { label: lang === 'pt' ? 'Empresas registadas' : 'Registered businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }) },
         { label: lang === 'pt' ? 'Empresas suspensas' : 'Suspended businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'suspended') },
         { label: lang === 'pt' ? 'Empresas verificadas' : 'Verified businesses', query: supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'approved').eq('verification_status', 'verified') },
-        { label: lang === 'pt' ? 'Investidores por verificar' : 'Investors awaiting review', query: supabase.from('investor_profiles').select('id', { count: 'exact', head: true }).eq('verification_status', 'pending') },
+        { label: lang === 'pt' ? 'Investidores por verificar' : 'Investors awaiting review', query: supabase.rpc('admin_pending_investor_count') },
         { label: lang === 'pt' ? 'Documentos por rever' : 'Documents awaiting review', query: supabase.from('business_documents').select('id', { count: 'exact', head: true }).eq('status', 'pending') },
         { label: lang === 'pt' ? 'Registos de auditoria' : 'Audit events', query: supabase.from('access_audit').select('id', { count: 'exact', head: true }) },
       ];
@@ -57,7 +57,7 @@ export const PlatformGovernanceOverview: React.FC<Props> = ({ lang }) => {
         businesses: requests[1].count || 0,
         suspendedBusinesses: requests[2].count || 0,
         verifiedBusinesses: requests[3].count || 0,
-        pendingInvestors: requests[4].count || 0,
+        pendingInvestors: Number(requests[4].data ?? 0),
         pendingDocuments: requests[5].count || 0,
         auditEvents: requests[6].count || 0,
       });
