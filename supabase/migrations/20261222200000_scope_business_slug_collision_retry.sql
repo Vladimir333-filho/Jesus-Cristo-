@@ -1,3 +1,5 @@
+ALTER TABLE public.business_private ALTER COLUMN license_number DROP NOT NULL;
+
 -- Retry only public slug collisions. Other unique violations must surface immediately.
 -- This preserves the optional-license registration contract and existing security model.
 CREATE OR REPLACE FUNCTION public.register_business_with_private(
