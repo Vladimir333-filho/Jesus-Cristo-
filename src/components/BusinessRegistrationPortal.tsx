@@ -286,7 +286,7 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
         text:
           lang === 'pt'
             ? 'Preencha os campos obrigatórios: Nome, Província/Região, Descrição e NIF/Registo Fiscal. O número de alvará e os anexos podem ser enviados posteriormente, quando aplicáveis.'
-            : 'Please complete all required fields: Name, Province/Region, Description, Tax ID, and Commercial License.',
+            : 'Please complete all required fields: Name, Province/Region, Description and Tax ID. The commercial license number and attachments can be provided later, when applicable.',
       });
       return;
     }
@@ -1066,7 +1066,10 @@ export const BusinessRegistrationPortal: React.FC<BusinessRegistrationPortalProp
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <p className="sm:col-span-2 lg:col-span-4 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">{lang === 'pt' ? 'Contactos comerciais: indique os canais que clientes, fornecedores e parceiros podem utilizar para contactar a empresa. Preencha apenas os contactos oficiais e actualizados.' : 'Business contacts: provide the channels customers, suppliers and partners can use to reach the company. Use only official, up-to-date contact details.'}</p>
+              <div className="sm:col-span-2 lg:col-span-4">
+                <h3 className="text-base font-bold text-[#08234A]">{lang === 'pt' ? 'Contactos comerciais' : 'Business contacts'}</h3>
+                <p className="mt-1 text-xs text-slate-600">{lang === 'pt' ? 'Para que serve: estes canais permitem que clientes, fornecedores e parceiros contactem directamente a empresa. Indique apenas contactos oficiais e actualizados; os campos podem ser completados ou corrigidos mais tarde.' : 'Purpose: these channels let customers, suppliers and partners contact the company directly. Provide official, up-to-date details; fields can be completed or corrected later.'}</p>
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">WhatsApp</label>
                 <input
